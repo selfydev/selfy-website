@@ -10,6 +10,7 @@ type ChatwootWindow = Window & {
     run: (config: { websiteToken: string; baseUrl: string }) => void;
   };
   $chatwoot?: { toggle: (state?: "open" | "close") => void };
+  chatwootSettings?: { hideMessageBubble?: boolean; position?: string };
 };
 
 const ChatLauncher = () => {
@@ -20,6 +21,12 @@ const ChatLauncher = () => {
 
   const load = () => {
     const w = window as ChatwootWindow;
+    // Must be set before the SDK loads so only our own button is shown.
+    w.chatwootSettings = {
+      ...w.chatwootSettings,
+      hideMessageBubble: true,
+      position: "right",
+    };
     const script = document.createElement("script");
     script.src = SDK_URL;
     script.async = true;
@@ -44,7 +51,7 @@ const ChatLauncher = () => {
       load();
       return;
     }
-    (window as ChatwootWindow).$chatwoot?.toggle("open");
+    (window as ChatwootWindow).$chatwoot?.toggle();
   };
 
   return (
@@ -52,11 +59,11 @@ const ChatLauncher = () => {
       type="button"
       onClick={handleClick}
       aria-label="Chat with us"
-      className="fixed z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D1D1D]"
+      className="fixed z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-5 transition-colors hover:bg-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D1D1D]"
       style={{
         right: "16px",
         bottom: "max(16px, env(safe-area-inset-bottom))",
-        backgroundColor: "#4DA8FF",
+        backgroundColor: "#006ED6",
         color: "#FFFFFF",
         fontFamily: "var(--font-helvetica-now)",
         fontSize: "15px",

@@ -11,6 +11,7 @@ const chatScripts = () =>
 type ChatWindow = Window & {
   chatwootSDK?: { run: ReturnType<typeof vi.fn> };
   $chatwoot?: { toggle: ReturnType<typeof vi.fn> };
+  chatwootSettings?: { hideMessageBubble?: boolean };
 };
 
 beforeEach(() => {
@@ -27,6 +28,7 @@ afterEach(() => {
   const w = window as ChatWindow;
   delete w.chatwootSDK;
   delete w.$chatwoot;
+  delete w.chatwootSettings;
 });
 
 describe("ChatLauncher", () => {
@@ -62,6 +64,26 @@ describe("ChatLauncher", () => {
     fireEvent.click(button);
     expect(w.chatwootSDK!.run).toHaveBeenCalledTimes(1);
     expect(w.$chatwoot!.toggle).toHaveBeenCalledTimes(2);
+    expect(w.$chatwoot!.toggle).toHaveBeenLastCalledWith();
+  });
+
+  it("hides the default bubble before the script is injected", () => {
+    const w = window as ChatWindow;
+    let settingsAtInject: unknown;
+    const original = document.body.appendChild.bind(document.body);
+    const spy = vi
+      .spyOn(document.body, "appendChild")
+      .mockImplementation((node) => {
+        if (node instanceof HTMLScriptElement) {
+          settingsAtInject = { ...w.chatwootSettings };
+        }
+        return original(node);
+      });
+    render(<ChatLauncher />);
+    expect(w.chatwootSettings).toBeUndefined();
+    fireEvent.click(screen.getByRole("button", { name: "Chat with us" }));
+    spy.mockRestore();
+    expect(settingsAtInject).toMatchObject({ hideMessageBubble: true });
   });
 
   it("renders nothing when the website token is unset", () => {

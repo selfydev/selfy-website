@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import WhatsAppLink from "@/components/WhatsAppLink";
 import Image from "next/image";
+import WhatsAppLink from "@/components/WhatsAppLink";
 import Reveal from "@/components/Reveal";
 import { submitForm, type FormStatus } from "@/lib/forms";
 

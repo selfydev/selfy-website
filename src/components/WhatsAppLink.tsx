@@ -15,7 +15,7 @@ const WhatsAppLink = ({
   className,
   style,
 }: WhatsAppLinkProps) => {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
   if (!number) return null;
 
   const href = `https://wa.me/${number}?text=${encodeURIComponent(text ?? DEFAULT_TEXT)}`;
