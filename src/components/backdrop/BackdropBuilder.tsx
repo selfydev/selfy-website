@@ -230,7 +230,7 @@ export default function BackdropBuilder() {
             </p>
           )}
         </div>
-        <p className="text-[13px] text-[#6E6E6E]">Drawn to scale next to a person 5 ft 9 in tall. Blue dashes show the safe area: keep text and logos inside.</p>
+        <p className="text-[13px] text-[#6E6E6E]">Drawn to scale next to a person 5 ft 9 in tall.{type === "vinyl" ? " The stand's legs adjust, so the banner can sit higher or lower." : ""} Blue dashes show the safe area: keep text and logos inside.</p>
       </div>
 
       <div className="flex flex-col gap-7">

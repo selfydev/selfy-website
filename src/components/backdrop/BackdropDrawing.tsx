@@ -10,8 +10,15 @@ const PERSON_FT = 5.75;
 const BLUE = "#4DA8FF";
 const INK = "#1D1D1D";
 
+/** Roller banners sit on their base. */
+const ROLLER_LIFT = 0.35;
+/** Vinyl stands have adjustable legs: raise the banner so its top clears head height. */
+const VINYL_TOP_FT = 6.5;
+const VINYL_MIN_LIFT = 0.6;
+
 /** How far the printed area sits above the floor. */
-const LIFT: Record<BackdropType, number> = { roller: 0.35, vinyl: 0.6 };
+const liftFor = (type: BackdropType, h: number) =>
+  type === "roller" ? ROLLER_LIFT : Math.max(VINYL_MIN_LIFT, VINYL_TOP_FT - h);
 
 const line = { vectorEffect: "non-scaling-stroke" as const, fill: "none" };
 
@@ -91,7 +98,7 @@ export interface BackdropDrawingProps {
 
 /** A line drawing of the backdrop at scale next to a 5ft 9in person. Resizes and re-frames smoothly. */
 export default function BackdropDrawing({ type, size }: BackdropDrawingProps) {
-  const [w, h, lift] = useTween([size.w, size.h, LIFT[type]]);
+  const [w, h, lift] = useTween([size.w, size.h, liftFor(type, size.h)]);
   // Frame the scene around whatever is bigger: the backdrop or the person.
   // The person stands just to the right, so the design is never hidden. Centre on backdrop + person.
   const personX = w / 2 + PERSON_GAP;
