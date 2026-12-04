@@ -1,0 +1,1223 @@
+{
+  "generatedAt": "2026-12-04T07:44:00.080Z",
+  "layouts": [
+    {
+      "salsaName": "Portrait-2x6-1",
+      "code": "2x6-A",
+      "size": "2x6",
+      "widthPx": 600,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 480,
+          "h": 640
+        },
+        {
+          "x": 60,
+          "y": 715,
+          "w": 480,
+          "h": 640
+        }
+      ],
+      "preview": "/templates/previews/2x6-a.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6-A.psd",
+          "bytes": 396490
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6-A.pdf",
+          "bytes": 1192
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6-A.eps",
+          "bytes": 825
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 7_Landscape-2x6",
+      "code": "2x6-B",
+      "size": "2x6",
+      "widthPx": 600,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 480,
+          "h": 380
+        },
+        {
+          "x": 60,
+          "y": 460,
+          "w": 480,
+          "h": 380
+        },
+        {
+          "x": 60,
+          "y": 860,
+          "w": 480,
+          "h": 380
+        }
+      ],
+      "preview": "/templates/previews/2x6-b.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6-B.psd",
+          "bytes": 427186
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6-B.pdf",
+          "bytes": 1224
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6-B.eps",
+          "bytes": 973
+        }
+      ]
+    },
+    {
+      "salsaName": "Square-2x6-2",
+      "code": "2x6-C",
+      "size": "2x6",
+      "widthPx": 600,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 480,
+          "h": 480
+        },
+        {
+          "x": 60,
+          "y": 555,
+          "w": 480,
+          "h": 480
+        },
+        {
+          "x": 60,
+          "y": 1050,
+          "w": 480,
+          "h": 480
+        }
+      ],
+      "preview": "/templates/previews/2x6-c.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6-C.psd",
+          "bytes": 423784
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6-C.pdf",
+          "bytes": 1223
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6-C.eps",
+          "bytes": 973
+        }
+      ]
+    },
+    {
+      "salsaName": "Landscape-2x6-2",
+      "code": "2x6-D",
+      "size": "2x6",
+      "widthPx": 600,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 480,
+          "h": 360
+        },
+        {
+          "x": 60,
+          "y": 434,
+          "w": 480,
+          "h": 360
+        },
+        {
+          "x": 60,
+          "y": 809,
+          "w": 480,
+          "h": 360
+        },
+        {
+          "x": 60,
+          "y": 1184,
+          "w": 480,
+          "h": 360
+        }
+      ],
+      "preview": "/templates/previews/2x6-d.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6-D.psd",
+          "bytes": 438808
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6-D.pdf",
+          "bytes": 1255
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6-D.eps",
+          "bytes": 1126
+        }
+      ]
+    },
+    {
+      "salsaName": "Square-2x6-1",
+      "code": "2x6H-A",
+      "size": "2x6-h",
+      "widthPx": 1800,
+      "heightPx": 600,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 480,
+          "h": 480
+        },
+        {
+          "x": 555,
+          "y": 60,
+          "w": 480,
+          "h": 480
+        }
+      ],
+      "preview": "/templates/previews/2x6h-a.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6H-A.psd",
+          "bytes": 342596
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6H-A.pdf",
+          "bytes": 1195
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6H-A.eps",
+          "bytes": 829
+        }
+      ]
+    },
+    {
+      "salsaName": "Portrait-2x6-2",
+      "code": "2x6H-B",
+      "size": "2x6-h",
+      "widthPx": 1800,
+      "heightPx": 600,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 360,
+          "h": 480
+        },
+        {
+          "x": 435,
+          "y": 60,
+          "w": 360,
+          "h": 480
+        },
+        {
+          "x": 810,
+          "y": 60,
+          "w": 360,
+          "h": 480
+        }
+      ],
+      "preview": "/templates/previews/2x6h-b.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6H-B.psd",
+          "bytes": 375558
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6H-B.pdf",
+          "bytes": 1224
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6H-B.eps",
+          "bytes": 976
+        }
+      ]
+    },
+    {
+      "salsaName": "Landscape-2x6-1",
+      "code": "2x6H-C",
+      "size": "2x6-h",
+      "widthPx": 1800,
+      "heightPx": 600,
+      "windows": [
+        {
+          "x": 60,
+          "y": 234,
+          "w": 408,
+          "h": 306
+        },
+        {
+          "x": 484,
+          "y": 234,
+          "w": 408,
+          "h": 306
+        },
+        {
+          "x": 909,
+          "y": 234,
+          "w": 408,
+          "h": 306
+        },
+        {
+          "x": 1331,
+          "y": 234,
+          "w": 408,
+          "h": 306
+        }
+      ],
+      "preview": "/templates/previews/2x6h-c.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-2x6H-C.psd",
+          "bytes": 391092
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-2x6H-C.pdf",
+          "bytes": 1249
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-2x6H-C.eps",
+          "bytes": 1135
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 1_Square-4x6",
+      "code": "4x6-A",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 90,
+          "y": 90,
+          "w": 1020,
+          "h": 1020
+        }
+      ],
+      "preview": "/templates/previews/4x6-a.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-A.psd",
+          "bytes": 631247
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-A.pdf",
+          "bytes": 1135
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-A.eps",
+          "bytes": 586
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 3_Portrait-4x6",
+      "code": "4x6-B",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 90,
+          "y": 120,
+          "w": 1020,
+          "h": 1490
+        }
+      ],
+      "preview": "/templates/previews/4x6-b.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-B.psd",
+          "bytes": 672756
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-B.pdf",
+          "bytes": 1138
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-B.eps",
+          "bytes": 585
+        }
+      ]
+    },
+    {
+      "salsaName": "Portrait-4x6-2",
+      "code": "4x6-C",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 1037,
+          "w": 527,
+          "h": 703
+        },
+        {
+          "x": 612,
+          "y": 1037,
+          "w": 527,
+          "h": 703
+        }
+      ],
+      "preview": "/templates/previews/4x6-c.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-C.psd",
+          "bytes": 611136
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-C.pdf",
+          "bytes": 1171
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-C.eps",
+          "bytes": 741
+        }
+      ]
+    },
+    {
+      "salsaName": "Landscape-6x4-2",
+      "code": "4x6-D",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 508,
+          "w": 1080,
+          "h": 811
+        },
+        {
+          "x": 60,
+          "y": 1344,
+          "w": 528,
+          "h": 396
+        },
+        {
+          "x": 612,
+          "y": 1344,
+          "w": 528,
+          "h": 396
+        }
+      ],
+      "preview": "/templates/previews/4x6-d.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-D.psd",
+          "bytes": 666757
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-D.pdf",
+          "bytes": 1219
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-D.eps",
+          "bytes": 890
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 5_Square-4x6",
+      "code": "4x6-E",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 120,
+          "y": 120,
+          "w": 470,
+          "h": 470
+        },
+        {
+          "x": 610,
+          "y": 120,
+          "w": 470,
+          "h": 470
+        },
+        {
+          "x": 120,
+          "y": 610,
+          "w": 470,
+          "h": 470
+        },
+        {
+          "x": 610,
+          "y": 610,
+          "w": 470,
+          "h": 470
+        }
+      ],
+      "preview": "/templates/previews/4x6-e.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-E.psd",
+          "bytes": 755344
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-E.pdf",
+          "bytes": 1216
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-E.eps",
+          "bytes": 1035
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 9_Square-4x6",
+      "code": "4x6-F",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 90,
+          "y": 390,
+          "w": 500,
+          "h": 500
+        },
+        {
+          "x": 610,
+          "y": 390,
+          "w": 500,
+          "h": 500
+        },
+        {
+          "x": 90,
+          "y": 910,
+          "w": 500,
+          "h": 500
+        },
+        {
+          "x": 610,
+          "y": 910,
+          "w": 500,
+          "h": 500
+        }
+      ],
+      "preview": "/templates/previews/4x6-f.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-F.psd",
+          "bytes": 712176
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-F.pdf",
+          "bytes": 1213
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-F.eps",
+          "bytes": 1017
+        }
+      ]
+    },
+    {
+      "salsaName": "Portrait-4x6-3",
+      "code": "4x6-G",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 62,
+          "y": 60,
+          "w": 526,
+          "h": 701
+        },
+        {
+          "x": 614,
+          "y": 60,
+          "w": 526,
+          "h": 701
+        },
+        {
+          "x": 62,
+          "y": 786,
+          "w": 526,
+          "h": 701
+        },
+        {
+          "x": 614,
+          "y": 786,
+          "w": 526,
+          "h": 701
+        }
+      ],
+      "preview": "/templates/previews/4x6-g.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-G.psd",
+          "bytes": 734842
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-G.pdf",
+          "bytes": 1225
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-G.eps",
+          "bytes": 1055
+        }
+      ]
+    },
+    {
+      "salsaName": "Square-4x6-3",
+      "code": "4x6-H",
+      "size": "4x6",
+      "widthPx": 1200,
+      "heightPx": 1800,
+      "windows": [
+        {
+          "x": 60,
+          "y": 60,
+          "w": 527,
+          "h": 527
+        },
+        {
+          "x": 613,
+          "y": 60,
+          "w": 527,
+          "h": 527
+        },
+        {
+          "x": 60,
+          "y": 613,
+          "w": 527,
+          "h": 527
+        },
+        {
+          "x": 613,
+          "y": 613,
+          "w": 527,
+          "h": 527
+        }
+      ],
+      "preview": "/templates/previews/4x6-h.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-4x6-H.psd",
+          "bytes": 691442
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-4x6-H.pdf",
+          "bytes": 1220
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-4x6-H.eps",
+          "bytes": 1051
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 4_Landscape-6x4",
+      "code": "6x4-A",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 180,
+          "y": 90,
+          "w": 1440,
+          "h": 930
+        }
+      ],
+      "preview": "/templates/previews/6x4-a.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-A.psd",
+          "bytes": 612197
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-A.pdf",
+          "bytes": 1135
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-A.eps",
+          "bytes": 584
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 6_Square-6x4",
+      "code": "6x4-B",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 680,
+          "y": 85,
+          "w": 1030,
+          "h": 1030
+        }
+      ],
+      "preview": "/templates/previews/6x4-b.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-B.psd",
+          "bytes": 618894
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-B.pdf",
+          "bytes": 1124
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-B.eps",
+          "bytes": 587
+        }
+      ]
+    },
+    {
+      "salsaName": "Landscape-6x4-1",
+      "code": "6x4-C",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 60,
+          "y": 519,
+          "w": 827,
+          "h": 621
+        },
+        {
+          "x": 913,
+          "y": 519,
+          "w": 827,
+          "h": 621
+        }
+      ],
+      "preview": "/templates/previews/6x4-c.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-C.psd",
+          "bytes": 603263
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-C.pdf",
+          "bytes": 1168
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-C.eps",
+          "bytes": 741
+        }
+      ]
+    },
+    {
+      "salsaName": "Layout Type 3_Landscape-6x4",
+      "code": "6x4-D",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 912,
+          "y": 61,
+          "w": 794,
+          "h": 530
+        },
+        {
+          "x": 912,
+          "y": 609,
+          "w": 794,
+          "h": 530
+        }
+      ],
+      "preview": "/templates/previews/6x4-d.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-D.psd",
+          "bytes": 602890
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-D.pdf",
+          "bytes": 1167
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-D.eps",
+          "bytes": 746
+        }
+      ]
+    },
+    {
+      "salsaName": "Square-4x6-1",
+      "code": "6x4-E",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 60,
+          "y": 313,
+          "w": 827,
+          "h": 827
+        },
+        {
+          "x": 913,
+          "y": 313,
+          "w": 827,
+          "h": 827
+        }
+      ],
+      "preview": "/templates/previews/6x4-e.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-E.psd",
+          "bytes": 639816
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-E.pdf",
+          "bytes": 1165
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-E.eps",
+          "bytes": 741
+        }
+      ]
+    },
+    {
+      "salsaName": "Layout Type 1_Landscape-6x4",
+      "code": "6x4-F",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 108,
+          "y": 69,
+          "w": 784,
+          "h": 523
+        },
+        {
+          "x": 908,
+          "y": 69,
+          "w": 784,
+          "h": 523
+        },
+        {
+          "x": 108,
+          "y": 608,
+          "w": 784,
+          "h": 523
+        }
+      ],
+      "preview": "/templates/previews/6x4-f.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-F.psd",
+          "bytes": 662660
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-F.pdf",
+          "bytes": 1201
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-F.eps",
+          "bytes": 901
+        }
+      ]
+    },
+    {
+      "salsaName": "Layout Type 2_Landscape-6x4",
+      "code": "6x4-G",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 909,
+          "y": 61,
+          "w": 794,
+          "h": 530
+        },
+        {
+          "x": 97,
+          "y": 609,
+          "w": 794,
+          "h": 530
+        },
+        {
+          "x": 909,
+          "y": 609,
+          "w": 794,
+          "h": 530
+        }
+      ],
+      "preview": "/templates/previews/6x4-g.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-G.psd",
+          "bytes": 663576
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-G.pdf",
+          "bytes": 1201
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-G.eps",
+          "bytes": 899
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 11_Landscape-6x4",
+      "code": "6x4-H",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 100,
+          "y": 100,
+          "w": 1066,
+          "h": 706
+        },
+        {
+          "x": 1206,
+          "y": 100,
+          "w": 494,
+          "h": 333
+        },
+        {
+          "x": 1206,
+          "y": 473,
+          "w": 494,
+          "h": 333
+        }
+      ],
+      "preview": "/templates/previews/6x4-h.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-H.psd",
+          "bytes": 662244
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-H.pdf",
+          "bytes": 1213
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-H.eps",
+          "bytes": 889
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 2_Portrait-6x4",
+      "code": "6x4-I",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 62,
+          "y": 62,
+          "w": 542,
+          "h": 825
+        },
+        {
+          "x": 629,
+          "y": 62,
+          "w": 542,
+          "h": 825
+        },
+        {
+          "x": 1198,
+          "y": 62,
+          "w": 542,
+          "h": 825
+        }
+      ],
+      "preview": "/templates/previews/6x4-i.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-I.psd",
+          "bytes": 714695
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-I.pdf",
+          "bytes": 1194
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-I.eps",
+          "bytes": 892
+        }
+      ]
+    },
+    {
+      "salsaName": "Portrait-4x6-1",
+      "code": "6x4-J",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 62,
+          "y": 417,
+          "w": 542,
+          "h": 723
+        },
+        {
+          "x": 629,
+          "y": 417,
+          "w": 542,
+          "h": 723
+        },
+        {
+          "x": 1198,
+          "y": 417,
+          "w": 542,
+          "h": 723
+        }
+      ],
+      "preview": "/templates/previews/6x4-j.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-J.psd",
+          "bytes": 660407
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-J.pdf",
+          "bytes": 1203
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-J.eps",
+          "bytes": 898
+        }
+      ]
+    },
+    {
+      "salsaName": "Square-4x6-2",
+      "code": "6x4-K",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 60,
+          "y": 597,
+          "w": 543,
+          "h": 543
+        },
+        {
+          "x": 628,
+          "y": 597,
+          "w": 543,
+          "h": 543
+        },
+        {
+          "x": 1196,
+          "y": 597,
+          "w": 543,
+          "h": 543
+        }
+      ],
+      "preview": "/templates/previews/6x4-k.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-K.psd",
+          "bytes": 626717
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-K.pdf",
+          "bytes": 1194
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-K.eps",
+          "bytes": 896
+        }
+      ]
+    },
+    {
+      "salsaName": "New Layout Type 8_Square-6x4",
+      "code": "6x4-L",
+      "size": "6x4",
+      "widthPx": 1800,
+      "heightPx": 1200,
+      "windows": [
+        {
+          "x": 640,
+          "y": 61,
+          "w": 530,
+          "h": 530
+        },
+        {
+          "x": 1190,
+          "y": 61,
+          "w": 530,
+          "h": 530
+        },
+        {
+          "x": 640,
+          "y": 609,
+          "w": 530,
+          "h": 530
+        },
+        {
+          "x": 1190,
+          "y": 609,
+          "w": 530,
+          "h": 530
+        }
+      ],
+      "preview": "/templates/previews/6x4-l.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-6x4-L.psd",
+          "bytes": 683748
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-6x4-L.pdf",
+          "bytes": 1227
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-6x4-L.eps",
+          "bytes": 1045
+        }
+      ]
+    },
+    {
+      "salsaName": "Selfy Overlay 2048",
+      "code": "OVERLAY",
+      "size": "overlay-1x1",
+      "widthPx": 2048,
+      "heightPx": 2048,
+      "windows": [],
+      "preview": "/templates/previews/overlay.webp",
+      "downloads": [
+        {
+          "format": "psd",
+          "url": "/templates/blank/selfy-OVERLAY.psd",
+          "bytes": 960414
+        },
+        {
+          "format": "pdf",
+          "url": "/templates/blank/selfy-OVERLAY.pdf",
+          "bytes": 1031
+        },
+        {
+          "format": "eps",
+          "url": "/templates/blank/selfy-OVERLAY.eps",
+          "bytes": 432
+        }
+      ]
+    }
+  ],
+  "examples": [],
+  "zips": {
+    "4x6": {
+      "url": "/templates/blank/zips/selfy-4x6-blanks.zip",
+      "bytes": 179647
+    },
+    "6x4": {
+      "url": "/templates/blank/zips/selfy-6x4-blanks.zip",
+      "bytes": 273165
+    },
+    "2x6": {
+      "url": "/templates/blank/zips/selfy-2x6-blanks.zip",
+      "bytes": 71558
+    },
+    "2x6-h": {
+      "url": "/templates/blank/zips/selfy-2x6-h-blanks.zip",
+      "bytes": 57708
+    }
+  }
+}
