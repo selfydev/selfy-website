@@ -50,6 +50,12 @@ describe("TEMPLATES", () => {
     for (const e of EXAMPLES) expect(getByCode(e.code)).toBeDefined();
   });
 
+  it("lists blanks by sheet, 4x6 first, overlay last", () => {
+    const sizes = [...new Set(blanks.map((t) => t.size))];
+    expect(sizes).toEqual(["4x6", "6x4", "2x6", "2x6-h", "overlay-1x1"]);
+    expect(blanks[0].code).toBe("4x6-A");
+  });
+
   it("is frozen", () => {
     expect(Object.isFrozen(TEMPLATES)).toBe(true);
   });

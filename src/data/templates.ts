@@ -4,6 +4,7 @@ import type {
   DownloadFile,
   EventType,
   PhotoWindow,
+  PrintSize,
   TemplateKind,
   TemplateSize,
   TemplateSpec,
@@ -91,7 +92,11 @@ function exampleFrom(e: ExampleEntry, blanks: ReadonlyMap<string, TemplateSpec>)
   });
 }
 
-const BLANKS = (generated.layouts as readonly GeneratedLayout[]).map(blankFrom);
+const SHEET_ORDER: readonly TemplateSize[] = ["4x6", "6x4", "2x6", "2x6-h", "overlay-1x1"];
+const bySheetThenCode = (a: TemplateSpec, b: TemplateSpec) =>
+  SHEET_ORDER.indexOf(a.size) - SHEET_ORDER.indexOf(b.size) || a.code.localeCompare(b.code);
+
+const BLANKS = (generated.layouts as readonly GeneratedLayout[]).map(blankFrom).sort(bySheetThenCode);
 const BY_CODE: ReadonlyMap<string, TemplateSpec> = new Map(BLANKS.map((b) => [b.code, b]));
 
 export const TEMPLATES: readonly TemplateSpec[] = Object.freeze([
@@ -109,3 +114,8 @@ export function getTemplate(id: string): TemplateSpec | undefined {
 export function getByCode(code: string): TemplateSpec | undefined {
   return BY_CODE.get(code);
 }
+
+/** One zip of every blank per print size. */
+export const ZIPS: Readonly<Record<PrintSize, { readonly url: string; readonly bytes: number }>> = Object.freeze(
+  generated.zips as Record<PrintSize, { url: string; bytes: number }>,
+);

@@ -1,0 +1,56 @@
+import { labelFor, pxToMm } from "@/lib/templates/spec";
+import type { TemplateSpec } from "@/lib/templates/types";
+
+export interface TemplateCardProps {
+  template: TemplateSpec;
+  isChosen: boolean;
+  onOpen(id: string): void;
+}
+
+function sizeLine(t: TemplateSpec): string {
+  const px = `${t.widthPx} × ${t.heightPx} px`;
+  if (t.kind === "digital") return px;
+  return `${px} · ${pxToMm(t.widthPx, t.dpi)} × ${pxToMm(t.heightPx, t.dpi)} mm`;
+}
+
+export default function TemplateCard({ template: t, isChosen, onOpen }: TemplateCardProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(t.id)}
+      aria-label={`Open ${t.title ?? t.code}, ${labelFor(t)}`}
+      className={`group flex flex-col text-left rounded-2xl bg-white p-4 transition-shadow hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
+        isChosen ? "ring-2 ring-[#4DA8FF]" : ""
+      }`}
+    >
+      <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#F5F5F5] p-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, previews are pre-sized webp */}
+        <img
+          src={t.preview}
+          alt=""
+          width={t.widthPx}
+          height={t.heightPx}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain"
+        />
+      </div>
+      <div className="mt-4 flex items-baseline justify-between gap-2">
+        <span className="text-[22px] font-medium tracking-tight text-[#1D1D1D]">{t.title ?? t.code}</span>
+        {isChosen && (
+          <span className="rounded-full bg-[#4DA8FF]/10 px-2.5 py-1 text-[12px] font-medium text-[#1D6FC2]">Your choice</span>
+        )}
+      </div>
+      {t.title && <span className="text-[13px] text-[#888888]">Layout {t.code}</span>}
+      <span className="mt-1 text-[14px] text-[#444444]">{labelFor(t)}</span>
+      <span className="mt-1 text-[13px] text-[#888888]">{sizeLine(t)}</span>
+      <span className="mt-3 flex flex-wrap gap-1.5">
+        {t.downloads.map((d) => (
+          <span key={d.format} className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-[#666666]">
+            {d.format}
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}

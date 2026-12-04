@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import BookingPopup from "./BookingPopup";
 import BookingBar from "./BookingBar";
 import { STORAGE_KEY, BAR_HEIGHT_VAR, type NoticePhase } from "./content";
+
+// Pages for clients who have already booked: "fully booked" would confuse them.
+const HIDDEN_ON = ["/templates"];
 
 // Time the CSS transitions take before we unmount / advance phase.
 const TRANSITION_MS = 300;
@@ -40,6 +44,7 @@ const BookingNotice = () => {
   const [popupOpen, setPopupOpen] = useState(false);
   const [barOpen, setBarOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   // Decide the initial phase from storage after mount (avoids hydration flash).
   useEffect(() => {
@@ -96,6 +101,8 @@ const BookingNotice = () => {
       setBarHeightVar(0);
     }, TRANSITION_MS);
   };
+
+  if (HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null;
 
   return (
     <>
