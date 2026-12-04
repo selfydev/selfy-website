@@ -1,5 +1,13 @@
-// Formspree endpoint shared by all site forms; submissions are
-// distinguished by each form's hidden "form" field.
+// Where the site's forms are sent.
+//
+// - Contact and partner enquiries: Formspree, and also the Selfy platform once
+//   NEXT_PUBLIC_PLATFORM_ENQUIRY_URL is set at build time. Both posts go out at once;
+//   the visitor sees success as soon as either accepts it.
+// - Newsletter signups (blog and footer): Formspree only.
+// - Templates page notifications: their own Formspree form (below), sent from
+//   src/lib/templates/notify.ts.
+//
+// Formspree tells the forms apart by each form's hidden "form" field.
 export const FORMSPREE_ENDPOINT = "https://formspree.io/f/xlgqjlaw";
 
 // Enquiry forms the Selfy platform also takes in. Their field names match what the
@@ -7,7 +15,7 @@ export const FORMSPREE_ENDPOINT = "https://formspree.io/f/xlgqjlaw";
 // the _gotcha honeypot, which Formspree uses too), so both services get the same post.
 const PLATFORM_FORMS: readonly string[] = ["contact", "partner-application"];
 
-/** Longest wait for the platform, so a slow platform cannot hold up a visitor whose Formspree post worked. */
+/** Longest wait for the platform, which only holds the visitor up when Formspree has failed. */
 const PLATFORM_TIMEOUT_MS = 10_000;
 
 export type FormStatus = "idle" | "submitting" | "success" | "error";
@@ -42,9 +50,26 @@ const postToFormspree = (body: FormData) =>
   post(FORMSPREE_ENDPOINT, () => ({ headers: { Accept: "application/json" }, body }));
 
 /**
+ * True as soon as any post succeeds, false once all have failed. The posts never reject
+ * (see `post`), and the slower ones are left to finish on their own.
+ */
+function firstSuccess(posts: readonly Promise<boolean>[]): Promise<boolean> {
+  return new Promise((resolve) => {
+    let failed = 0;
+    for (const sent of posts) {
+      void sent.then((ok) => {
+        if (ok) resolve(true);
+        else if (++failed === posts.length) resolve(false);
+      });
+    }
+  });
+}
+
+/**
  * Sends a site form. Contact and partner enquiries go to Formspree and, once
- * NEXT_PUBLIC_PLATFORM_ENQUIRY_URL is set, to the platform as well, in parallel:
- * the visitor sees success if either accepts it. Every other form goes to Formspree only.
+ * NEXT_PUBLIC_PLATFORM_ENQUIRY_URL is set, to the platform as well, both at once:
+ * the visitor sees success as soon as either accepts it, while the other post carries on.
+ * Every other form goes to Formspree only.
  */
 export async function submitForm(form: HTMLFormElement): Promise<boolean> {
   const body = new FormData(form);
@@ -52,8 +77,7 @@ export async function submitForm(form: HTMLFormElement): Promise<boolean> {
   if (!platformUrl || !PLATFORM_FORMS.includes(String(body.get("form")))) {
     return postToFormspree(body);
   }
-  const results = await Promise.all([postToFormspree(body), postToPlatform(platformUrl, body)]);
-  return results.some(Boolean);
+  return firstSuccess([postToFormspree(body), postToPlatform(platformUrl, body)]);
 }
 
 // Second Formspree form, used only by /templates/, so template emails can't use up

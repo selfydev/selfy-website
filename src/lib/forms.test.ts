@@ -6,7 +6,11 @@ import { sendNotification } from "@/lib/templates/notify";
 const PLATFORM_URL = "https://app.selfy.photo/api/public/enquiries";
 const PLATFORM_ORIGIN = new URL(PLATFORM_URL).origin;
 
-/** Field names the platform's public enquiry endpoint reads (selfy-platform publicEnquirySchema, plus the honeypot). */
+/**
+ * Field names the platform's public enquiry endpoint reads, plus the _gotcha honeypot. A hand copy:
+ * the source of truth is publicEnquirySchema in selfy-platform/src/server/enquiries/schemas.ts.
+ * Update this list when that schema changes.
+ */
 const PLATFORM_FIELDS = ["form", "name", "email", "company", "eventType", "partnershipType", "eventDate", "message", "_gotcha"];
 
 type Fields = Record<string, string>;
@@ -149,6 +153,63 @@ describe("submitForm with the platform URL set", () => {
   it("reports a failed newsletter signup, even though the platform is up", async () => {
     stubFetch({ formspree: failed });
     await expect(submitForm(newsletter)).resolves.toBe(false);
+  });
+});
+
+/** A response that arrives only when the test says so, to control which service answers first. */
+function deferred() {
+  let answer: (res: Response) => void = () => {};
+  const response = new Promise<Response>((resolve) => { answer = resolve; });
+  return { response: () => response, answer };
+}
+
+const WAITED = "still waiting";
+/** The form's result if it is ready within a few milliseconds, otherwise WAITED. */
+const settledSoon = (result: Promise<boolean>) =>
+  Promise.race([result, new Promise<string>((resolve) => setTimeout(() => resolve(WAITED), 20))]);
+
+describe("submitForm answers on the first accepted post", () => {
+  it("shows success once Formspree accepts, without waiting for a slow platform, and leaves the platform post running", async () => {
+    const platform = deferred();
+    const fetchMock = stubFetch({ platform: platform.response });
+    await expect(settledSoon(submitForm(contact))).resolves.toBe(true);
+    const signal = fetchMock.mock.calls.find(([url]) => String(url) === PLATFORM_URL)?.[1]?.signal;
+    expect(signal?.aborted).toBe(false);
+    platform.answer(ok());
+  });
+
+  it("shows success once the platform accepts, without waiting for a slow Formspree", async () => {
+    const formspree = deferred();
+    stubFetch({ formspree: formspree.response });
+    await expect(settledSoon(submitForm(partner))).resolves.toBe(true);
+    formspree.answer(ok());
+  });
+
+  it("waits for the platform when Formspree fails first, and succeeds if the platform accepts", async () => {
+    const platform = deferred();
+    stubFetch({ formspree: failed, platform: platform.response });
+    const result = submitForm(contact);
+    await expect(settledSoon(result)).resolves.toBe(WAITED);
+    platform.answer(ok());
+    await expect(result).resolves.toBe(true);
+  });
+
+  it("waits for Formspree when the platform fails first, and succeeds if Formspree accepts", async () => {
+    const formspree = deferred();
+    stubFetch({ formspree: formspree.response, platform: failed });
+    const result = submitForm(partner);
+    await expect(settledSoon(result)).resolves.toBe(WAITED);
+    formspree.answer(ok());
+    await expect(result).resolves.toBe(true);
+  });
+
+  it("fails once the second post fails too", async () => {
+    const platform = deferred();
+    stubFetch({ formspree: failed, platform: platform.response });
+    const result = submitForm(contact);
+    await expect(settledSoon(result)).resolves.toBe(WAITED);
+    platform.answer(failed());
+    await expect(result).resolves.toBe(false);
   });
 });
 
