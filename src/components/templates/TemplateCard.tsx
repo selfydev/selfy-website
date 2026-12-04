@@ -16,7 +16,7 @@ export default function TemplateCard({ template: t, isChosen, onOpen }: Template
     <button
       type="button"
       onClick={() => onOpen(t.id)}
-      className={`group flex flex-col rounded-2xl bg-white p-3 text-left transition-shadow hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${isChosen ? "ring-2 ring-[#4DA8FF]" : ""}`}
+      className={`group flex flex-col rounded-2xl bg-white p-3 text-left t-card hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${isChosen ? "ring-2 ring-[#4DA8FF]" : ""}`}
     >
       <span className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#F5F5F5] p-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- static export, previews are pre-sized webp */}

@@ -52,7 +52,7 @@ function YourLayout({ onOpenLayout }: Pick<EventPanelProps, "onOpenLayout">) {
   const spec = chosen ? getByCode(chosen) : undefined;
   return (
     <div>
-      <h2 className={headingClass}>Your layout</h2>
+      <h2 className={headingClass}>Print layout</h2>
       {spec ? (
         <button
           type="button"
@@ -67,7 +67,7 @@ function YourLayout({ onOpenLayout }: Pick<EventPanelProps, "onOpenLayout">) {
           </span>
         </button>
       ) : (
-        <p className="mt-2 text-[14px] text-[#666666]">None yet. Open a layout to choose it.</p>
+        <p className="mt-2 text-[14px] text-[#666666]">None yet. Only needed if your package has prints.</p>
       )}
     </div>
   );
@@ -77,7 +77,7 @@ function YourOverlay({ onShowOverlay }: Pick<EventPanelProps, "onShowOverlay">) 
   const own = useOwnOverlay();
   return (
     <div>
-      <h2 className={headingClass}>On-screen overlay</h2>
+      <h2 className={headingClass}>Digital overlay <span className="normal-case tracking-normal">· every event</span></h2>
       <p className="mt-2 text-[14px] text-[#1D1D1D]">{own ? "Designing your own" : "Standard Selfy overlay"}</p>
       <button type="button" onClick={onShowOverlay} className={`mt-1 text-[13px] text-[#666666] ${linkClass}`}>
         {own ? "Open the overlay template" : "Design your own instead"}
@@ -92,8 +92,8 @@ export default function EventPanel({ onOpenLayout, onShowOverlay, onNavigate }: 
   return (
     <div className="flex flex-col gap-5">
       <YourEvent />
-      <YourLayout onOpenLayout={onOpenLayout} />
       <YourOverlay onShowOverlay={onShowOverlay} />
+      <YourLayout onOpenLayout={onOpenLayout} />
       <div className="rounded-xl bg-[#F5F5F5] p-3">
         <p className="text-[13px] leading-snug text-[#666666]">Rather not design it? Send us your wording and we&apos;ll do it.</p>
         <button type="button" onClick={() => requestDesign(null)} className={`${primaryButtonClass} mt-3 w-full py-2.5 text-[14px]`}>

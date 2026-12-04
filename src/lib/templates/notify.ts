@@ -45,7 +45,8 @@ export function formatEventDate(iso: string | undefined): string {
 }
 
 const layoutLine = (spec: TemplateSpec): string => `${spec.code} (${labelFor(spec)})`;
-const layoutUrl = (code: string): string => `${TEMPLATES_URL}?layout=${encodeURIComponent(code)}`;
+/** Links to a print layout, opened over the print grid. */
+const layoutUrl = (code: string): string => `${TEMPLATES_URL}?type=print&layout=${encodeURIComponent(code)}`;
 const hidden = (email: string, subject: string) => ({ _subject: subject, _replyto: email, _gotcha: "" });
 
 function choiceNextStep(spec: TemplateSpec, previous: TemplateSpec | undefined): string {

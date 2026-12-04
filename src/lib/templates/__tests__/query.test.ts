@@ -4,8 +4,8 @@ import { parseQuery, serializeQuery } from "../query";
 const parse = (q: string) => parseQuery(new URLSearchParams(q));
 
 describe("parseQuery", () => {
-  it("defaults to print blanks", () => {
-    expect(parse("")).toEqual({ kind: "print", view: "blank" });
+  it("defaults to digital blanks, since every event has an overlay", () => {
+    expect(parse("")).toEqual({ kind: "digital", view: "blank" });
   });
 
   it("parses digital examples with an event", () => {
@@ -15,18 +15,22 @@ describe("parseQuery", () => {
   });
 
   it("parses print size and photo count", () => {
-    expect(parse("size=2x6-h&photos=3")).toEqual({ kind: "print", view: "blank", size: "2x6-h", photos: 3 });
+    expect(parse("type=print&size=2x6-h&photos=3")).toEqual({ kind: "print", view: "blank", size: "2x6-h", photos: 3 });
   });
 
-  it.each(["size=6x6", "photos=abc", "photos=9", "photos=0", "photos=2.5", "event=foo", "type=xyz", "view=all"])(
-    "drops the bad value in %s",
+  it.each(["size=6x6", "photos=abc", "photos=9", "photos=0", "photos=2.5", "event=foo", "view=all"])(
+    "drops the bad value in type=print&%s",
     (q) => {
-      expect(parse(q)).toEqual({ kind: "print", view: "blank" });
+      expect(parse(`type=print&${q}`)).toEqual({ kind: "print", view: "blank" });
     },
   );
 
+  it("falls back to digital for an unknown type", () => {
+    expect(parse("type=xyz")).toEqual({ kind: "digital", view: "blank" });
+  });
+
   it("keeps the event only on examples", () => {
-    expect(parse("event=wedding")).toEqual({ kind: "print", view: "blank" });
+    expect(parse("type=print&event=wedding")).toEqual({ kind: "print", view: "blank" });
   });
 
   it("keeps the layout code as given", () => {
@@ -46,15 +50,15 @@ describe("parseQuery", () => {
 
 describe("serializeQuery", () => {
   it("writes the default state as an empty string", () => {
-    expect(serializeQuery({ kind: "print", view: "blank" })).toBe("");
+    expect(serializeQuery({ kind: "digital", view: "blank" })).toBe("");
   });
 
   it.each([
-    "type=digital",
+    "type=print",
     "view=example&event=wedding",
-    "size=4x6&photos=2",
-    "type=digital&view=example&event=brand&layout=OVERLAY",
-    "size=6x4&layout=6x4-C",
+    "type=print&size=4x6&photos=2",
+    "view=example&event=brand&layout=OVERLAY",
+    "type=print&size=6x4&layout=6x4-C",
   ])("round-trips %s", (q) => {
     expect(serializeQuery(parse(q))).toBe(q);
   });

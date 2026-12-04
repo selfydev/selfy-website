@@ -14,9 +14,9 @@ function oneOf<T extends string | number>(allowed: readonly T[], raw: string | n
   return allowed.find((a) => String(a) === raw);
 }
 
-/** Reads filters from the URL. Anything unknown falls back to the default. */
+/** Reads filters from the URL. Anything unknown falls back to the default: digital, since every event has an overlay. */
 export function parseQuery(params: URLSearchParams): TemplateQuery {
-  const kind = oneOf(KINDS, params.get("type")) ?? "print";
+  const kind = oneOf(KINDS, params.get("type")) ?? "digital";
   const view = oneOf(VIEWS, params.get("view")) ?? "blank";
   const size = kind === "print" ? oneOf(SIZES, params.get("size")) : undefined;
   const photos = kind === "print" ? oneOf(PHOTOS, params.get("photos")) : undefined;
@@ -36,7 +36,7 @@ export function parseQuery(params: URLSearchParams): TemplateQuery {
 /** Writes filters back to a query string, leaving out defaults. */
 export function serializeQuery(f: TemplateQuery): string {
   const params = new URLSearchParams();
-  if (f.kind !== "print") params.set("type", f.kind);
+  if (f.kind !== "digital") params.set("type", f.kind);
   if (f.view !== "blank") params.set("view", f.view);
   if (f.kind === "print" && f.size) params.set("size", f.size);
   if (f.kind === "print" && f.photos) params.set("photos", String(f.photos));

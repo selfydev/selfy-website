@@ -8,6 +8,7 @@ import { filterTemplates, formatBytes, groupBySize, type SizeGroup } from "@/lib
 import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import { EventBar, EventSidebar } from "./EventSidebar";
 import FilterBar from "./FilterBar";
+import { KindBanner, KindSwitch } from "./KindSwitch";
 import TemplateCard from "./TemplateCard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { useChoice } from "./use-client-store";
@@ -18,11 +19,6 @@ export interface TemplatesBrowserProps {
   children?: React.ReactNode;
 }
 
-const KIND_HINTS = {
-  print: "Prints in your package? Pick a print layout. Your on-screen overlay is under Digital. Every template comes as PSD, PDF, AI and EPS.",
-  digital: "The overlay sits over every photo on screen and in your digital gallery. It comes as PSD, PDF, AI and EPS.",
-} as const;
-
 interface SegmentProps<T extends string> {
   label: string;
   value: T;
@@ -32,7 +28,7 @@ interface SegmentProps<T extends string> {
 
 function Segment<T extends string>({ label, value, options, onChange }: SegmentProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-white p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex self-start rounded-full bg-white p-1">
       {options.map(([v, text]) => (
         <button
           key={v}
@@ -82,7 +78,7 @@ function Group({ group, heading, zip, chosen, onOpen }: GroupProps) {
       {heading && (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id={id} className="text-[20px] font-medium tracking-tight text-[#1D1D1D]">
-            {group.label} <span className="text-[15px] text-[#888888]">{group.items.length}</span>
+            <span className="text-[#888888]">Print ·</span> {group.label} <span className="text-[15px] text-[#888888]">{group.items.length}</span>
           </h2>
           {zip && isPrintSize(group.size) && <ZipLink size={group.size} count={group.items.length} />}
         </div>
@@ -121,34 +117,28 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
   const groups = useMemo(() => groupBySize(shown), [shown]);
   const filtered = Boolean(query.size || query.photos || query.event);
   const isPrint = query.kind === "print";
+  const switchKind = (kind: TemplateQuery["kind"]) => update({ kind, view: query.view });
   const openLayout = (code: string) => update({ kind: "print", view: "blank", layout: code });
   const showOverlay = () => {
     update({ kind: "digital", view: "blank", layout: "OVERLAY" });
   };
 
   return (
-    <section id="browse" aria-label="Templates" className="scroll-mt-24 px-6 lg:px-24 py-12 lg:py-16">
+    <section id="browse" tabIndex={-1} aria-label="Templates" className="scroll-mt-24 px-6 py-12 focus:outline-none lg:px-24 lg:py-16">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
         <EventSidebar onOpenLayout={openLayout} onShowOverlay={showOverlay} />
 
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Segment
-              label="Template type"
-              value={query.kind}
-              options={[["print", "Print"], ["digital", "Digital"]]}
-              onChange={(kind) => update({ kind, view: query.view })}
-            />
+        <div className="t-unlock-item" style={{ "--reveal-index": 1 } as React.CSSProperties}>
+          <KindSwitch kind={query.kind} onChange={switchKind} />
+          <KindBanner kind={query.kind} onChange={switchKind} />
+
+          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-10">
             <Segment
               label="Show"
               value={query.view}
               options={[["blank", "Blank"], ["example", "Examples"]]}
               onChange={(view) => update({ kind: query.kind, view, size: query.size, photos: query.photos })}
             />
-          </div>
-          <p className="mt-4 text-[14px] text-[#666666]">{KIND_HINTS[query.kind]}</p>
-
-          <div className="mt-6">
             <FilterBar query={query} onChange={update} />
           </div>
 

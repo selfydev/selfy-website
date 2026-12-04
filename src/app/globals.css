@@ -185,6 +185,76 @@ h1, h2, h3, h4, h5, h6 {
   scale: 0.96;
 }
 
+/* Templates page (/templates/). Transform and opacity only, from the tokens above. */
+
+/* Content swapped in place (gate card, the Digital/Print banner): a short rise on insert. */
+.t-enter {
+  transition:
+    opacity var(--motion-fast) var(--ease-smooth-out),
+    transform var(--motion-fast) var(--ease-smooth-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The page opening after the client enters their email: a staggered rise, once. */
+.t-unlocking .t-unlock-item {
+  transition:
+    opacity var(--motion-very-slow) var(--ease-smooth-out),
+    transform var(--motion-very-slow) var(--ease-smooth-out);
+  transition-delay: calc(var(--reveal-index, 0) * var(--motion-micro));
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Digital/Print switch: the active pill slides between the two halves (tabs-sliding). */
+.t-kind-pill {
+  transition: transform var(--motion-fast) var(--ease-smooth-out);
+}
+.t-kind-tab {
+  transition: color var(--motion-fast) var(--ease-smooth-out);
+}
+
+/* The sticky Digital/Print bar moves down with the site header when it slides back in.
+   Same 300ms and curve as the header (Tailwind duration-300, default ease) so they move as one. */
+.t-kind-bar {
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+html:has(header[data-visible="true"]) .t-kind-bar[data-stuck="true"] {
+  transform: translateY(56px);
+}
+
+/* Template cards: a lighter press than buttons, as they are large. */
+.t-card {
+  transition-property: scale, box-shadow;
+  transition-duration: var(--motion-quick);
+  transition-timing-function: var(--ease-smooth-out);
+}
+.t-card:active {
+  scale: 0.98;
+}
+
+/* Checklist and FAQ: open and close smoothly where the browser supports it. */
+.t-details {
+  interpolate-size: allow-keywords;
+}
+.t-details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size var(--motion-fast) var(--ease-smooth-out),
+    opacity var(--motion-fast) var(--ease-smooth-out),
+    content-visibility var(--motion-fast) allow-discrete;
+}
+.t-details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
 /* Subtle image outline for consistent depth on photos */
 .img-outline {
   outline: 1px solid oklch(0 0 0 / 0.1);
@@ -208,8 +278,26 @@ h1, h2, h3, h4, h5, h6 {
     filter: none;
   }
 
-  .press-scale:active {
+  .press-scale:active,
+  .t-card:active {
     scale: 1;
+  }
+
+  /* Keep the fades, drop the movement. */
+  .t-enter,
+  .t-unlocking .t-unlock-item {
+    transition: opacity var(--motion-fast) ease;
+    transition-delay: 0s;
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .t-kind-pill,
+  .t-kind-bar,
+  .t-details::details-content {
+    transition: none;
   }
 }
 

@@ -35,7 +35,7 @@ export default function SendChecklist() {
       <ol className="mt-2 flex flex-col">
         {ITEMS.map(([title, detail], i) => (
           <li key={title}>
-            <details className="group">
+            <details className="t-details group">
               <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg py-[3px] text-[13.5px] text-[#1D1D1D] hover:text-black [&::-webkit-details-marker]:hidden">
                 <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F0F0F0] text-[11px] font-medium text-[#666666]">
                   {i + 1}

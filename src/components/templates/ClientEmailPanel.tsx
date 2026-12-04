@@ -15,9 +15,16 @@ export const fieldClass =
   "w-full rounded-xl border border-[#D5D5D5] bg-white px-4 py-3 text-[15px] text-[#1D1D1D] placeholder:text-[#AAAAAA] focus:border-[#4DA8FF] focus:outline-none focus:ring-2 focus:ring-[#4DA8FF]/30";
 export const labelClass = "text-[13px] font-medium text-[#444444]";
 export const primaryButtonClass =
-  "inline-flex items-center justify-center rounded-full bg-[#1D1D1D] px-6 py-3 text-[15px] font-medium text-white hover:bg-black disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]";
+  "press-scale inline-flex items-center justify-center rounded-full bg-[#1D1D1D] px-6 py-3 text-[15px] font-medium text-white hover:bg-black disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]";
 
-function EmailForm({ onSubmit, onCancel }: Omit<ClientEmailPanelProps, "open">) {
+export interface EmailFormProps {
+  onSubmit(client: ClientInfo): void;
+  /** Leave out to hide the Cancel link, as on the page gate. */
+  onCancel?(): void;
+  submitLabel?: string;
+}
+
+export function EmailForm({ onSubmit, onCancel, submitLabel = "Continue" }: EmailFormProps) {
   const emailId = useId();
   const dateId = useId();
   const errorId = useId();
@@ -38,7 +45,7 @@ function EmailForm({ onSubmit, onCancel }: Omit<ClientEmailPanelProps, "open">) 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <label htmlFor={emailId} className={labelClass}>Email</label>
+        <label htmlFor={emailId} className={labelClass}>Email you booked with</label>
         <input
           id={emailId}
           name="email"
@@ -61,10 +68,12 @@ function EmailForm({ onSubmit, onCancel }: Omit<ClientEmailPanelProps, "open">) 
         <Link href="/privacy-policy#templates" className="underline underline-offset-4 hover:no-underline">Privacy</Link>
       </p>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" className={primaryButtonClass}>Continue</button>
-        <button type="button" onClick={onCancel} className="text-[15px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline">
-          Cancel
-        </button>
+        <button type="submit" className={primaryButtonClass}>{submitLabel}</button>
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="text-[15px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline">
+            Cancel
+          </button>
+        )}
       </div>
     </form>
   );

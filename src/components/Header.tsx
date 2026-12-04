@@ -101,6 +101,7 @@ const Header = () => {
 
   return (
     <header
+      data-visible={isVisible}
       style={{ top: barOffset }}
       className={`fixed left-0 right-0 z-50 transition-[transform,background-color,box-shadow] duration-300 ${
         isVisible ? "translate-y-0" : "-translate-y-full"

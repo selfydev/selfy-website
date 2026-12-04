@@ -56,7 +56,7 @@ describe("buildChoicePayload", () => {
       "Print layout": `4x6-C (${labelFor(C)})`,
       "Salsa template": "Portrait-4x6-2",
       "On-screen overlay": "Not decided yet. Use our standard overlay unless they say otherwise.",
-      "See the layout": "https://selfy.photo/templates/?layout=4x6-C",
+      "See the layout": "https://selfy.photo/templates/?type=print&layout=4x6-C",
       "What to do next":
         "Set the event up with Salsa template Portrait-4x6-2. Their artwork should arrive at booking@selfy.photo: check it against 4x6-C. Reply to this email to reach the client.",
       _subject: "Template choice: 4x6-C",
@@ -99,7 +99,7 @@ describe("buildDesignPayload", () => {
       "Colours or theme": "sage and gold",
       "Inspired by example": "ex-botanical",
       "Anything else": "Logo attached by email",
-      "See the layout": "https://selfy.photo/templates/?layout=4x6-C",
+      "See the layout": "https://selfy.photo/templates/?type=print&layout=4x6-C",
       "What to do next":
         "Design it and email the client a proof. Any logo will come to booking@selfy.photo. Reply to this email to reach the client.",
       _subject: "Design request: 4x6-C",

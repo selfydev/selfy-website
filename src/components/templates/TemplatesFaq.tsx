@@ -28,7 +28,7 @@ export default function TemplatesFaq() {
         <h2 id="templates-faq-title" className="mb-5 text-[24px] font-medium tracking-tight text-[#1D1D1D]">Questions</h2>
         <div className="flex flex-col gap-3">
           {QUESTIONS.map(([q, a]) => (
-            <details key={q} className="group rounded-2xl bg-white">
+            <details key={q} className="t-details group rounded-2xl bg-white">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[16px] font-medium text-[#1D1D1D] [&::-webkit-details-marker]:hidden">
                 {q}
                 <span aria-hidden className="text-[22px] leading-none text-[#888888] transition-transform group-open:rotate-45">+</span>

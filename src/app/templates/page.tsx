@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FinalCTA from "@/components/FinalCTA";
 import TemplatesBrowser from "@/components/templates/TemplatesBrowser";
+import TemplatesGate from "@/components/templates/TemplatesGate";
 import TemplatesFaq from "@/components/templates/TemplatesFaq";
 import { TemplatesClientProvider } from "@/components/templates/TemplatesClient";
 import { TEMPLATES } from "@/data/templates";
@@ -20,16 +21,18 @@ export default function TemplatesPage() {
               Design templates
             </h1>
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-white/60">
-              Blank templates for your prints and on-screen overlay. Design your own, or we&apos;ll design it for free.
+              Blank templates for your digital overlay and, if your package has them, your prints. Design your own, or we&apos;ll design it for free.
             </p>
           </div>
         </section>
 
-        <Suspense fallback={<div className="min-h-[60vh]" aria-hidden />}>
-          <TemplatesBrowser templates={TEMPLATES}>
-            <TemplatesFaq />
-          </TemplatesBrowser>
-        </Suspense>
+        <TemplatesGate>
+          <Suspense fallback={<div className="min-h-[60vh]" aria-hidden />}>
+            <TemplatesBrowser templates={TEMPLATES}>
+              <TemplatesFaq />
+            </TemplatesBrowser>
+          </Suspense>
+        </TemplatesGate>
         </TemplatesClientProvider>
       </main>
       <FinalCTA />
