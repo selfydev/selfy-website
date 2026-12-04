@@ -2,7 +2,7 @@
  * PROTOTYPE pricing.
  * Roller banners: Solopress Pull Up Roller Banners, 300gsm Grey Block Polymer, quantity 1,
  * read 4 Dec 2026. Ex VAT, mainland UK delivery included.
- * Vinyl: placeholders from public UK trade prices. Check before launch.
+ * Vinyl: placeholder supplier prices from public UK trade rates. Check before launch.
  */
 
 export type BackdropType = "roller" | "vinyl";
@@ -153,8 +153,13 @@ export function deliveryFor(tiers: readonly Tier[], workingDays: number | null):
 
 /** Selfy is not VAT registered, so supplier VAT is a cost. */
 const VAT = 0.2;
-/** PLACEHOLDER: Selfy's margin on backdrops. */
-const MARKUP = 0.35;
+/**
+ * Selfy's markup, agreed 4 Dec 2026: a flat handling fee (artwork checks, ordering, admin)
+ * plus a percentage for risk. Applied to the supplier price including VAT.
+ */
+const MARKUP = { flat: 35, rate: 0.25 } as const;
+/** Selfy's own rush fee, on top of the supplier's faster tier. */
+const RUSH_FEE: Readonly<Partial<Record<DeliveryKind, number>>> = { express: 30, nextDay: 60 };
 /** Upper end of the guide, for price changes and artwork checks. */
 const SPREAD = 1.1;
 
@@ -167,8 +172,9 @@ export interface Estimate {
 
 export function estimate(delivery: Delivery): Estimate | null {
   if (!delivery.tier) return null;
-  const cost = delivery.tier.price * (1 + VAT) * (1 + MARKUP);
-  return { low: roundTo5(cost), high: roundTo5(cost * SPREAD) };
+  const cost = delivery.tier.price * (1 + VAT);
+  const total = cost * (1 + MARKUP.rate) + MARKUP.flat + (RUSH_FEE[delivery.kind] ?? 0);
+  return { low: roundTo5(total), high: roundTo5(total * SPREAD) };
 }
 
 export const formatFt = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} ft`;

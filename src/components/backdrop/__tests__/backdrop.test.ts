@@ -31,10 +31,17 @@ describe("roller banner pricing", () => {
     expect(deliveryFor(tiers, 0).kind).toBe("tooSoon");
   });
 
-  it("adds VAT and markup to the supplier price", () => {
-    // 33.06 x 1.2 x 1.35 = 53.56
-    expect(estimate(deliveryFor(tiers, 10))).toEqual({ low: 55, high: 60 });
+  it("adds VAT, then £35 + 25% to the supplier price", () => {
+    // 33.06 x 1.2 x 1.25 + 35 = 84.59
+    expect(estimate(deliveryFor(tiers, 10))).toEqual({ low: 85, high: 95 });
     expect(estimate(deliveryFor(tiers, 0))).toBeNull();
+  });
+
+  it("adds Selfy's rush fee on top of the faster tier", () => {
+    // 34.71 x 1.2 x 1.25 + 35 + 30 = 117.07
+    expect(estimate(deliveryFor(tiers, 3))).toEqual({ low: 115, high: 130 });
+    // 36.45 x 1.2 x 1.25 + 35 + 60 = 149.68
+    expect(estimate(deliveryFor(tiers, 1))).toEqual({ low: 150, high: 165 });
   });
 });
 
