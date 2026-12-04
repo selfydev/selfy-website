@@ -8,6 +8,7 @@ import { filterTemplates, formatBytes } from "@/lib/templates/spec";
 import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import FilterBar from "./FilterBar";
 import TemplateCard from "./TemplateCard";
+import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { useChoice } from "./use-client-store";
 
 export interface TemplatesBrowserProps {
@@ -84,6 +85,11 @@ export default function TemplatesBrowser({ templates }: TemplatesBrowserProps) {
     [router, pathname],
   );
 
+  const open = useMemo(
+    () => (query.layout ? templates.find((t) => t.id === query.layout) ?? null : null),
+    [templates, query.layout],
+  );
+
   const shown = useMemo(() => filterTemplates(templates, query), [templates, query]);
   const filtered = Boolean(query.size || query.photos || query.event);
 
@@ -142,6 +148,12 @@ export default function TemplatesBrowser({ templates }: TemplatesBrowserProps) {
         )}
 
         {query.kind === "print" && query.view === "blank" && <ZipLinks size={query.size} />}
+
+        <TemplatePreviewDialog
+          spec={open}
+          onClose={() => update({ ...query, layout: undefined })}
+          onSwitch={(code) => update({ ...query, layout: code })}
+        />
       </div>
     </section>
   );

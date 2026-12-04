@@ -110,3 +110,13 @@ describe("formatBytes", () => {
     expect(formatBytes(3_500_000)).toBe("3.3 MB");
   });
 });
+
+describe("windowSummary", () => {
+  it("groups equal windows and keeps the first-seen order", async () => {
+    const { windowSummary } = await import("../spec");
+    const w = (x: number, ww: number, h: number) => ({ x, y: 0, w: ww, h });
+    expect(windowSummary([w(0, 542, 723), w(1, 542, 723), w(2, 542, 723)])).toBe("542 × 723 (×3)");
+    expect(windowSummary([w(0, 1080, 700), w(1, 500, 500), w(2, 500, 500)])).toBe("1080 × 700, 500 × 500 (×2)");
+    expect(windowSummary([])).toBe("");
+  });
+});

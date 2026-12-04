@@ -62,3 +62,12 @@ export function formatBytes(n: number): string {
   if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
   return `${Math.round(n / 1024)} KB`;
 }
+
+/** "542 × 723 (×3), 480 × 480" */
+export function windowSummary(windows: readonly PhotoWindow[]): string {
+  const counts = windows.reduce<ReadonlyMap<string, number>>((acc, w) => {
+    const key = `${w.w} × ${w.h}`;
+    return new Map(acc).set(key, (acc.get(key) ?? 0) + 1);
+  }, new Map());
+  return [...counts].map(([size, n]) => (n > 1 ? `${size} (×${n})` : size)).join(", ");
+}
