@@ -77,7 +77,7 @@ describe("chooseLayout", () => {
     ]);
   });
 
-  it("records the own overlay without an email and keeps the print choice", async () => {
+  it("leaves the overlay alone: every event has one, so there is nothing to choose", async () => {
     const store = createClientStore(null);
     store.setChoice("4x6-C");
     const send = vi.fn<Send>(ok);
@@ -85,15 +85,6 @@ describe("chooseLayout", () => {
     expect(result).toEqual({ status: "noted" });
     expect(send).not.toHaveBeenCalled();
     expect(store.getChoice()).toBe("4x6-C");
-    expect(store.hasOwnOverlay()).toBe(true);
-  });
-
-  it("tells Selfy the client is designing their own overlay when they pick a print layout", async () => {
-    const store = createClientStore(null);
-    store.setOwnOverlay();
-    const send = vi.fn<Send>(ok);
-    await chooseLayout({ store, client, spec: spec("4x6-C"), send });
-    expect(send.mock.calls[0][0]["On-screen overlay"]).toBe("They are designing their own (2048 × 2048).");
   });
 
   it("sends the same layout for a new email after the client is cleared", async () => {

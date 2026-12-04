@@ -26,11 +26,6 @@ export interface DesignBrief {
   notes: string;
 }
 
-export interface ChoiceExtras {
-  /** The client said they will design their own on-screen overlay. */
-  ownOverlay?: boolean;
-}
-
 export type SendResult = { ok: true } | { ok: false; mailto: string };
 
 /** "2027-06-12" becomes "Saturday 12 June 2027". Anything else is passed through as typed. */
@@ -61,7 +56,6 @@ export function buildChoicePayload(
   client: ClientInfo,
   spec: TemplateSpec,
   previousCode: string | null,
-  extras: ChoiceExtras = {},
 ): NotificationPayload {
   const previous = previousCode ? getByCode(previousCode) : undefined;
   const happened = previousCode
@@ -77,9 +71,7 @@ export function buildChoicePayload(
     "Print layout": layoutLine(spec),
     ...(previousCode && { "Previous layout": previous ? layoutLine(previous) : previousCode }),
     ...(spec.salsaName && { "Salsa template": spec.salsaName }),
-    "On-screen overlay": extras.ownOverlay
-      ? "They are designing their own (2048 × 2048)."
-      : "Not decided yet. Use our standard overlay unless they say otherwise.",
+    "On-screen overlay": "Standard Selfy overlay, unless they email their own artwork.",
     "See the layout": layoutUrl(spec.code),
     "What to do next": choiceNextStep(spec, previous),
     ...hidden(client.email, subject),

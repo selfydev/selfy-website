@@ -7,7 +7,7 @@ import { labelFor } from "@/lib/templates/spec";
 import type { TemplateSpec } from "@/lib/templates/types";
 import PreviewStage, { type Guides, type SampleName } from "./PreviewStage";
 import ArtworkDrop from "./ArtworkDrop";
-import SendToSelfy from "./SendToSelfy";
+import SendToSelfy, { outlineButtonClass } from "./SendToSelfy";
 import SpecList from "./SpecList";
 import DownloadButtons from "./DownloadButtons";
 import UseLayoutButton from "./UseLayoutButton";
@@ -55,25 +55,86 @@ function Controls({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-function ChoiceActions({ spec }: { spec: TemplateSpec }) {
-  const { client, clear, requestDesign } = useClient();
+interface StepProps {
+  n: number;
+  title: string;
+  hint: string;
+  children: React.ReactNode;
+}
+
+function Step({ n, title, hint, children }: StepProps) {
   return (
-    <div className="flex flex-col gap-4">
-      <UseLayoutButton spec={spec} />
+    <li className="grid grid-cols-[24px_minmax(0,1fr)] gap-x-3">
+      <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1D1D1D] text-[12px] font-medium text-white">
+        {n}
+      </span>
+      <div>
+        <h3 className="text-[16px] font-medium leading-6 text-[#1D1D1D]">{title}</h3>
+        <p className="mt-0.5 text-[13px] leading-snug text-[#666666]">{hint}</p>
+        <div className="mt-3">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+function OverlayNote() {
+  return (
+    <p className="rounded-xl bg-[#EAF4FF] p-4 text-[14px] leading-snug text-[#1D1D1D]">
+      <span className="block font-medium">Every event gets the standard Selfy overlay</span>
+      <span className="block text-[#444444]">Nothing to do unless you want your own. If you do, follow these steps.</span>
+    </p>
+  );
+}
+
+function DesignForMe({ spec }: { spec: TemplateSpec }) {
+  const { requestDesign } = useClient();
+  return (
+    <div className="flex flex-col gap-3 rounded-xl bg-[#F5F5F5] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-[14px] leading-snug text-[#1D1D1D]">
+        <span className="block font-medium">Rather not design it yourself?</span>
+        <span className="block text-[#666666]">Send us your wording and we&apos;ll design it, free.</span>
+      </p>
       <button
         type="button"
         onClick={() => requestDesign(spec, spec.view === "example" ? spec.id : undefined)}
-        className="self-start text-[15px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline"
+        className={`${outlineButtonClass} shrink-0`}
       >
-        Design it for me (free)
+        Design it for me
       </button>
-      {client && (
-        <p className="text-[13px] text-[#888888]">
-          Your email: {client.email}.{" "}
-          <button type="button" onClick={clear} className="underline underline-offset-4 hover:no-underline">Not you?</button>
-        </p>
-      )}
     </div>
+  );
+}
+
+function Steps({ spec, children }: { spec: TemplateSpec; children: React.ReactNode }) {
+  const isPrint = spec.kind === "print";
+  const steps = [
+    isPrint && {
+      title: "Choose this layout",
+      hint: "Tells us which layout to set your prints up with.",
+      body: <UseLayoutButton spec={spec} />,
+    },
+    {
+      title: "Download the template",
+      hint: "Open it in Photoshop, Illustrator or any design app.",
+      body: <DownloadButtons spec={spec} />,
+    },
+    {
+      title: "Check your artwork",
+      hint: "Export a PNG or JPG and drop it in to see it on a sample photo.",
+      body: children,
+    },
+    {
+      title: "Send it to us",
+      hint: `Email it to booking@selfy.photo at least 7 days before your event, with ${spec.code} in the file name.`,
+      body: <SendToSelfy spec={spec} />,
+    },
+  ].filter((s): s is { title: string; hint: string; body: React.ReactNode } => Boolean(s));
+  return (
+    <ol className="flex flex-col gap-7">
+      {steps.map((s, i) => (
+        <Step key={s.title} n={i + 1} title={s.title} hint={s.hint}>{s.body}</Step>
+      ))}
+    </ol>
   );
 }
 
@@ -97,7 +158,7 @@ function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
 
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <div className="flex flex-col items-center gap-5">
+      <div className="flex flex-col items-center gap-5 md:sticky md:top-0 md:self-start">
         <div style={{ width: `min(100%, calc(62vh * ${ratio}))` }}>
           <PreviewStage spec={spec} artworkUrl={artworkUrl} sample={sample} guides={guides} twoUp={twoUp} />
         </div>
@@ -120,10 +181,11 @@ function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
 
       <div className="flex flex-col gap-8">
         <SpecList spec={spec} />
-        <ChoiceActions spec={spec} />
-        <DownloadButtons spec={spec} />
-        <ArtworkDrop spec={spec} sameSize={sameSize} file={file} onFile={onFile} onArtwork={setArtworkUrl} onSwitch={onSwitch} />
-        <SendToSelfy spec={spec} />
+        {spec.kind === "digital" && <OverlayNote />}
+        <Steps spec={spec}>
+          <ArtworkDrop spec={spec} sameSize={sameSize} file={file} onFile={onFile} onArtwork={setArtworkUrl} onSwitch={onSwitch} />
+        </Steps>
+        <DesignForMe spec={spec} />
       </div>
     </div>
   );

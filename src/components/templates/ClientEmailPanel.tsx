@@ -45,7 +45,7 @@ export function EmailForm({ onSubmit, onCancel, submitLabel = "Continue" }: Emai
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <label htmlFor={emailId} className={labelClass}>Email you booked with</label>
+        <label htmlFor={emailId} className={labelClass}>Email</label>
         <input
           id={emailId}
           name="email"

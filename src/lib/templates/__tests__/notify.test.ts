@@ -55,7 +55,7 @@ describe("buildChoicePayload", () => {
       "Event date": "Saturday 12 June 2027",
       "Print layout": `4x6-C (${labelFor(C)})`,
       "Salsa template": "Portrait-4x6-2",
-      "On-screen overlay": "Not decided yet. Use our standard overlay unless they say otherwise.",
+      "On-screen overlay": "Standard Selfy overlay, unless they email their own artwork.",
       "See the layout": "https://selfy.photo/templates/?type=print&layout=4x6-C",
       "What to do next":
         "Set the event up with Salsa template Portrait-4x6-2. Their artwork should arrive at booking@selfy.photo: check it against 4x6-C. Reply to this email to reach the client.",
@@ -73,11 +73,6 @@ describe("buildChoicePayload", () => {
     expect(p["Previous layout"]).toBe(`4x6-E (${labelFor(old)})`);
     expect(p["What to do next"]).toMatch(/^Swap the event from Salsa template .+ to Portrait-4x6-2\./);
     expect(Object.keys(p).indexOf("Previous layout")).toBe(Object.keys(p).indexOf("Print layout") + 1);
-  });
-
-  it("says when the client is designing their own overlay", () => {
-    const p = buildChoicePayload(client, C, null, { ownOverlay: true });
-    expect(p["On-screen overlay"]).toBe("They are designing their own (2048 × 2048).");
   });
 
   it("says when no event date is given", () => {

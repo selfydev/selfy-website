@@ -147,19 +147,18 @@ export default function ArtworkDrop({ spec, sameSize, file, onFile, onArtwork, o
 
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-[13px] font-medium uppercase tracking-[1.5px] text-[#888888]">Try your artwork</h3>
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files[0]); }}
-        className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+        className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
           dragging ? "border-[#4DA8FF] bg-[#4DA8FF]/5" : "border-[#D5D5D5]"
         }`}
       >
         <p className="text-[14px] text-[#444444]">Drop a PNG or JPG here</p>
         <label
           htmlFor={inputId}
-          className="cursor-pointer rounded-full bg-[#1D1D1D] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-black focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#4DA8FF]"
+          className="press-scale cursor-pointer rounded-full border border-[#1D1D1D]/15 bg-white px-5 py-2.5 text-[14px] font-medium text-[#1D1D1D] hover:border-[#1D1D1D]/40 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#4DA8FF]"
         >
           Choose file
           <input

@@ -27,10 +27,10 @@ function EmailGate({ onUnlock }: { onUnlock(client: ClientInfo): void }) {
     <div className="t-enter mx-auto grid max-w-4xl gap-10 rounded-2xl bg-white p-8 md:grid-cols-[minmax(0,1fr)_240px] md:p-12">
       <div>
         <h2 className="text-[28px] font-medium leading-tight tracking-tight text-[#1D1D1D] md:text-[32px]">
-          Enter the email you booked with
+          Enter your email
         </h2>
         <p className="mt-3 mb-8 text-[16px] leading-relaxed text-[#666666]">
-          Use the same email as your Selfy booking. It&apos;s how we match your templates to your event.
+          Use the email you&apos;ve booked with, or the one you&apos;re booking with. It&apos;s how we match your templates to your event.
         </p>
         <EmailForm onSubmit={onUnlock} submitLabel="See my templates" />
       </div>

@@ -14,13 +14,10 @@ export interface Storage {
 export interface ClientStore {
   getClient(): ClientInfo | null;
   setClient(c: ClientInfo): void;
-  /** Also forgets that person's layout and overlay choice. */
+  /** Also forgets that person's layout. */
   clearClient(): void;
   getChoice(): string | null;
   setChoice(code: string): void;
-  /** True when the client said they're designing their own overlay. */
-  hasOwnOverlay(): boolean;
-  setOwnOverlay(): void;
   /** True when `code` is the last layout sent to Selfy for this email. */
   wasSent(email: string, code: string): boolean;
   markSent(email: string, code: string): void;
@@ -29,7 +26,6 @@ export interface ClientStore {
 const KEYS = {
   client: "selfy.templates.client",
   choice: "selfy.templates.choice",
-  overlay: "selfy.templates.overlay",
   sent: "selfy.templates.sent",
 } as const;
 
@@ -122,12 +118,9 @@ export function createClientStore(storage: Storage | null): ClientStore {
     clearClient: () => {
       remove(KEYS.client);
       remove(KEYS.choice);
-      remove(KEYS.overlay);
     },
     getChoice: () => asString(read(KEYS.choice)),
     setChoice: (code) => write(KEYS.choice, code),
-    hasOwnOverlay: () => read(KEYS.overlay) === true,
-    setOwnOverlay: () => write(KEYS.overlay, true),
     wasSent: (email, code) => sent()[emailKey(email)] === code,
     markSent: (email, code) => write(KEYS.sent, { ...sent(), [emailKey(email)]: code }),
   };

@@ -5,7 +5,7 @@ import { photosLabel } from "@/lib/templates/spec";
 import { primaryButtonClass } from "./ClientEmailPanel";
 import SendChecklist from "./SendChecklist";
 import { useClient } from "./TemplatesClient";
-import { useChoice, useOwnOverlay } from "./use-client-store";
+import { useChoice } from "./use-client-store";
 
 export interface EventPanelProps {
   /** Opens a layout's preview. */
@@ -74,13 +74,12 @@ function YourLayout({ onOpenLayout }: Pick<EventPanelProps, "onOpenLayout">) {
 }
 
 function YourOverlay({ onShowOverlay }: Pick<EventPanelProps, "onShowOverlay">) {
-  const own = useOwnOverlay();
   return (
     <div>
       <h2 className={headingClass}>Digital overlay <span className="normal-case tracking-normal">· every event</span></h2>
-      <p className="mt-2 text-[14px] text-[#1D1D1D]">{own ? "Designing your own" : "Standard Selfy overlay"}</p>
+      <p className="mt-2 text-[14px] text-[#1D1D1D]">Standard Selfy overlay</p>
       <button type="button" onClick={onShowOverlay} className={`mt-1 text-[13px] text-[#666666] ${linkClass}`}>
-        {own ? "Open the overlay template" : "Design your own instead"}
+        Want your own? Open the template
       </button>
     </div>
   );
