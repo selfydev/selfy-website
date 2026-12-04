@@ -16,3 +16,9 @@ export async function submitForm(form: HTMLFormElement): Promise<boolean> {
     return false;
   }
 }
+
+// Second Formspree form, used only by /templates/. It delivers to
+// booking@selfy.photo, apart from the contact form above.
+// Until Sam supplies the form ID, sends fail and clients get the email fallback.
+export const TEMPLATES_FORMSPREE_FORM_ID = "REPLACE_ME";
+export const TEMPLATES_FORMSPREE_ENDPOINT = `https://formspree.io/f/${TEMPLATES_FORMSPREE_FORM_ID}`;
