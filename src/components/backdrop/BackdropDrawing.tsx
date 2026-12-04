@@ -3,7 +3,7 @@
 import { useTween } from "./use-tween";
 import { formatCm, formatFt, type BackdropType, type Size } from "./pricing";
 
-const ASPECT = 16 / 10;
+export const DRAWING_ASPECT = 16 / 10;
 /** Feet between the backdrop's right edge and the person's centre line. */
 const PERSON_GAP = 1.7;
 const PERSON_FT = 5.75;
@@ -94,10 +94,12 @@ function Dimensions({ w, h, lift, unit }: { w: number; h: number; lift: number; 
 export interface BackdropDrawingProps {
   type: BackdropType;
   size: Size;
+  /** Width / height of the box the drawing fills. */
+  aspect?: number;
 }
 
 /** A line drawing of the backdrop at scale next to a 5ft 9in person. Resizes and re-frames smoothly. */
-export default function BackdropDrawing({ type, size }: BackdropDrawingProps) {
+export default function BackdropDrawing({ type, size, aspect = DRAWING_ASPECT }: BackdropDrawingProps) {
   const [w, h, lift] = useTween([size.w, size.h, liftFor(type, size.h)]);
   // Frame the scene around whatever is bigger: the backdrop or the person.
   // The person stands just to the right, so the design is never hidden. Centre on backdrop + person.
@@ -105,10 +107,12 @@ export default function BackdropDrawing({ type, size }: BackdropDrawingProps) {
   const centerX = PERSON_GAP / 2 + 0.2;
   const needW = Math.max(w, 4) + PERSON_GAP + 6.5;
   const needH = Math.max(h + lift, PERSON_FT) + 3.4;
-  const viewW = Math.max(needW, needH * ASPECT);
-  const viewH = viewW / ASPECT;
+  const viewW = Math.max(needW, needH * aspect);
+  const viewH = viewW / aspect;
   const unit = viewW / 60;
-  const floorFromBottom = unit * 5;
+  // In a box taller than the scene, lift the floor so the scene sits just below the middle.
+  const slack = Math.max(0, viewH - needH);
+  const floorFromBottom = unit * 5 + slack * 0.45;
 
   return (
     <svg

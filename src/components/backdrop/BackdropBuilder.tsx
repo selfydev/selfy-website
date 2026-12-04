@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import Segmented from "@/components/templates/Segmented";
-import BackdropDrawing from "./BackdropDrawing";
+import BackdropDrawing, { DRAWING_ASPECT } from "./BackdropDrawing";
+import { useAspect } from "./use-aspect";
 import {
   TYPES,
   deliveryFor,
@@ -192,6 +193,7 @@ function mailto(type: BackdropType, size: Size, date: string, artwork: Artwork, 
 
 export default function BackdropBuilder() {
   const dateId = useId();
+  const [stageRef, stageAspect] = useAspect<HTMLDivElement>(DRAWING_ASPECT);
   const [type, setType] = useState<BackdropType>("roller");
   const [size, setSize] = useState<Size>(TYPES.roller.presets[DEFAULT_PRESET.roller]);
   const [custom, setCustom] = useState(false);
@@ -219,10 +221,10 @@ export default function BackdropBuilder() {
 
   return (
     <div className="grid gap-8 rounded-2xl bg-white p-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:p-8">
-      <div className="flex flex-col gap-3 md:sticky md:top-24 md:self-start">
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5]">
-          <div className={`h-full w-full transition-opacity duration-300 ${blocked ? "opacity-25" : ""}`}>
-            <BackdropDrawing type={type} size={size} />
+      <div className="flex flex-col gap-3">
+        <div ref={stageRef} className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5] md:aspect-auto md:min-h-[360px] md:flex-1">
+          <div className={`absolute inset-0 transition-opacity duration-300 ${blocked ? "opacity-25" : ""}`}>
+            <BackdropDrawing type={type} size={size} aspect={stageAspect} />
           </div>
           {blocked && (
             <p className="t-enter absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-full bg-white px-4 py-2 text-[14px] font-medium text-[#1D1D1D] shadow-sm">
