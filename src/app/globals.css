@@ -269,15 +269,12 @@ h1, h2, h3, h4, h5, h6 {
   background: rgb(0 0 0 / 0.12);
 }
 
-/* Template results rise in when the filters change: short, staggered, capped at 8 steps. */
-.t-rise {
-  transition:
-    opacity var(--motion-fast) var(--ease-smooth-out),
-    transform var(--motion-fast) var(--ease-smooth-out);
-  transition-delay: calc(min(var(--i, 0), 8) * var(--motion-stagger));
+/* Template results: one quick fade when the filters change. No movement, no stagger:
+   filters get clicked a lot, so this stays nearly invisible. */
+.t-results {
+  transition: opacity var(--motion-quick) ease-out;
   @starting-style {
     opacity: 0;
-    transform: translateY(8px);
   }
 }
 
@@ -288,15 +285,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .t-img[data-loaded] {
   opacity: 1;
-}
-
-/* Filter chips: press feedback only. Colours swap instantly, as fading dark to light
-   and light to dark at once leaves both chips a muddy grey mid-click. */
-.t-chip {
-  transition: scale var(--motion-quick) var(--ease-smooth-out);
-}
-.t-chip:active {
-  scale: 0.96;
 }
 
 /* Template cards: a lighter press than buttons, as they are large. */
@@ -351,14 +339,12 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .press-scale:active,
-  .t-chip:active,
   .t-card:active {
     scale: 1;
   }
 
   /* Keep the fades, drop the movement. */
   .t-enter,
-  .t-rise,
   .t-unlocking .t-unlock-item {
     transition: opacity var(--motion-fast) ease;
     transition-delay: 0s;

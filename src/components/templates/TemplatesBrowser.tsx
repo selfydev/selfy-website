@@ -62,25 +62,20 @@ function ZipLink({ size, count }: { size: PrintSize; count: number }) {
   );
 }
 
-/** Delay order for the staggered rise: a cap keeps long lists from trailing in. */
-const riseStyle = (i: number) => ({ "--i": i }) as React.CSSProperties;
-
 interface GroupProps {
   group: SizeGroup;
-  /** Cards before this group, so the stagger runs on across groups. */
-  offset: number;
   heading: boolean;
   zip: boolean;
   chosen: string | null;
   onOpen(id: string): void;
 }
 
-function Group({ group, offset, heading, zip, chosen, onOpen }: GroupProps) {
+function Group({ group, heading, zip, chosen, onOpen }: GroupProps) {
   const id = `group-${group.size}`;
   return (
     <section aria-labelledby={heading ? id : undefined} className="mt-10 first:mt-8">
       {heading && (
-        <div className="t-rise mb-4 flex flex-wrap items-center justify-between gap-2" style={riseStyle(offset)}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <h2 id={id} className="text-[20px] font-medium tracking-tight text-[#1D1D1D]">
               <span className="text-[#888888]">Print ·</span> {group.label}
@@ -93,10 +88,8 @@ function Group({ group, offset, heading, zip, chosen, onOpen }: GroupProps) {
         </div>
       )}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {group.items.map((t, i) => (
-          <div key={t.id} className="t-rise" style={riseStyle(offset + i)}>
-            <TemplateCard template={t} isChosen={t.view === "blank" && t.code === chosen} onOpen={onOpen} />
-          </div>
+        {group.items.map((t) => (
+          <TemplateCard key={t.id} template={t} isChosen={t.view === "blank" && t.code === chosen} onOpen={onOpen} />
         ))}
       </div>
     </section>
@@ -156,10 +149,10 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
             {shown.length} {shown.length === 1 ? "template" : "templates"} shown
           </p>
 
-          {/* Keyed by the filters: a new selection remounts the results so they rise in rather than pop. */}
-          <div key={resultsKey}>
+          {/* Keyed by the filters: a new selection remounts the results so they fade in rather than pop. */}
+          <div key={resultsKey} className="t-results">
             {shown.length === 0 ? (
-              <div className="t-rise mt-10 rounded-2xl bg-white p-10 text-center text-[16px] text-[#666666]">
+              <div className="mt-10 rounded-2xl bg-white p-10 text-center text-[16px] text-[#666666]">
                 No templates match.{" "}
                 {filtered ? (
                   <button
@@ -174,12 +167,11 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
                 )}
               </div>
             ) : (
-              groups.map((g, gi) => (
+              groups.map((g) => (
                 <Group
                   key={g.size}
                   group={g}
-                  offset={groups.slice(0, gi).reduce((n, prev) => n + prev.items.length, 0)}
-                  heading={isPrint}
+                    heading={isPrint}
                   zip={query.view === "blank"}
                   chosen={chosen}
                   onOpen={(id) => update({ ...query, layout: id })}
