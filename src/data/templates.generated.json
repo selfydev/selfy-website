@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T07:44:00.080Z",
+  "generatedAt": "2026-12-04T08:18:59.801Z",
   "layouts": [
     {
       "salsaName": "Portrait-2x6-1",
@@ -32,6 +32,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-2x6-A.pdf",
           "bytes": 1192
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6-A.ai",
+          "bytes": 81511
         },
         {
           "format": "eps",
@@ -79,6 +84,11 @@
           "bytes": 1224
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6-B.ai",
+          "bytes": 82227
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-2x6-B.eps",
           "bytes": 973
@@ -122,6 +132,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-2x6-C.pdf",
           "bytes": 1223
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6-C.ai",
+          "bytes": 82061
         },
         {
           "format": "eps",
@@ -172,7 +187,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-2x6-D.pdf",
-          "bytes": 1255
+          "bytes": 1256
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6-D.ai",
+          "bytes": 83786
         },
         {
           "format": "eps",
@@ -212,6 +232,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-2x6H-A.pdf",
           "bytes": 1195
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6H-A.ai",
+          "bytes": 80474
         },
         {
           "format": "eps",
@@ -257,6 +282,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-2x6H-B.pdf",
           "bytes": 1224
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6H-B.ai",
+          "bytes": 81266
         },
         {
           "format": "eps",
@@ -307,7 +337,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-2x6H-C.pdf",
-          "bytes": 1249
+          "bytes": 1250
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-2x6H-C.ai",
+          "bytes": 82848
         },
         {
           "format": "eps",
@@ -340,7 +375,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-4x6-A.pdf",
-          "bytes": 1135
+          "bytes": 1136
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-A.ai",
+          "bytes": 80721
         },
         {
           "format": "eps",
@@ -373,7 +413,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-4x6-B.pdf",
-          "bytes": 1138
+          "bytes": 1139
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-B.ai",
+          "bytes": 81435
         },
         {
           "format": "eps",
@@ -413,6 +458,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-4x6-C.pdf",
           "bytes": 1171
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-C.ai",
+          "bytes": 82007
         },
         {
           "format": "eps",
@@ -458,6 +508,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-4x6-D.pdf",
           "bytes": 1219
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-D.ai",
+          "bytes": 82744
         },
         {
           "format": "eps",
@@ -511,6 +566,11 @@
           "bytes": 1216
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-E.ai",
+          "bytes": 83161
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-4x6-E.eps",
           "bytes": 1035
@@ -559,7 +619,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-4x6-F.pdf",
-          "bytes": 1213
+          "bytes": 1214
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-F.ai",
+          "bytes": 84546
         },
         {
           "format": "eps",
@@ -613,6 +678,11 @@
           "bytes": 1225
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-G.ai",
+          "bytes": 84189
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-4x6-G.eps",
           "bytes": 1055
@@ -664,6 +734,11 @@
           "bytes": 1220
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-4x6-H.ai",
+          "bytes": 83596
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-4x6-H.eps",
           "bytes": 1051
@@ -694,7 +769,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-6x4-A.pdf",
-          "bytes": 1135
+          "bytes": 1136
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-A.ai",
+          "bytes": 80414
         },
         {
           "format": "eps",
@@ -728,6 +808,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-6x4-B.pdf",
           "bytes": 1124
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-B.ai",
+          "bytes": 80417
         },
         {
           "format": "eps",
@@ -769,6 +854,11 @@
           "bytes": 1168
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-C.ai",
+          "bytes": 81778
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-6x4-C.eps",
           "bytes": 741
@@ -808,6 +898,11 @@
           "bytes": 1167
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-D.ai",
+          "bytes": 81650
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-6x4-D.eps",
           "bytes": 746
@@ -845,6 +940,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-6x4-E.pdf",
           "bytes": 1165
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-E.ai",
+          "bytes": 81757
         },
         {
           "format": "eps",
@@ -892,6 +992,11 @@
           "bytes": 1201
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-F.ai",
+          "bytes": 83539
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-6x4-F.eps",
           "bytes": 901
@@ -935,6 +1040,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-6x4-G.pdf",
           "bytes": 1201
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-G.ai",
+          "bytes": 83955
         },
         {
           "format": "eps",
@@ -982,6 +1092,11 @@
           "bytes": 1213
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-H.ai",
+          "bytes": 84026
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-6x4-H.eps",
           "bytes": 889
@@ -1024,7 +1139,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-6x4-I.pdf",
-          "bytes": 1194
+          "bytes": 1193
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-I.ai",
+          "bytes": 83659
         },
         {
           "format": "eps",
@@ -1072,6 +1192,11 @@
           "bytes": 1203
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-J.ai",
+          "bytes": 83646
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-6x4-J.eps",
           "bytes": 898
@@ -1115,6 +1240,11 @@
           "format": "pdf",
           "url": "/templates/blank/selfy-6x4-K.pdf",
           "bytes": 1194
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-K.ai",
+          "bytes": 82248
         },
         {
           "format": "eps",
@@ -1168,6 +1298,11 @@
           "bytes": 1227
         },
         {
+          "format": "ai",
+          "url": "/templates/blank/selfy-6x4-L.ai",
+          "bytes": 83426
+        },
+        {
           "format": "eps",
           "url": "/templates/blank/selfy-6x4-L.eps",
           "bytes": 1045
@@ -1191,7 +1326,12 @@
         {
           "format": "pdf",
           "url": "/templates/blank/selfy-OVERLAY.pdf",
-          "bytes": 1031
+          "bytes": 1032
+        },
+        {
+          "format": "ai",
+          "url": "/templates/blank/selfy-OVERLAY.ai",
+          "bytes": 79471
         },
         {
           "format": "eps",
@@ -1205,19 +1345,19 @@
   "zips": {
     "4x6": {
       "url": "/templates/blank/zips/selfy-4x6-blanks.zip",
-      "bytes": 179647
+      "bytes": 753295
     },
     "6x4": {
       "url": "/templates/blank/zips/selfy-6x4-blanks.zip",
-      "bytes": 273165
+      "bytes": 1130247
     },
     "2x6": {
       "url": "/templates/blank/zips/selfy-2x6-blanks.zip",
-      "bytes": 71558
+      "bytes": 362265
     },
     "2x6-h": {
       "url": "/templates/blank/zips/selfy-2x6-h-blanks.zip",
-      "bytes": 57708
+      "bytes": 273907
     }
   }
 }
