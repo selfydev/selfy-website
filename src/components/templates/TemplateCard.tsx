@@ -1,5 +1,6 @@
 import { labelFor, pxToMm } from "@/lib/templates/spec";
 import type { TemplateSpec } from "@/lib/templates/types";
+import { ChooseButton } from "./UseLayoutButton";
 
 export interface TemplateCardProps {
   template: TemplateSpec;
@@ -51,6 +52,11 @@ export default function TemplateCard({ template: t, isChosen, onOpen, onDesign }
           ))}
         </span>
       </button>
+      {t.kind === "print" && t.view === "blank" && (
+        <div className="mx-4 mb-1">
+          <ChooseButton spec={t} compact />
+        </div>
+      )}
       <button
         type="button"
         onClick={() => onDesign(t)}

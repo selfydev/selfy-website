@@ -45,6 +45,7 @@ const BookingNotice = () => {
   const [barOpen, setBarOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const hiddenHere = HIDDEN_ON.some((p) => pathname?.startsWith(p));
 
   // Decide the initial phase from storage after mount (avoids hydration flash).
   useEffect(() => {
@@ -60,7 +61,8 @@ const BookingNotice = () => {
   // Keep the header offset variable in sync with the live bar height while the
   // bar is on screen; reset to 0 whenever it is not.
   useEffect(() => {
-    if (phase !== "bar" || !barOpen || !barRef.current) {
+    // hiddenHere is a dependency so the offset is measured again after leaving a page that hides the bar.
+    if (hiddenHere || phase !== "bar" || !barOpen || !barRef.current) {
       setBarHeightVar(0);
       return;
     }
@@ -73,7 +75,7 @@ const BookingNotice = () => {
       observer.disconnect();
       setBarHeightVar(0);
     };
-  }, [phase, barOpen]);
+  }, [phase, barOpen, hiddenHere]);
 
   const advanceToBar = () => {
     writeStoredPhase("bar");
@@ -102,7 +104,7 @@ const BookingNotice = () => {
     }, TRANSITION_MS);
   };
 
-  if (HIDDEN_ON.some((p) => pathname?.startsWith(p))) return null;
+  if (hiddenHere) return null;
 
   return (
     <>

@@ -5,6 +5,7 @@ import { getByCode, TEMPLATES } from "@/data/templates";
 import { isValidEmail } from "@/lib/templates/client-store";
 import { buildDesignPayload, sendNotification, type DesignBrief } from "@/lib/templates/notify";
 import type { TemplateSpec } from "@/lib/templates/types";
+import SendFailed from "./SendFailed";
 import { fieldClass, labelClass, primaryButtonClass } from "./ClientEmailPanel";
 import { clientStore, emitClientChange, useStoredClient } from "./use-client-store";
 
@@ -54,9 +55,8 @@ function Result({ status, onDone }: { status: Status; onDone(): void }) {
   }
   if (status.kind === "failed") {
     return (
-      <p role="alert" className="text-[14px] text-[#C62828]">
-        Couldn&apos;t send.{" "}
-        <a href={status.mailto} className="font-medium underline underline-offset-4">Email us instead</a>
+      <p className="text-[14px]">
+        <SendFailed mailto={status.mailto} />
       </p>
     );
   }

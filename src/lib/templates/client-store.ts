@@ -14,9 +14,14 @@ export interface Storage {
 export interface ClientStore {
   getClient(): ClientInfo | null;
   setClient(c: ClientInfo): void;
+  /** Also forgets that person's layout and overlay choice. */
   clearClient(): void;
   getChoice(): string | null;
   setChoice(code: string): void;
+  /** True when the client said they're designing their own overlay. */
+  hasOwnOverlay(): boolean;
+  setOwnOverlay(): void;
+  /** True when `code` is the last layout sent to Selfy for this email. */
   wasSent(email: string, code: string): boolean;
   markSent(email: string, code: string): void;
 }
@@ -24,6 +29,7 @@ export interface ClientStore {
 const KEYS = {
   client: "selfy.templates.client",
   choice: "selfy.templates.choice",
+  overlay: "selfy.templates.overlay",
   sent: "selfy.templates.sent",
 } as const;
 
@@ -64,10 +70,13 @@ function asClient(v: unknown): ClientInfo | null {
 }
 
 const asString = (v: unknown): string | null => (typeof v === "string" ? v : null);
-const asStringList = (v: unknown): readonly string[] =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+/** Last layout sent per email. Anything else stored there reads as empty. */
+const asSentMap = (v: unknown): Readonly<Record<string, string>> =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string"))
+    : {};
 
-const sentKey = (email: string, code: string) => `${email.trim().toLowerCase()}|${code}`;
+const emailKey = (email: string) => email.trim().toLowerCase();
 
 /**
  * Every write also lands in memory, so the page keeps working for the session
@@ -105,19 +114,21 @@ export function createClientStore(storage: Storage | null): ClientStore {
     }
   };
 
-  const sent = () => asStringList(read(KEYS.sent));
+  const sent = () => asSentMap(read(KEYS.sent));
 
   return {
     getClient: () => asClient(read(KEYS.client)),
     setClient: (c) => write(KEYS.client, c),
-    clearClient: () => remove(KEYS.client),
+    clearClient: () => {
+      remove(KEYS.client);
+      remove(KEYS.choice);
+      remove(KEYS.overlay);
+    },
     getChoice: () => asString(read(KEYS.choice)),
     setChoice: (code) => write(KEYS.choice, code),
-    wasSent: (email, code) => sent().includes(sentKey(email, code)),
-    markSent: (email, code) => {
-      const key = sentKey(email, code);
-      const current = sent();
-      if (!current.includes(key)) write(KEYS.sent, [...current, key]);
-    },
+    hasOwnOverlay: () => read(KEYS.overlay) === true,
+    setOwnOverlay: () => write(KEYS.overlay, true),
+    wasSent: (email, code) => sent()[emailKey(email)] === code,
+    markSent: (email, code) => write(KEYS.sent, { ...sent(), [emailKey(email)]: code }),
   };
 }

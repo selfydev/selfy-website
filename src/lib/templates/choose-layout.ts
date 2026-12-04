@@ -12,10 +12,16 @@ export interface ChooseLayoutInput {
 }
 
 /**
- * Records the client's layout and tells Selfy once per email and layout.
- * A failed send keeps nothing, so the next click tries again.
+ * Records the client's layout and tells Selfy. Only an exact repeat of the
+ * last layout sent for this email is held back. A failed send keeps nothing,
+ * so the next click tries again. The overlay is only recorded: there is one,
+ * so Selfy needs no email about it.
  */
 export async function chooseLayout({ store, client, spec, send }: ChooseLayoutInput): Promise<ChooseResult> {
+  if (spec.kind === "digital") {
+    store.setOwnOverlay();
+    return { status: "noted" };
+  }
   if (store.wasSent(client.email, spec.code)) {
     store.setChoice(spec.code);
     return { status: "noted" };

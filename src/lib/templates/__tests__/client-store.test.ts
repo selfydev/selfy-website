@@ -38,6 +38,34 @@ describe("createClientStore", () => {
     expect(store.wasSent("a@x.com", "4x6-E")).toBe(false);
   });
 
+  it("forgets the previous person's layout when the client is cleared", () => {
+    const store = createClientStore(memoryStorage());
+    store.setClient({ email: "typo@example.com" });
+    store.setChoice("4x6-C");
+    store.setOwnOverlay();
+    store.clearClient();
+    expect(store.getChoice()).toBeNull();
+    expect(store.hasOwnOverlay()).toBe(false);
+  });
+
+  it("counts only the last layout sent for an email as already sent", () => {
+    const store = createClientStore(memoryStorage());
+    store.markSent("a@x.com", "4x6-C");
+    store.markSent("a@x.com", "4x6-E");
+    expect(store.wasSent("a@x.com", "4x6-E")).toBe(true);
+    expect(store.wasSent("a@x.com", "4x6-C")).toBe(false);
+  });
+
+  it("records the own-overlay choice apart from the print choice", () => {
+    const storage = memoryStorage();
+    const store = createClientStore(storage);
+    store.setChoice("4x6-C");
+    store.setOwnOverlay();
+    const again = createClientStore(storage);
+    expect(again.getChoice()).toBe("4x6-C");
+    expect(again.hasOwnOverlay()).toBe(true);
+  });
+
   it("works for the session without storage", () => {
     const store = createClientStore(null);
     store.setClient({ email: "jane@example.com" });

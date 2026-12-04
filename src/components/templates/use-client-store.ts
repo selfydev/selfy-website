@@ -45,3 +45,7 @@ export function useStoredClient(): ClientInfo | null {
   );
   return useMemo(() => (raw ? (JSON.parse(raw) as ClientInfo) : null), [raw]);
 }
+
+export function useOwnOverlay(): boolean {
+  return useSyncExternalStore(subscribe, () => clientStore().hasOwnOverlay(), () => false);
+}
