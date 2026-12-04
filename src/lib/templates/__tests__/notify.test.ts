@@ -4,9 +4,11 @@ import {
   buildChoicePayload,
   buildDesignPayload,
   buildMailtoFallback,
+  formatEventDate,
   sendNotification,
   type DesignBrief,
 } from "../notify";
+import { getByCode } from "@/data/templates";
 import { labelFor } from "../spec";
 import type { TemplateSpec } from "../types";
 
@@ -23,51 +25,103 @@ const brief: DesignBrief = {
   wording: "Jane & Sam, 12.06.27", colours: "sage and gold", exampleId: "ex-botanical", notes: "Logo attached by email",
 };
 
+describe("formatEventDate", () => {
+  it("writes an ISO date out in full", () => {
+    expect(formatEventDate("2027-01-01")).toBe("Friday 1 January 2027");
+    expect(formatEventDate("2027-06-12")).toBe("Saturday 12 June 2027");
+  });
+
+  it("says when no date is given or it cannot be read", () => {
+    expect(formatEventDate("")).toBe("Not given yet");
+    expect(formatEventDate(undefined)).toBe("Not given yet");
+    expect(formatEventDate("next June")).toBe("next June");
+  });
+});
+
 describe("buildChoicePayload", () => {
   it("subjects a first choice", () => {
-    const p = buildChoicePayload(client, C, null);
-    expect(p._subject).toBe("Template choice: 4x6-C");
-    expect(p.previous_code).toBe("");
+    expect(buildChoicePayload(client, C, null)._subject).toBe("Template choice: 4x6-C");
   });
 
   it("subjects a change", () => {
-    const p = buildChoicePayload(client, C, "4x6-E");
-    expect(p._subject).toBe("Template changed: 4x6-E → 4x6-C");
-    expect(p.previous_code).toBe("4x6-E");
+    expect(buildChoicePayload(client, C, "4x6-E")._subject).toBe("Template changed: 4x6-E → 4x6-C");
   });
 
-  it("carries the layout details and an empty honeypot", () => {
+  it("reads as a short brief, in this order, with an empty honeypot", () => {
     const p = buildChoicePayload(client, C, null);
-    expect(p).toMatchObject({
-      form: "template-choice", email: "jane@example.com", _replyto: "jane@example.com",
-      event_date: "2027-06-12", code: "4x6-C", layout: labelFor(C), salsa_name: "Portrait-4x6-2", _gotcha: "",
+    expect(p).toEqual({
+      "What happened": "jane@example.com chose print layout 4x6-C on the templates page.",
+      "Client email": "jane@example.com",
+      "Event date": "Saturday 12 June 2027",
+      "Print layout": `4x6-C (${labelFor(C)})`,
+      "Salsa template": "Portrait-4x6-2",
+      "On-screen overlay": "Not decided yet. Use our standard overlay unless they say otherwise.",
+      "See the layout": "https://selfy.photo/templates/?layout=4x6-C",
+      "What to do next":
+        "Set the event up with Salsa template Portrait-4x6-2. Their artwork should arrive at booking@selfy.photo: check it against 4x6-C. Reply to this email to reach the client.",
+      _subject: "Template choice: 4x6-C",
+      _replyto: "jane@example.com",
+      _gotcha: "",
     });
+    expect(Object.keys(p).slice(0, 3)).toEqual(["What happened", "Client email", "Event date"]);
   });
 
-  it("sends an empty event date when none is given", () => {
-    expect(buildChoicePayload({ email: "jane@example.com" }, C, null).event_date).toBe("");
+  it("names the old layout and its Salsa template on a change", () => {
+    const old = getByCode("4x6-E")!;
+    const p = buildChoicePayload(client, C, "4x6-E");
+    expect(p["What happened"]).toBe("jane@example.com changed their print layout from 4x6-E to 4x6-C.");
+    expect(p["Previous layout"]).toBe(`4x6-E (${labelFor(old)})`);
+    expect(p["What to do next"]).toMatch(/^Swap the event from Salsa template .+ to Portrait-4x6-2\./);
+    expect(Object.keys(p).indexOf("Previous layout")).toBe(Object.keys(p).indexOf("Print layout") + 1);
+  });
+
+  it("says when the client is designing their own overlay", () => {
+    const p = buildChoicePayload(client, C, null, { ownOverlay: true });
+    expect(p["On-screen overlay"]).toBe("They are designing their own (2048 × 2048).");
+  });
+
+  it("says when no event date is given", () => {
+    expect(buildChoicePayload({ email: "jane@example.com" }, C, null)["Event date"]).toBe("Not given yet");
   });
 });
 
 describe("buildDesignPayload", () => {
-  it("subjects a request for a chosen layout and keeps every field", () => {
+  it("reads as a design brief for a chosen layout", () => {
     const p = buildDesignPayload(brief, C);
-    expect(p._subject).toBe("Design request: 4x6-C");
-    expect(p).toMatchObject({
-      form: "template-design", email: "jane@example.com", _replyto: "jane@example.com",
-      event_date: "2027-06-12", code: "4x6-C", layout: labelFor(C), overlay: "yes",
-      wording: "Jane & Sam, 12.06.27", colours: "sage and gold", example_id: "ex-botanical",
-      notes: "Logo attached by email", _gotcha: "",
+    expect(p).toEqual({
+      "What happened": "jane@example.com asked Selfy to design their print template and on-screen overlay (free).",
+      "Client email": "jane@example.com",
+      "Event date": "Saturday 12 June 2027",
+      "Print layout": `4x6-C (${labelFor(C)})`,
+      "Salsa template": "Portrait-4x6-2",
+      "On-screen overlay": "Yes, design one too",
+      "Names and wording": "Jane & Sam, 12.06.27",
+      "Colours or theme": "sage and gold",
+      "Inspired by example": "ex-botanical",
+      "Anything else": "Logo attached by email",
+      "See the layout": "https://selfy.photo/templates/?layout=4x6-C",
+      "What to do next":
+        "Design it and email the client a proof. Any logo will come to booking@selfy.photo. Reply to this email to reach the client.",
+      _subject: "Design request: 4x6-C",
+      _replyto: "jane@example.com",
+      _gotcha: "",
     });
   });
 
-  it("subjects a request where Selfy picks the layout", () => {
-    const p = buildDesignPayload({ ...brief, code: "you-choose", overlay: false, exampleId: undefined }, null);
+  it("asks Selfy to pick the layout and leaves out what the client skipped", () => {
+    const p = buildDesignPayload(
+      { ...brief, code: "you-choose", overlay: false, exampleId: undefined, colours: "", notes: "" },
+      null,
+    );
     expect(p._subject).toBe("Design request: layout to be chosen");
-    expect(p.code).toBe("you-choose");
-    expect(p.layout).toBe("Selfy to choose");
-    expect(p.overlay).toBe("no");
-    expect(p.example_id).toBe("");
+    expect(p["What happened"]).toBe("jane@example.com asked Selfy to design their print template (free).");
+    expect(p["Print layout"]).toBe("Selfy to choose. Pick one that suits their wording and event.");
+    expect(p["On-screen overlay"]).toBe("No, print only");
+    expect(p["Colours or theme"]).toBe("Not given");
+    expect(p).not.toHaveProperty("Salsa template");
+    expect(p).not.toHaveProperty("See the layout");
+    expect(p).not.toHaveProperty("Inspired by example");
+    expect(p).not.toHaveProperty("Anything else");
   });
 });
 
@@ -93,7 +147,7 @@ describe("sendNotification", () => {
     expect(init.method).toBe("POST");
     expect(init.headers).toEqual({ Accept: "application/json" });
     expect(init.body).toBeInstanceOf(FormData);
-    expect((init.body as FormData).get("code")).toBe("4x6-C");
+    expect((init.body as FormData).get("Print layout")).toContain("4x6-C");
   });
 
   it.each([429, 500])("falls back to email on HTTP %i", async (status) => {
@@ -102,7 +156,7 @@ describe("sendNotification", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.mailto.startsWith("mailto:booking@selfy.photo?subject=")).toBe(true);
-    expect(decodeURIComponent(result.mailto)).toContain("code: 4x6-C");
+    expect(decodeURIComponent(result.mailto)).toContain("Print layout: 4x6-C");
   });
 
   it("falls back to email when the network fails", async () => {

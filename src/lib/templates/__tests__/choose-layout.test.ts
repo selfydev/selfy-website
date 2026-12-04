@@ -88,6 +88,14 @@ describe("chooseLayout", () => {
     expect(store.hasOwnOverlay()).toBe(true);
   });
 
+  it("tells Selfy the client is designing their own overlay when they pick a print layout", async () => {
+    const store = createClientStore(null);
+    store.setOwnOverlay();
+    const send = vi.fn<Send>(ok);
+    await chooseLayout({ store, client, spec: spec("4x6-C"), send });
+    expect(send.mock.calls[0][0]["On-screen overlay"]).toBe("They are designing their own (2048 × 2048).");
+  });
+
   it("sends the same layout for a new email after the client is cleared", async () => {
     const store = createClientStore(null);
     const send = vi.fn<Send>(ok);

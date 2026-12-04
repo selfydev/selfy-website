@@ -28,7 +28,7 @@ export async function chooseLayout({ store, client, spec, send }: ChooseLayoutIn
   }
   const current = store.getChoice();
   const previous = current && current !== spec.code ? current : null;
-  const result = await send(buildChoicePayload(client, spec, previous));
+  const result = await send(buildChoicePayload(client, spec, previous, { ownOverlay: store.hasOwnOverlay() }));
   if (!result.ok) return { status: "failed", mailto: result.mailto };
   store.setChoice(spec.code);
   store.markSent(client.email, spec.code);
