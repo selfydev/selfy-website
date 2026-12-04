@@ -19,6 +19,7 @@ function useHydrated(): boolean {
 const INSIDE = [
   ["Digital overlay", "Sits on every photo. Every event has one."],
   ["Print layouts", "Only if your package includes prints."],
+  ["Printed backdrop", "Optional. See sizes and a price guide."],
   ["Free design help", "Send us your wording and we'll design it."],
 ] as const;
 

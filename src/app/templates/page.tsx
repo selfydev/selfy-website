@@ -21,7 +21,7 @@ export default function TemplatesPage() {
               Design templates
             </h1>
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-white/60">
-              Blank templates for your digital overlay and, if your package has them, your prints. Design your own, or we&apos;ll design it for free.
+              Blank templates for your digital overlay and, if your package has them, your prints. Design your own, or we&apos;ll design it for free. You can also add a printed backdrop.
             </p>
           </div>
         </section>

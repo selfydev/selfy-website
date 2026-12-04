@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { CLIENT, expect, seedClient, test } from "./fixtures";
 
 // Mon 7 Dec 2026, 10:00 UK time: before every printer cutoff.
 const NOW = new Date("2026-12-07T10:00:00Z");
 
+const status = (page: Page) => page.getByRole("status").filter({ hasText: "printing." });
 const dateField = (page: Page) => page.getByLabel("Event date");
 const calendar = (page: Page) => page.getByRole("dialog", { name: "Choose your event date" });
 const day = (page: Page, d: number, month = "December 2026") =>
@@ -19,7 +20,43 @@ async function pickDate(page: Page, d: number) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await page.goto("/backdrop-prototype/");
+  await seedClient(page);
+  await page.goto("/templates/?type=backdrop");
+});
+
+test.describe("on the templates page", () => {
+  test("is a tab behind the email gate", async ({ page, browser, baseURL }) => {
+    const other = await browser.newContext({ baseURL });
+    const fresh = await other.newPage();
+    await fresh.goto("/templates/?type=backdrop");
+    await expect(fresh.getByRole("heading", { name: "Enter your email" })).toBeVisible();
+    await expect(fresh.getByText("Estimated price")).toHaveCount(0);
+    await other.close();
+
+    await expect(page.getByRole("radio", { name: /Backdrop/ })).toHaveAttribute("aria-checked", "true");
+    await expect(dateField(page)).toBeVisible();
+  });
+
+  test("switches between templates and backdrop", async ({ page }) => {
+    const tabs = page.getByRole("radiogroup", { name: "Template type" });
+    await tabs.getByRole("radio", { name: /Digital/ }).click();
+    await expect(dateField(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/templates\/$/);
+    await expect(page.getByText(/Before you send it|Your templates/).locator("visible=true").first()).toBeVisible();
+    await tabs.getByRole("radio", { name: /Backdrop/ }).click();
+    await expect(dateField(page)).toBeVisible();
+    await expect(page.getByText("Before you send it")).toHaveCount(0);
+    await expect(page.getByText("Your templates")).toHaveCount(0);
+    await expect(page).toHaveURL(/type=backdrop/);
+  });
+
+  test("shares the event date with the client's details", async ({ page }) => {
+    await pickDate(page, 21);
+    const stored = await page.evaluate(() => localStorage.getItem("selfy.templates.client"));
+    expect(JSON.parse(stored ?? "{}")).toEqual({ email: CLIENT.email, eventDate: "2026-12-21" });
+    await page.reload();
+    await expect(dateField(page)).toHaveText("Mon 21 Dec 2026");
+  });
 });
 
 test.describe("date picker", () => {
@@ -69,7 +106,7 @@ test.describe("date picker", () => {
 
   test("closes when clicking outside", async ({ page }) => {
     await dateField(page).click();
-    await page.getByRole("heading", { name: "Custom backdrop" }).click();
+    await page.getByRole("heading", { name: "Design templates" }).click();
     await expect(calendar(page)).toHaveCount(0);
   });
 });
@@ -79,21 +116,21 @@ test.describe("roller banner price", () => {
     await expect(price(page)).toContainText("£85–£95");
     await expect(page.getByRole("button", { name: "Add your event date" })).toBeVisible();
     await pickDate(page, 21);
-    await expect(page.getByRole("status")).toContainText("Standard printing.");
+    await expect(status(page)).toContainText("Standard printing.");
     const link = page.getByRole("link", { name: /Email us for a quote/ });
     await expect(link).toHaveAttribute("href", /^mailto:booking@selfy\.photo\?subject=Backdrop%20quote/);
   });
 
   test("charges for express printing", async ({ page }) => {
     await pickDate(page, 10); // Tue and Wed to print
-    await expect(page.getByRole("status")).toContainText("Express printing.");
+    await expect(status(page)).toContainText("Express printing.");
     await expect(price(page)).toContainText("£115–£130");
   });
 
   test("charges for next day printing and names the cutoff", async ({ page }) => {
     await pickDate(page, 9); // Tue only
-    await expect(page.getByRole("status")).toContainText("Next day printing.");
-    await expect(page.getByRole("status")).toContainText("Order before 2pm UK time.");
+    await expect(status(page)).toContainText("Next day printing.");
+    await expect(status(page)).toContainText("Order before 2pm UK time.");
     await expect(price(page)).toContainText("£150–£165");
   });
 

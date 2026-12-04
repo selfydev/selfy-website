@@ -25,6 +25,11 @@ describe("parseQuery", () => {
     },
   );
 
+  it("opens the backdrop tab and ignores template filters there", () => {
+    expect(parse("type=backdrop&size=4x6&photos=2")).toEqual({ kind: "backdrop", view: "blank" });
+    expect(serializeQuery({ kind: "backdrop", view: "blank" })).toBe("type=backdrop");
+  });
+
   it("falls back to digital for an unknown type", () => {
     expect(parse("type=xyz")).toEqual({ kind: "digital", view: "blank" });
   });

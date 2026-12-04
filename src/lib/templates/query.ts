@@ -1,8 +1,8 @@
-import type { EventType, PrintSize, TemplateFilters, TemplateKind, TemplateView } from "./types";
+import type { BrowseKind, EventType, PrintSize, TemplateFilters, TemplateView } from "./types";
 
 export type TemplateQuery = TemplateFilters & { readonly layout?: string };
 
-const KINDS: readonly TemplateKind[] = ["print", "digital"];
+const KINDS: readonly BrowseKind[] = ["print", "digital", "backdrop"];
 const VIEWS: readonly TemplateView[] = ["blank", "example"];
 const SIZES: readonly PrintSize[] = ["4x6", "6x4", "2x6", "2x6-h"];
 const PHOTOS = [1, 2, 3, 4] as const;
@@ -17,7 +17,7 @@ function oneOf<T extends string | number>(allowed: readonly T[], raw: string | n
 /** Reads filters from the URL. Anything unknown falls back to the default: digital, since every event has an overlay. */
 export function parseQuery(params: URLSearchParams): TemplateQuery {
   const kind = oneOf(KINDS, params.get("type")) ?? "digital";
-  const view = oneOf(VIEWS, params.get("view")) ?? "blank";
+  const view = (kind !== "backdrop" && oneOf(VIEWS, params.get("view"))) || "blank";
   const size = kind === "print" ? oneOf(SIZES, params.get("size")) : undefined;
   const photos = kind === "print" ? oneOf(PHOTOS, params.get("photos")) : undefined;
   const event = view === "example" ? oneOf(EVENTS, params.get("event")) : undefined;

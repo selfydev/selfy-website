@@ -1,4 +1,6 @@
 export type TemplateKind = "print" | "digital";
+/** A tab on the templates page: the two template kinds, plus the printed backdrop add-on. */
+export type BrowseKind = TemplateKind | "backdrop";
 export type TemplateView = "blank" | "example";
 export type PrintSize = "4x6" | "6x4" | "2x6" | "2x6-h";
 export type TemplateSize = PrintSize | "overlay-1x1";
@@ -39,7 +41,7 @@ export interface TemplateSpec {
 }
 
 export interface TemplateFilters {
-  readonly kind: TemplateKind;
+  readonly kind: BrowseKind;
   readonly view: TemplateView;
   readonly size?: PrintSize;
   readonly photos?: 1 | 2 | 3 | 4;

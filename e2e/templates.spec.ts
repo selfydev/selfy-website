@@ -66,7 +66,7 @@ test.describe("browsing", () => {
 
   test("switching to print shows every layout and updates the URL", async ({ page }) => {
     await page.goto("/templates/");
-    await page.getByRole("radiogroup", { name: "Template type" }).getByRole("radio", { name: /Print/ }).click();
+    await page.getByRole("radiogroup", { name: "Template type" }).getByRole("radio", { name: /^Print / }).click();
     await expect(page).toHaveURL(/type=print/);
     await expect(cards(page)).toHaveCount(27);
     await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: "4×6" }).first()).toBeVisible();
