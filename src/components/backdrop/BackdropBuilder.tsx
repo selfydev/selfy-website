@@ -31,7 +31,10 @@ const longDate = (iso: string) => {
 };
 
 /** Shown in place of the delivery note when the event is too close to print for. */
-function TooSoon({ date, earliest }: { date: string; earliest: string }) {
+/** "2pm" or "12pm" from a 24 hour cutoff. */
+const clockLabel = (hour: number) => `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`;
+
+function TooSoon({ date, earliest, cutoff }: { date: string; earliest: string; cutoff: number }) {
   return (
     <div role="alert" className="t-enter mt-3 rounded-2xl bg-[#1D1D1D] p-5 text-white">
       <div className="flex items-center gap-2.5">
@@ -42,7 +45,8 @@ function TooSoon({ date, earliest }: { date: string; earliest: string }) {
         <p className="text-[16px] font-medium">Too late for a printed backdrop</p>
       </div>
       <p className="mt-2.5 text-[14px] leading-relaxed text-white/75">
-        Your event is on {longDate(date)}. Printing and delivery take at least a working day, so the earliest event we can print for is{" "}
+        Your event is on {longDate(date)}. Printing and delivery take at least a working day, not counting weekends and bank holidays,
+        and orders after {clockLabel(cutoff)} start the next working day. The earliest event we can print for is{" "}
         <span className="font-medium text-white">{longDate(earliest)}</span>. Your booking still includes our sequin backdrop.
       </p>
       <a
@@ -195,7 +199,8 @@ export default function BackdropBuilder() {
   const [artwork, setArtwork] = useState<Artwork>("mine");
 
   const info = TYPES[type];
-  const delivery = deliveryFor(tiersFor(type, size), date ? workingDaysUntil(date) : null);
+  const tiers = tiersFor(type, size);
+  const delivery = deliveryFor(tiers, date ? workingDaysUntil(date, new Date(), info.cutoffHour) : null);
   const price = estimate(delivery);
   const range = price ? `£${price.low}–£${price.high}` : "to be quoted";
   const rush = delivery.kind === "express" || delivery.kind === "nextDay";
@@ -241,10 +246,11 @@ export default function BackdropBuilder() {
             className={`w-full rounded-xl bg-[#F5F5F5] px-4 py-3 text-[15px] text-[#1D1D1D] focus:outline-2 focus:outline-[#4DA8FF] ${blocked ? "ring-1 ring-[#1D1D1D]" : ""}`}
           />
           {blocked ? (
-            <TooSoon date={date} earliest={earliestEventDate(tiersFor(type, size))} />
+            <TooSoon date={date} earliest={earliestEventDate(tiers, new Date(), info.cutoffHour)} cutoff={info.cutoffHour} />
           ) : (
             <p role="status" className={`mt-2.5 rounded-xl text-[14px] ${rush ? "bg-[#EAF4FF] p-3 text-[#1D1D1D]" : "text-[#444444]"}`}>
               <span className="font-medium">{delivery.label}.</span> {delivery.note}
+              {delivery.kind === "nextDay" && ` Order before ${clockLabel(info.cutoffHour)} UK time.`}
             </p>
           )}
         </div>
@@ -284,7 +290,7 @@ export default function BackdropBuilder() {
           <p key={artwork} className="t-enter mt-2.5 text-[14px] text-[#444444]">
             {artwork === "mine"
               ? "Download the template above, add your design and send us a print-ready PDF."
-              : "Send us your logos, fonts, colours and wording. We can match your print template too."}
+              : "Free. Send us your logos, fonts, colours and wording and we'll design it to fit your template."}
           </p>
         </div>
 
@@ -294,7 +300,7 @@ export default function BackdropBuilder() {
             {price ? <Price low={price.low} high={price.high} /> : "Call us"}
           </p>
           <p className="mt-3 text-[14px] leading-relaxed text-white/70">
-            Printing, stand and delivery{rush ? `, including ${delivery.label.toLowerCase()}` : ""}. A guide only: we&apos;ll confirm the final price with your quote.
+            {type === "roller" ? "Printing, stand and delivery" : "Printing, hems, eyelets and delivery"}{rush ? `, including ${delivery.label.toLowerCase()}` : ""}. A guide only: we&apos;ll confirm the final price with your quote.
           </p>
           {date ? (
             <a

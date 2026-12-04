@@ -2,7 +2,8 @@
  * PROTOTYPE pricing.
  * Roller banners: Solopress Pull Up Roller Banners, 300gsm Grey Block Polymer, quantity 1,
  * read 4 Dec 2026. Ex VAT, mainland UK delivery included.
- * Vinyl: placeholder supplier prices from public UK trade rates. Check before launch.
+ * Vinyl: no set supplier. A general rate from UK trade printers (Banner World, Print In The Bag,
+ * Dec 2026): about £35 for 6 x 3 ft and £47 to £61 for 8 x 4 ft, ex VAT. Check before launch.
  */
 
 export type BackdropType = "roller" | "vinyl";
@@ -19,6 +20,8 @@ export interface TypeInfo {
   readonly presets: readonly Size[];
   /** Null when the type only comes in fixed sizes. */
   readonly custom: { readonly min: Size; readonly max: Size } | null;
+  /** The printer's order cutoff, UK time (24 hour clock). Orders after it start the next working day. */
+  readonly cutoffHour: number;
 }
 
 export const MM_PER_FT = 304.8;
@@ -53,6 +56,8 @@ export const TYPES: Readonly<Record<BackdropType, TypeInfo>> = {
     blurb: "Pulls up from a base in a minute. Our most popular.",
     presets: ROLLER.map((r) => ({ w: ft(r.mm.w), h: ft(r.mm.h) })),
     custom: null,
+    // Solopress mainland UK next day cutoff.
+    cutoffHour: 14,
   },
   vinyl: {
     name: "Vinyl banner",
@@ -65,6 +70,8 @@ export const TYPES: Readonly<Record<BackdropType, TypeInfo>> = {
     ],
     // 16 ft keeps the template inside the PDF page limit (5080 mm).
     custom: { min: { w: 2, h: 2 }, max: { w: 16, h: 10 } },
+    // Trade printers vary from 10am to 2pm. Midday is a safe middle until we pick one.
+    cutoffHour: 12,
   },
 };
 
@@ -81,45 +88,82 @@ export function sizeMm(type: BackdropType, size: Size): { w: number; h: number }
 }
 
 const SQM_PER_SQFT = 0.092903;
-/** PLACEHOLDER vinyl rates, ex VAT, including standard delivery. */
-const VINYL_RATE = { perSqm: 14, hardware: 45, minimum: 35 } as const;
-/** PLACEHOLDER vinyl speed uplifts, modelled on the roller banner gaps. */
+/** General vinyl banner rate, ex VAT: set-up, print with hems and eyelets, and mainland UK delivery. */
+const VINYL_RATE = { base: 20, perSqm: 13, delivery: 10 } as const;
+/** General speed uplifts across trade printers: 3 day about +25%, next day about +50%. */
 const SPEED = [
   { days: 5, factor: 1 },
-  { days: 2, factor: 1.06 },
-  { days: 1, factor: 1.12 },
+  { days: 3, factor: 1.25 },
+  { days: 1, factor: 1.5 },
 ] as const;
 
 export function tiersFor(type: BackdropType, size: Size): readonly Tier[] {
   if (type === "roller") return nearestRoller(size).tiers;
-  const rate = VINYL_RATE;
-  const base = Math.max(rate.minimum, size.w * size.h * SQM_PER_SQFT * rate.perSqm + rate.hardware) + 15;
-  return SPEED.map((s) => ({ days: s.days, price: base * s.factor }));
+  const { base, perSqm, delivery } = VINYL_RATE;
+  const price = base + size.w * size.h * SQM_PER_SQFT * perSqm + delivery;
+  return SPEED.map((s) => ({ days: s.days, price: price * s.factor }));
 }
 
-/** Weekdays strictly between today and the event: the days the printer has to deliver by the day before. */
-export function workingDaysUntil(isoDate: string, today = new Date()): number | null {
+/** England and Wales bank holidays, from gov.uk/bank-holidays.json (read 4 Dec 2026). Extend each year. */
+const BANK_HOLIDAYS: ReadonlySet<string> = new Set([
+  "2026-12-25", "2026-12-28",
+  "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-27", "2027-12-28",
+  "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28", "2028-12-25", "2028-12-26",
+  "2029-01-01", "2029-03-30", "2029-04-02", "2029-05-07", "2029-05-28", "2029-08-27", "2029-12-25", "2029-12-26",
+]);
+
+const DAY_MS = 86_400_000;
+/** A UTC midnight timestamp as YYYY-MM-DD. */
+const isoOf = (day: number) => new Date(day).toISOString().slice(0, 10);
+
+function isWorkingDay(day: number): boolean {
+  const weekday = new Date(day).getUTCDay();
+  return weekday !== 0 && weekday !== 6 && !BANK_HOLIDAYS.has(isoOf(day));
+}
+
+const UK_CLOCK = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Today's UK date (as UTC midnight) and the UK hour, whatever the visitor's time zone. */
+function ukNow(now: Date): { day: number; hour: number } {
+  const p = Object.fromEntries(UK_CLOCK.formatToParts(now).map((x) => [x.type, x.value]));
+  return { day: Date.UTC(+p.year, +p.month - 1, +p.day), hour: +p.hour + +p.minute / 60 };
+}
+
+/**
+ * Working days the printer has to deliver by the working day before the event.
+ * Weekends and bank holidays don't count. If today is not a working day, or the order misses the
+ * printer's cutoff, the order starts the next working day and one day is lost.
+ * Returns -1 for today or a past date, null for an invalid date.
+ */
+export function workingDaysUntil(isoDate: string, now = new Date(), cutoffHour = 24): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!m) return null;
   const event = Date.UTC(+m[1], +m[2] - 1, +m[3]);
-  let day = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  if (event <= day) return -1;
+  const { day: today, hour } = ukNow(now);
+  if (event <= today) return -1;
   let count = 0;
-  for (day += 86_400_000; day < event; day += 86_400_000) {
-    const weekday = new Date(day).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) count += 1;
+  for (let day = today + DAY_MS; day < event; day += DAY_MS) {
+    if (isWorkingDay(day)) count += 1;
   }
-  return count;
+  const ordersToday = isWorkingDay(today) && hour < cutoffHour;
+  return ordersToday ? count : Math.max(0, count - 1);
 }
 
 /** The first event date the fastest service can still make, as YYYY-MM-DD. */
-export function earliestEventDate(tiers: readonly Tier[], today = new Date()): string {
+export function earliestEventDate(tiers: readonly Tier[], now = new Date(), cutoffHour = 24): string {
   const fastest = Math.min(...tiers.map((t) => t.days));
-  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const { day: today } = ukNow(now);
   for (let i = 1; i < 60; i += 1) {
-    day.setDate(day.getDate() + 1);
-    const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-    if ((workingDaysUntil(iso, today) ?? -1) >= fastest) return iso;
+    const iso = isoOf(today + i * DAY_MS);
+    if ((workingDaysUntil(iso, now, cutoffHour) ?? -1) >= fastest) return iso;
   }
   return "";
 }
@@ -146,7 +190,7 @@ export function deliveryFor(tiers: readonly Tier[], workingDays: number | null):
     return { kind: "standard", label: "Standard printing", note: "Plenty of time. Delivered free before your event.", tier };
   }
   if (tier.days >= 2) {
-    return { kind: "express", label: "Express printing", note: "Your event is close, so it needs the 2 day service.", tier };
+    return { kind: "express", label: "Express printing", note: "Your event is close, so it needs faster printing.", tier };
   }
   return { kind: "nextDay", label: "Next day printing", note: "Send your artwork today and it arrives the working day before your event.", tier };
 }
