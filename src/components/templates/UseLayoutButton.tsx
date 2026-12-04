@@ -31,7 +31,11 @@ export function ChooseButton({ spec, label }: ChooseButtonProps) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const isChosen = chosen === spec.code;
 
+  // aria-disabled, not disabled, so focus stays on the button while it sends.
+  const inactive = status.kind === "sending" || (isChosen && spec.kind === "print" && !label);
+
   const choose = async () => {
+    if (inactive) return;
     const client = await requireClient();
     if (!client) return;
     setStatus({ kind: "sending" });
@@ -45,9 +49,9 @@ export function ChooseButton({ spec, label }: ChooseButtonProps) {
       <button
         type="button"
         onClick={choose}
-        disabled={status.kind === "sending" || (isChosen && spec.kind === "print" && !label)}
+        aria-disabled={inactive || undefined}
         aria-pressed={spec.kind === "print" ? isChosen : undefined}
-        className={primaryButtonClass}
+        className={`${primaryButtonClass} aria-disabled:cursor-default aria-disabled:opacity-50`}
       >
         {status.kind === "sending" ? "Sending…" : label ?? defaultLabel(spec, chosen)}
       </button>

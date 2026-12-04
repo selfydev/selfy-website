@@ -20,7 +20,6 @@ export default function TemplateCard({ template: t, isChosen, onOpen, onDesign }
       <button
         type="button"
         onClick={() => onOpen(t.id)}
-        aria-label={`Open ${t.title ?? t.code}, ${labelFor(t)}`}
         className="group flex flex-1 flex-col rounded-2xl p-4 text-left transition-shadow hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
       >
         <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#F5F5F5] p-4">
@@ -55,9 +54,9 @@ export default function TemplateCard({ template: t, isChosen, onOpen, onDesign }
       <button
         type="button"
         onClick={() => onDesign(t)}
-        className="mx-4 mb-4 self-start text-[13px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
+        className="mx-4 mb-3 self-start py-1.5 text-[13px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
       >
-        Design it for me (free)
+        Design it for me (free)<span className="sr-only">, {t.title ?? t.code}</span>
       </button>
     </div>
   );

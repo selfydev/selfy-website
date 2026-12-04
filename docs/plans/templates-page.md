@@ -1,7 +1,7 @@
 # Templates Page: Design and Build Plan
 
 **Date:** 4 December 2026
-**Status:** Approved by Sam, 4 Dec 2026
+**Status:** Approved by Sam, 4 Dec 2026. Built 4 Dec 2026 on branch `feat/templates-page`; examples, Formspree form ID and the Illustrator (.ai) files still to add.
 **Route:** `/templates/` on selfy.photo (unlisted)
 
 ## 1. Why this page exists
