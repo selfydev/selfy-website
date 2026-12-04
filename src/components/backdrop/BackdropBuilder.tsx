@@ -1,22 +1,29 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import Segmented from "@/components/templates/Segmented";
 import BackdropDrawing from "./BackdropDrawing";
 import {
   TYPES,
-  daysUntil,
   deliveryFor,
   estimate,
   formatCm,
   formatFt,
+  sizeMm,
+  tiersFor,
+  workingDaysUntil,
   type BackdropType,
   type Size,
 } from "./pricing";
+import { BLEED_MM, templateFileName, templatePdf } from "./template-pdf";
 import { useTween } from "./use-tween";
 
 const TYPE_OPTIONS = (Object.keys(TYPES) as BackdropType[]).map((t) => [t, TYPES[t].name] as const);
-const DEFAULT_PRESET: Record<BackdropType, number> = { roller: 0, fabric: 3, vinyl: 2 };
+const DEFAULT_PRESET: Record<BackdropType, number> = { roller: 1, fabric: 3, vinyl: 2 };
+/** Keep text and logos this far inside the edge, in mm. */
+const SAFE_MM: Record<BackdropType, number> = { roller: 25, fabric: 50, vinyl: 40 };
+/** The bottom of a roller banner sits near the floor and the base. */
+const ROLLER_LOW_MM = 150;
 const STEP_FT = 0.5;
 
 type Artwork = "mine" | "design";
@@ -88,6 +95,39 @@ function Stepper({ label, value, min, max, onChange }: StepperProps) {
   );
 }
 
+function downloadTemplate(type: BackdropType, size: Size): void {
+  const mm = sizeMm(type, size);
+  const product = TYPES[type].name;
+  const pdf = templatePdf({ product, w: mm.w, h: mm.h, safe: SAFE_MM[type], lowZone: type === "roller" ? ROLLER_LOW_MM : undefined });
+  const url = URL.createObjectURL(new Blob([Uint8Array.from(pdf, (c) => c.charCodeAt(0))], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = templateFileName(product, mm.w, mm.h);
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function TemplateDownload({ type, size }: { type: BackdropType; size: Size }) {
+  const mm = sizeMm(type, size);
+  return (
+    <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-[#F5F5F5] py-3 pl-4 pr-3">
+      <div className="min-w-0">
+        <p className="text-[14px] font-medium text-[#1D1D1D]">Print template</p>
+        <p className="text-[13px] text-[#6E6E6E]">
+          PDF at full size, {mm.w + BLEED_MM * 2} × {mm.h + BLEED_MM * 2} mm with bleed
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => downloadTemplate(type, size)}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1D] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#333333] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
+      >
+        <span aria-hidden>↓</span> Download
+      </button>
+    </div>
+  );
+}
+
 function Price({ low, high }: { low: number; high: number }) {
   const [l, h] = useTween([low, high]);
   return (
@@ -123,10 +163,10 @@ export default function BackdropBuilder() {
   const [artwork, setArtwork] = useState<Artwork>("mine");
 
   const info = TYPES[type];
-  const delivery = useMemo(() => deliveryFor(daysUntil(date)), [date]);
-  const price = estimate(type, size, delivery);
+  const delivery = deliveryFor(tiersFor(type, size), date ? workingDaysUntil(date) : null);
+  const price = estimate(delivery);
   const range = price ? `£${price.low}–£${price.high}` : "to be quoted";
-  const rush = delivery.kind === "rush48" || delivery.kind === "rush24";
+  const rush = delivery.kind === "express" || delivery.kind === "nextDay";
 
   const chooseType = (next: BackdropType) => {
     setType(next);
@@ -173,7 +213,8 @@ export default function BackdropBuilder() {
               <Stepper label="Height" value={size.h} min={info.custom.min.h} max={info.custom.max.h} onChange={(h) => setSize({ ...size, h })} />
             </div>
           )}
-          {!info.custom && <p className="mt-2.5 text-[13px] text-[#6E6E6E]">Roller banners come in these widths. Need another size? Choose a fabric wall or vinyl banner.</p>}
+          {!info.custom && <p className="mt-2.5 text-[13px] text-[#6E6E6E]">Roller banners come in these sizes. Need another size? Choose a fabric wall or vinyl banner.</p>}
+          <TemplateDownload type={type} size={size} />
         </div>
 
         <div>
@@ -196,7 +237,7 @@ export default function BackdropBuilder() {
           <Segmented<Artwork> label="Artwork" value={artwork} options={ARTWORK_OPTIONS} onChange={setArtwork} surface="popup" size="sm" />
           <p key={artwork} className="t-enter mt-2.5 text-[14px] text-[#444444]">
             {artwork === "mine"
-              ? "We'll send you a print-ready template at your exact size. Send back a high-res PDF."
+              ? "Download the template above, add your design and send us a print-ready PDF."
               : "Send us your logos, fonts, colours and wording. We can match your print template too."}
           </p>
         </div>

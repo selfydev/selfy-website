@@ -1,6 +1,8 @@
 /**
- * PROTOTYPE pricing. Every number here is a placeholder from public UK trade prices
- * (Dec 2026, ex VAT) and must be checked against the supplier before launch.
+ * PROTOTYPE pricing.
+ * Roller banners: Solopress Pull Up Roller Banners, 300gsm Grey Block Polymer, quantity 1,
+ * read 4 Dec 2026. Ex VAT, mainland UK delivery included.
+ * Fabric and vinyl: placeholders from public UK trade prices. Check before launch.
  */
 
 export type BackdropType = "roller" | "fabric" | "vinyl";
@@ -20,22 +22,36 @@ export interface TypeInfo {
 }
 
 export const MM_PER_FT = 304.8;
-const ft = (mm: number) => Math.round((mm / MM_PER_FT) * 10) / 10;
+/** Exact feet, so cm labels round-trip to the supplier size. Display rounds. */
+const ft = (mm: number) => mm / MM_PER_FT;
 
-/** Roller banner cassettes come in fixed widths, all 2000 mm tall. Price ex VAT. */
-const ROLLER: ReadonlyArray<readonly [number, number]> = [
-  [850, 45],
-  [1000, 60],
-  [1200, 110],
-  [1500, 170],
-  [2000, 260],
+/** A supplier service level: working days from order to delivery, and its price ex VAT. */
+export interface Tier {
+  readonly days: number;
+  readonly price: number;
+}
+
+interface RollerRow {
+  readonly mm: { readonly w: number; readonly h: number };
+  /** Slowest and cheapest first. */
+  readonly tiers: readonly Tier[];
+}
+
+const ROLLER: readonly RollerRow[] = [
+  { mm: { w: 800, h: 2000 }, tiers: [{ days: 4, price: 29.99 }, { days: 2, price: 31.49 }, { days: 1, price: 33.06 }] },
+  { mm: { w: 850, h: 2000 }, tiers: [{ days: 4, price: 33.06 }, { days: 2, price: 34.71 }, { days: 1, price: 36.45 }] },
+  { mm: { w: 1000, h: 2000 }, tiers: [{ days: 4, price: 52.38 }, { days: 2, price: 54.11 }, { days: 1, price: 58.34 }] },
+  { mm: { w: 1200, h: 2000 }, tiers: [{ days: 4, price: 75.83 }, { days: 2, price: 81.12 }, { days: 1, price: 84.34 }] },
+  { mm: { w: 1500, h: 2000 }, tiers: [{ days: 8, price: 97.32 }, { days: 2, price: 102.7 }, { days: 1, price: 107.28 }] },
+  { mm: { w: 2000, h: 2000 }, tiers: [{ days: 4, price: 292.05 }, { days: 2, price: 307.0 }, { days: 1, price: 321.93 }] },
+  { mm: { w: 2000, h: 3000 }, tiers: [{ days: 4, price: 307.87 }, { days: 2, price: 323.23 }, { days: 1, price: 339.76 }] },
 ];
 
 export const TYPES: Readonly<Record<BackdropType, TypeInfo>> = {
   roller: {
     name: "Roller banner",
     blurb: "Pulls up from a base in a minute. Our most popular.",
-    presets: ROLLER.map(([mm]) => ({ w: ft(mm), h: ft(2000) })),
+    presets: ROLLER.map((r) => ({ w: ft(r.mm.w), h: ft(r.mm.h) })),
     custom: null,
   },
   fabric: {
@@ -59,57 +75,91 @@ export const TYPES: Readonly<Record<BackdropType, TypeInfo>> = {
       { w: 8, h: 8 },
       { w: 10, h: 8 },
     ],
-    custom: { min: { w: 2, h: 2 }, max: { w: 20, h: 10 } },
+    // 16 ft keeps the template inside the PDF page limit (5080 mm).
+    custom: { min: { w: 2, h: 2 }, max: { w: 16, h: 10 } },
   },
 };
 
+const nearestRoller = (size: Size): RollerRow =>
+  ROLLER.reduce((best, row) => {
+    const d = (r: RollerRow) => Math.abs(ft(r.mm.w) - size.w) + Math.abs(ft(r.mm.h) - size.h);
+    return d(row) < d(best) ? row : best;
+  });
+
+/** Exact print size in mm: the supplier's size for roller banners, feet converted for the rest. */
+export function sizeMm(type: BackdropType, size: Size): { w: number; h: number } {
+  if (type === "roller") return { ...nearestRoller(size).mm };
+  return { w: Math.round(size.w * MM_PER_FT), h: Math.round(size.h * MM_PER_FT) };
+}
+
 const SQM_PER_SQFT = 0.092903;
-const FABRIC = { perSqm: 30, frame: 80, minimum: 120 };
-const VINYL = { perSqm: 14, stand: 45, minimum: 35 };
+/** PLACEHOLDER rates, ex VAT, including standard delivery. */
+const AREA_RATES = {
+  fabric: { perSqm: 30, hardware: 80, minimum: 120 },
+  vinyl: { perSqm: 14, hardware: 45, minimum: 35 },
+} as const;
+/** PLACEHOLDER speed uplifts for fabric and vinyl, modelled on the roller banner gaps. */
+const SPEED = [
+  { days: 5, factor: 1 },
+  { days: 2, factor: 1.06 },
+  { days: 1, factor: 1.12 },
+] as const;
 
-/** Print and hardware cost, ex VAT. */
-export function printCost(type: BackdropType, size: Size): number {
-  if (type === "roller") {
-    const nearest = ROLLER.reduce((best, row) => (Math.abs(ft(row[0]) - size.w) < Math.abs(ft(best[0]) - size.w) ? row : best));
-    return nearest[1];
-  }
-  const sqm = size.w * size.h * SQM_PER_SQFT;
-  const rate = type === "fabric" ? FABRIC : VINYL;
-  const extra = type === "fabric" ? FABRIC.frame : VINYL.stand;
-  return Math.max(rate.minimum, sqm * rate.perSqm + extra);
+export function tiersFor(type: BackdropType, size: Size): readonly Tier[] {
+  if (type === "roller") return nearestRoller(size).tiers;
+  const rate = AREA_RATES[type];
+  const base = Math.max(rate.minimum, size.w * size.h * SQM_PER_SQFT * rate.perSqm + rate.hardware) + 15;
+  return SPEED.map((s) => ({ days: s.days, price: base * s.factor }));
 }
 
-export interface Delivery {
-  readonly kind: "standard" | "rush48" | "rush24" | "tooSoon" | "noDate";
-  readonly label: string;
-  readonly note: string;
-  /** Ex VAT. */
-  readonly cost: number;
-}
-
-/** Days from today to the event, by calendar date. */
-export function daysUntil(isoDate: string, today = new Date()): number | null {
+/** Weekdays strictly between today and the event: the days the printer has to deliver by the day before. */
+export function workingDaysUntil(isoDate: string, today = new Date()): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!m) return null;
   const event = Date.UTC(+m[1], +m[2] - 1, +m[3]);
-  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  return Math.round((event - now) / 86_400_000);
+  let day = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  if (event <= day) return -1;
+  let count = 0;
+  for (day += 86_400_000; day < event; day += 86_400_000) {
+    const weekday = new Date(day).getUTCDay();
+    if (weekday !== 0 && weekday !== 6) count += 1;
+  }
+  return count;
 }
 
-export function deliveryFor(days: number | null): Delivery {
-  if (days === null) return { kind: "noDate", label: "Add your event date", note: "Delivery depends on how soon your event is.", cost: 15 };
-  if (days >= 5) return { kind: "standard", label: "Standard delivery", note: `Your event is in ${days} days. Plenty of time.`, cost: 15 };
-  if (days >= 3) return { kind: "standard", label: "Standard delivery", note: `Your event is in ${days} days. Tight, but fine if you order today.`, cost: 15 };
-  if (days === 2) return { kind: "rush48", label: "48 hour rush", note: "Your event is in 2 days, so it needs rush printing and delivery.", cost: 115 };
-  if (days === 1) return { kind: "rush24", label: "24 hour rush", note: "Your event is tomorrow, so it needs same-day printing and next-day delivery.", cost: 165 };
-  return { kind: "tooSoon", label: "Too soon to print", note: "Call us and we'll see what we can do.", cost: 0 };
+export type DeliveryKind = "standard" | "express" | "nextDay" | "tooSoon" | "noDate";
+
+export interface Delivery {
+  readonly kind: DeliveryKind;
+  readonly label: string;
+  readonly note: string;
+  readonly tier: Tier | null;
+}
+
+/** The cheapest service level that still arrives the working day before the event. */
+export function deliveryFor(tiers: readonly Tier[], workingDays: number | null): Delivery {
+  if (workingDays === null) {
+    return { kind: "noDate", label: "Add your event date", note: "The price depends on how soon your event is.", tier: tiers[0] };
+  }
+  const tier = tiers.find((t) => t.days <= workingDays) ?? null;
+  if (!tier) {
+    return { kind: "tooSoon", label: "Too soon to print online", note: "Call us and we'll see what we can do.", tier: null };
+  }
+  if (tier === tiers[0]) {
+    return { kind: "standard", label: "Standard printing", note: "Plenty of time. Delivered free before your event.", tier };
+  }
+  if (tier.days >= 2) {
+    return { kind: "express", label: "Express printing", note: "Your event is close, so it needs the 2 day service.", tier };
+  }
+  return { kind: "nextDay", label: "Next day printing", note: "Send your artwork today and it arrives the working day before your event.", tier };
 }
 
 /** Selfy is not VAT registered, so supplier VAT is a cost. */
 const VAT = 0.2;
 /** PLACEHOLDER: Selfy's margin on backdrops. */
 const MARKUP = 0.35;
-const SPREAD = { low: 0.9, high: 1.15 };
+/** Upper end of the guide, for price changes and artwork checks. */
+const SPREAD = 1.1;
 
 const roundTo5 = (n: number) => Math.round(n / 5) * 5;
 
@@ -118,10 +168,10 @@ export interface Estimate {
   readonly high: number;
 }
 
-export function estimate(type: BackdropType, size: Size, delivery: Delivery): Estimate | null {
-  if (delivery.kind === "tooSoon") return null;
-  const cost = (printCost(type, size) + delivery.cost) * (1 + VAT) * (1 + MARKUP);
-  return { low: roundTo5(cost * SPREAD.low), high: roundTo5(cost * SPREAD.high) };
+export function estimate(delivery: Delivery): Estimate | null {
+  if (!delivery.tier) return null;
+  const cost = delivery.tier.price * (1 + VAT) * (1 + MARKUP);
+  return { low: roundTo5(cost), high: roundTo5(cost * SPREAD) };
 }
 
 export const formatFt = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} ft`;
