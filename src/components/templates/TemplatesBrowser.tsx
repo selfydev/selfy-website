@@ -62,20 +62,25 @@ function ZipLink({ size, count }: { size: PrintSize; count: number }) {
   );
 }
 
+/** Delay order for the staggered rise: a cap keeps long lists from trailing in. */
+const riseStyle = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
 interface GroupProps {
   group: SizeGroup;
+  /** Cards before this group, so the stagger runs on across groups. */
+  offset: number;
   heading: boolean;
   zip: boolean;
   chosen: string | null;
   onOpen(id: string): void;
 }
 
-function Group({ group, heading, zip, chosen, onOpen }: GroupProps) {
+function Group({ group, offset, heading, zip, chosen, onOpen }: GroupProps) {
   const id = `group-${group.size}`;
   return (
     <section aria-labelledby={heading ? id : undefined} className="mt-10 first:mt-8">
       {heading && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="t-rise mb-4 flex flex-wrap items-center justify-between gap-2" style={riseStyle(offset)}>
           <div className="flex items-center gap-2.5">
             <h2 id={id} className="text-[20px] font-medium tracking-tight text-[#1D1D1D]">
               <span className="text-[#888888]">Print ·</span> {group.label}
@@ -88,8 +93,10 @@ function Group({ group, heading, zip, chosen, onOpen }: GroupProps) {
         </div>
       )}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {group.items.map((t) => (
-          <TemplateCard key={t.id} template={t} isChosen={t.view === "blank" && t.code === chosen} onOpen={onOpen} />
+        {group.items.map((t, i) => (
+          <div key={t.id} className="t-rise" style={riseStyle(offset + i)}>
+            <TemplateCard template={t} isChosen={t.view === "blank" && t.code === chosen} onOpen={onOpen} />
+          </div>
         ))}
       </div>
     </section>
@@ -120,6 +127,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
   const shown = useMemo(() => filterTemplates(templates, query), [templates, query]);
   const groups = useMemo(() => groupBySize(shown), [shown]);
   const filtered = Boolean(query.size || query.photos || query.event);
+  const resultsKey = [query.kind, query.view, query.size, query.photos, query.event].join("|");
   const isPrint = query.kind === "print";
   // No point offering examples until there are some.
   const hasExamples = useMemo(() => templates.some((t) => t.view === "example"), [templates]);
@@ -148,33 +156,37 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
             {shown.length} {shown.length === 1 ? "template" : "templates"} shown
           </p>
 
-          {shown.length === 0 ? (
-            <div className="mt-10 rounded-2xl bg-white p-10 text-center text-[16px] text-[#666666]">
-              No templates match.{" "}
-              {filtered ? (
-                <button
-                  type="button"
-                  onClick={() => update({ kind: query.kind, view: query.view })}
-                  className="font-medium text-[#1D1D1D] underline underline-offset-4"
-                >
-                  Clear filters
-                </button>
-              ) : (
-                query.view === "example" && "Examples are coming soon. The blanks have everything you need."
-              )}
-            </div>
-          ) : (
-            groups.map((g) => (
-              <Group
-                key={g.size}
-                group={g}
-                heading={isPrint}
-                zip={query.view === "blank"}
-                chosen={chosen}
-                onOpen={(id) => update({ ...query, layout: id })}
-              />
-            ))
-          )}
+          {/* Keyed by the filters: a new selection remounts the results so they rise in rather than pop. */}
+          <div key={resultsKey}>
+            {shown.length === 0 ? (
+              <div className="t-rise mt-10 rounded-2xl bg-white p-10 text-center text-[16px] text-[#666666]">
+                No templates match.{" "}
+                {filtered ? (
+                  <button
+                    type="button"
+                    onClick={() => update({ kind: query.kind, view: query.view })}
+                    className="font-medium text-[#1D1D1D] underline underline-offset-4"
+                  >
+                    Clear filters
+                  </button>
+                ) : (
+                  query.view === "example" && "Examples are coming soon. The blanks have everything you need."
+                )}
+              </div>
+            ) : (
+              groups.map((g, gi) => (
+                <Group
+                  key={g.size}
+                  group={g}
+                  offset={groups.slice(0, gi).reduce((n, prev) => n + prev.items.length, 0)}
+                  heading={isPrint}
+                  zip={query.view === "blank"}
+                  chosen={chosen}
+                  onOpen={(id) => update({ ...query, layout: id })}
+                />
+              ))
+            )}
+          </div>
 
           {children}
         </div>

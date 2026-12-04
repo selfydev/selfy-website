@@ -34,7 +34,7 @@ function Chip({ active, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
+      className={`t-chip rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
         active ? "bg-[#1D1D1D] text-white" : "bg-white text-[#1D1D1D] hover:bg-[#EAEAEA]"
       }`}
     >
