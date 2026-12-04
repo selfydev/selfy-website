@@ -195,7 +195,7 @@ export default function AboutPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "15px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {stat.label}
@@ -217,7 +217,7 @@ export default function AboutPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -247,7 +247,7 @@ export default function AboutPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "18px",
                   fontWeight: 400,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   lineHeight: 1.7,
                 } as React.CSSProperties}
               >
@@ -271,7 +271,7 @@ export default function AboutPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -318,7 +318,7 @@ export default function AboutPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "15px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                       lineHeight: 1.6,
                     }}
                   >
@@ -341,7 +341,7 @@ export default function AboutPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -378,7 +378,7 @@ export default function AboutPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "16px",
                         fontWeight: 500,
-                        color: "#888888",
+                        color: "#6E6E6E",
                       }}
                     >
                       {item.year}
@@ -401,7 +401,7 @@ export default function AboutPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "15px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                         lineHeight: 1.6,
                       }}
                     >
@@ -425,7 +425,7 @@ export default function AboutPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -472,7 +472,7 @@ export default function AboutPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {award.detail}
@@ -494,7 +494,7 @@ export default function AboutPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -528,7 +528,7 @@ export default function AboutPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "12px",
                     fontWeight: 500,
-                    color: "#888888",
+                    color: "#6E6E6E",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
                     marginBottom: "16px",
@@ -552,7 +552,7 @@ export default function AboutPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "15px",
                     fontWeight: 400,
-                    color: "#888888",
+                    color: "#6E6E6E",
                     lineHeight: 1.6,
                   }}
                 >
@@ -581,7 +581,7 @@ export default function AboutPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "12px",
                     fontWeight: 500,
-                    color: "#888888",
+                    color: "#6E6E6E",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
                     marginBottom: "16px",
@@ -605,7 +605,7 @@ export default function AboutPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "15px",
                     fontWeight: 400,
-                    color: "#888888",
+                    color: "#6E6E6E",
                     lineHeight: 1.6,
                   }}
                 >

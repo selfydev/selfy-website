@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Test coverage reports, generated and gitignored.
+    "coverage/**",
+    // Illustrator ExtendScript, not browser or Node JavaScript.
+    "scripts/templates/*.jsx",
   ]),
 ]);
 

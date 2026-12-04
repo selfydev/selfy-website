@@ -201,7 +201,7 @@ export default function CorporateEventsPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {stat.label}
@@ -221,7 +221,7 @@ export default function CorporateEventsPage() {
                 fontFamily: "var(--font-helvetica-now)",
                 fontSize: "14px",
                 fontWeight: 500,
-                color: "#888888",
+                color: "#6E6E6E",
                 letterSpacing: "2px",
                 textTransform: "uppercase",
               }}
@@ -258,7 +258,7 @@ export default function CorporateEventsPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -303,7 +303,7 @@ export default function CorporateEventsPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {useCase.description}
@@ -325,7 +325,7 @@ export default function CorporateEventsPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "14px",
                     fontWeight: 500,
-                    color: "#888888",
+                    color: "#6E6E6E",
                     letterSpacing: "2px",
                     textTransform: "uppercase",
                     marginBottom: "16px",
@@ -353,7 +353,7 @@ export default function CorporateEventsPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "18px",
                     fontWeight: 400,
-                    color: "#888888",
+                    color: "#6E6E6E",
                     lineHeight: 1.6,
                     "--reveal-index": 2,
                   } as CSSProperties}
@@ -394,7 +394,7 @@ export default function CorporateEventsPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "15px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                         lineHeight: 1.6,
                       }}
                     >
@@ -503,7 +503,7 @@ export default function CorporateEventsPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -571,7 +571,7 @@ export default function CorporateEventsPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "15px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                         lineHeight: 1.7,
                       }}
                     >

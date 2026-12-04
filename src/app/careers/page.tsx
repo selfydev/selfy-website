@@ -203,7 +203,7 @@ export default function CareersPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "14px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                       }}
                     >
                       {job.department}
@@ -216,7 +216,7 @@ export default function CareersPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "14px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                       }}
                     >
                       {job.location}

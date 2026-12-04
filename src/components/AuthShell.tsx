@@ -70,7 +70,7 @@ export default function AuthShell({ mode }: AuthShellProps) {
 
           <div
             role="status"
-            className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+            className="flex items-start gap-3 rounded-lg bg-[#EAF4FF] p-4 text-sm text-[#1D1D1D]"
           >
             <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             <p>

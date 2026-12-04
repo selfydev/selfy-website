@@ -146,7 +146,7 @@ export default function NewSection() {
               fontFamily: "var(--font-helvetica-now)",
               fontSize: "20px",
               fontWeight: 400,
-              color: "#888888",
+              color: "#6E6E6E",
               lineHeight: 1.5,
               "--reveal-index": 1,
             } as React.CSSProperties

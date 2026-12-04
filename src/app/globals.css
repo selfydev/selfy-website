@@ -185,6 +185,136 @@ h1, h2, h3, h4, h5, h6 {
   scale: 0.96;
 }
 
+/* Templates page (/templates/). Transform and opacity only, from the tokens above. */
+
+/* Content swapped in place (gate card, the Digital/Print banner): a short rise on insert. */
+.t-enter {
+  transition:
+    opacity var(--motion-fast) var(--ease-smooth-out),
+    transform var(--motion-fast) var(--ease-smooth-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The page opening after the client enters their email: a staggered rise, once. */
+.t-unlocking .t-unlock-item {
+  transition:
+    opacity var(--motion-very-slow) var(--ease-smooth-out),
+    transform var(--motion-very-slow) var(--ease-smooth-out);
+  transition-delay: calc(var(--reveal-index, 0) * var(--motion-micro));
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Digital/Print switch: the active pill slides between the two halves (tabs-sliding). */
+.t-kind-pill {
+  transition: transform var(--motion-fast) var(--ease-smooth-out);
+}
+.t-kind-tab {
+  transition: color var(--motion-fast) var(--ease-smooth-out);
+}
+
+/* Template popup: the preview fits the grey stage whatever the template's shape.
+   --ratio is the template's width / height. */
+.t-stage {
+  container-type: inline-size;
+}
+.t-stage-fit {
+  width: min(100cqw, calc(55svh * var(--ratio)));
+}
+@media (min-width: 768px) {
+  .t-stage {
+    container-type: size;
+  }
+  .t-stage-fit {
+    width: min(100cqw, calc(100cqh * var(--ratio)));
+  }
+}
+
+/* "More below" hint on a scrolling column: fades in and out, the pill also rises a little. */
+.t-more-fade,
+.t-more-pill {
+  opacity: 0;
+  transition:
+    opacity var(--motion-quick) ease-out,
+    transform var(--motion-quick) ease-out;
+}
+.t-more-pill {
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+}
+.t-more-fade[data-shown="true"],
+.t-more-pill[data-shown="true"] {
+  opacity: 1;
+}
+.t-more-pill[data-shown="true"] {
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+/* A thin, quiet scrollbar for scrolling panels. */
+.t-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 0.12) transparent;
+}
+.t-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.t-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.12);
+}
+
+/* Template results: one quick fade when the filters change. No movement, no stagger:
+   filters get clicked a lot, so this stays nearly invisible. */
+.t-results {
+  transition: opacity var(--motion-quick) ease-out;
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Card previews fade in once loaded instead of popping. */
+.t-img {
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease-out;
+}
+.t-img[data-loaded] {
+  opacity: 1;
+}
+
+/* Template cards: a lighter press than buttons, as they are large. */
+.t-card {
+  transition-property: scale, box-shadow;
+  transition-duration: var(--motion-quick);
+  transition-timing-function: var(--ease-smooth-out);
+}
+.t-card:active {
+  scale: 0.98;
+}
+
+/* Checklist and FAQ: open and close smoothly where the browser supports it. */
+.t-details {
+  interpolate-size: allow-keywords;
+}
+.t-details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size var(--motion-fast) var(--ease-smooth-out),
+    opacity var(--motion-fast) var(--ease-smooth-out),
+    content-visibility var(--motion-fast) allow-discrete;
+}
+.t-details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
 /* Subtle image outline for consistent depth on photos */
 .img-outline {
   outline: 1px solid oklch(0 0 0 / 0.1);
@@ -208,8 +338,26 @@ h1, h2, h3, h4, h5, h6 {
     filter: none;
   }
 
-  .press-scale:active {
+  .press-scale:active,
+  .t-card:active {
     scale: 1;
+  }
+
+  /* Keep the fades, drop the movement. */
+  .t-enter,
+  .t-unlocking .t-unlock-item {
+    transition: opacity var(--motion-fast) ease;
+    transition-delay: 0s;
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .t-kind-pill,
+  .t-more-pill,
+  .t-details::details-content {
+    transition: none;
   }
 }
 
