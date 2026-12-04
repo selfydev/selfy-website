@@ -321,6 +321,12 @@ export default function PrivacyPolicyPage() {
           your interests and/or location and to measure its effectiveness.
         </li>
       </ul>
+      <p id="templates">
+        <strong>Design templates.</strong> When you download a template, choose a layout or ask us to design
+        yours, we collect your email address and, if you give it, your event date. We use them only to prepare
+        your templates and booking. They are sent to us through Formspree and are not added to any marketing
+        list.
+      </p>
 
       <h2 id="infoshare">4. WILL YOUR INFORMATION BE SHARED WITH ANYONE?</h2>
       <p>

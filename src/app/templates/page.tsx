@@ -4,6 +4,8 @@ import Footer from "@/components/Footer";
 import FinalCTA from "@/components/FinalCTA";
 import TemplatesBrowser from "@/components/templates/TemplatesBrowser";
 import WhichDoINeed from "@/components/templates/WhichDoINeed";
+import DesignChecklist from "@/components/templates/DesignChecklist";
+import TemplatesFaq from "@/components/templates/TemplatesFaq";
 import { DesignForMeButton, TemplatesClientProvider } from "@/components/templates/TemplatesClient";
 import { TEMPLATES } from "@/data/templates";
 
@@ -32,7 +34,8 @@ export default function TemplatesPage() {
           <TemplatesBrowser templates={TEMPLATES} />
         </Suspense>
 
-        {/* Task 11: checklist, FAQ and privacy note go here. */}
+        <DesignChecklist />
+        <TemplatesFaq />
         </TemplatesClientProvider>
       </main>
       <FinalCTA />
