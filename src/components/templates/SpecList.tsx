@@ -21,7 +21,7 @@ export default function SpecList({ spec }: { spec: TemplateSpec }) {
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[14px]">
       {rows(spec).map(([term, value]) => (
         <div key={term} className="contents">
-          <dt className="text-[#888888]">{term}</dt>
+          <dt className="text-[#6E6E6E]">{term}</dt>
           <dd className="text-[#1D1D1D]">{value}</dd>
         </div>
       ))}

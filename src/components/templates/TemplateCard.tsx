@@ -43,9 +43,9 @@ export default function TemplateCard({ template: t, isChosen, onOpen }: Template
           <span className="rounded-full bg-[#4DA8FF]/10 px-2 py-0.5 text-[11px] font-medium text-[#1D6FC2]">Your layout</span>
         )}
       </span>
-      {t.title && <span className="text-[13px] text-[#888888]">Layout {t.code}</span>}
+      {t.title && <span className="text-[13px] text-[#6E6E6E]">Layout {t.code}</span>}
       <span className="mt-0.5 text-[13px] text-[#444444]">{photosLabel(t)}</span>
-      {t.kind === "print" && <span className="mt-0.5 hidden text-[12px] text-[#888888] sm:block">{sizeLine(t)}</span>}
+      {t.kind === "print" && <span className="mt-0.5 hidden text-[12px] text-[#6E6E6E] sm:block">{sizeLine(t)}</span>}
     </button>
   );
 }

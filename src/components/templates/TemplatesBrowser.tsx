@@ -36,7 +36,7 @@ function ViewTabs({ value, onChange }: { value: TemplateQuery["view"]; onChange(
           aria-checked={value === v}
           onClick={() => onChange(v)}
           className={`border-b-2 pb-0.5 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
-            value === v ? "border-[#1D1D1D] text-[#1D1D1D]" : "border-transparent text-[#888888] hover:text-[#1D1D1D]"
+            value === v ? "border-[#1D1D1D] text-[#1D1D1D]" : "border-transparent text-[#6E6E6E] hover:text-[#1D1D1D]"
           }`}
         >
           {name}
@@ -57,7 +57,7 @@ function ZipLink({ size, count }: { size: PrintSize; count: number }) {
     >
       <span aria-hidden>↓</span>
       <span className="underline underline-offset-4 group-hover:no-underline">Download all {count} (.zip)</span>
-      <span className="text-[#888888]">{formatBytes(ZIPS[size].bytes)}</span>
+      <span className="text-[#6E6E6E]">{formatBytes(ZIPS[size].bytes)}</span>
     </a>
   );
 }
@@ -78,7 +78,7 @@ function Group({ group, heading, zip, chosen, onOpen }: GroupProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <h2 id={id} className="text-[20px] font-medium tracking-tight text-[#1D1D1D]">
-              <span className="text-[#888888]">Print ·</span> {group.label}
+              <span className="text-[#6E6E6E]">Print ·</span> {group.label}
             </h2>
             <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#666666]">
               {group.items.length} {group.items.length === 1 ? "layout" : "layouts"}

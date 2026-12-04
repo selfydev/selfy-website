@@ -64,7 +64,7 @@ async function analyse(file: File): Promise<Analysis> {
 
 const MARK: Record<ArtworkCheck["level"], { symbol: string; label: string; colour: string }> = {
   ok: { symbol: "✓", label: "OK", colour: "text-[#1E7F4F]" },
-  warn: { symbol: "⚠", label: "Check", colour: "text-[#A15C00]" },
+  warn: { symbol: "⚠", label: "Check", colour: "text-[#1D6FC2]" },
   error: { symbol: "✗", label: "Problem", colour: "text-[#C62828]" },
 };
 
@@ -170,7 +170,7 @@ export default function ArtworkDrop({ spec, sameSize, file, onFile, onArtwork, o
             onChange={(e) => accept(e.target.files?.[0])}
           />
         </label>
-        <p className="text-[12px] text-[#888888]">Your file stays on your device. Nothing is uploaded.</p>
+        <p className="text-[12px] text-[#6E6E6E]">Your file stays on your device. Nothing is uploaded.</p>
       </div>
       {busy && <p className="text-[14px] text-[#666666]" aria-live="polite">Checking your file…</p>}
       {checks.length > 0 && <CheckList checks={checks} onSwitch={onSwitch} />}

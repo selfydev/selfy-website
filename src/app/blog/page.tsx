@@ -186,7 +186,7 @@ export default function BlogPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -257,7 +257,7 @@ export default function BlogPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "12px",
                         fontWeight: 500,
-                        color: "#888888",
+                        color: "#6E6E6E",
                       }}
                     >
                       {topic.category}
@@ -279,7 +279,7 @@ export default function BlogPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "14px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                         lineHeight: 1.6,
                       }}
                     >

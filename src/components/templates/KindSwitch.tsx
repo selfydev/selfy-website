@@ -37,7 +37,7 @@ export function KindSwitch({ kind, onChange }: KindSwitchProps) {
             }`}
           >
             <span className="text-[16px] font-medium sm:text-[18px]">{k.title}</span>
-            <span className={`text-[12px] sm:text-[13px] ${active ? "text-white/70" : "text-[#888888]"}`}>{k.sub}</span>
+            <span className={`text-[12px] sm:text-[13px] ${active ? "text-white/70" : "text-[#6E6E6E]"}`}>{k.sub}</span>
           </button>
         );
       })}

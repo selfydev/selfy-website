@@ -9,7 +9,7 @@ export interface EventPanelProps {
   onNavigate?(): void;
 }
 
-const headingClass = "text-[12px] font-medium uppercase tracking-[1.5px] text-[#888888]";
+const headingClass = "text-[12px] font-medium uppercase tracking-[1.5px] text-[#6E6E6E]";
 const linkClass = "underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]";
 
 function formatDate(iso: string): string {
@@ -27,7 +27,7 @@ function YourEvent() {
         <div className="mt-2 text-[14px] text-[#1D1D1D]">
           <p className="truncate font-medium">{client.email}</p>
           <p className="text-[#666666]">{client.eventDate ? formatDate(client.eventDate) : "No date given"}</p>
-          <button type="button" onClick={clear} className={`mt-1 text-[13px] text-[#888888] ${linkClass}`}>Not you?</button>
+          <button type="button" onClick={clear} className={`mt-1 text-[13px] text-[#6E6E6E] ${linkClass}`}>Not you?</button>
         </div>
       ) : (
         <div className="mt-2 text-[14px] text-[#666666]">

@@ -18,7 +18,7 @@ export default function DownloadButtons({ spec }: DownloadButtonsProps) {
         >
           <span aria-hidden>↓</span>
           {d.format.toUpperCase()}
-          <span className="text-[#888888]">{formatBytes(d.bytes)}</span>
+          <span className="text-[#6E6E6E]">{formatBytes(d.bytes)}</span>
         </a>
       ))}
     </div>

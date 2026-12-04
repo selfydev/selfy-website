@@ -47,7 +47,7 @@ function Chip({ active, onClick, children }: ChipProps) {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-[13px] text-[#888888]">{label}</span>
+      <span className="mr-1 text-[13px] text-[#6E6E6E]">{label}</span>
       {children}
     </div>
   );

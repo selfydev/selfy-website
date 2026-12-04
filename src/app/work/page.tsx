@@ -199,7 +199,7 @@ export default function WorkPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 500,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {project.stats}

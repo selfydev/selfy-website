@@ -94,7 +94,7 @@ export default function PreviewStage({ twoUp, ...props }: PreviewStageProps) {
         <div className="flex-1"><Sheet {...props} /></div>
         <div className="flex-1"><Sheet {...props} /></div>
       </div>
-      <figcaption className="mt-3 text-center text-[13px] text-[#888888]">
+      <figcaption className="mt-3 text-center text-[13px] text-[#6E6E6E]">
         How it prints: two strips on one {side ? "4×6" : "6×4"} sheet, cut along the red line.
       </figcaption>
     </figure>

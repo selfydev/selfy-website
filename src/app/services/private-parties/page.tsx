@@ -250,7 +250,7 @@ export default function PrivatePartiesPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {stat.label}
@@ -271,7 +271,7 @@ export default function PrivatePartiesPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -316,7 +316,7 @@ export default function PrivatePartiesPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {occasion.description}
@@ -337,7 +337,7 @@ export default function PrivatePartiesPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -382,7 +382,7 @@ export default function PrivatePartiesPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "15px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                       lineHeight: 1.6,
                     }}
                   >
@@ -404,7 +404,7 @@ export default function PrivatePartiesPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -465,7 +465,7 @@ export default function PrivatePartiesPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "14px",
                         fontWeight: 400,
-                        color: pkg.popular ? "rgba(255,255,255,0.6)" : "#888888",
+                        color: pkg.popular ? "rgba(255,255,255,0.6)" : "#6E6E6E",
                       }}
                     >
                       {pkg.duration}
@@ -533,7 +533,7 @@ export default function PrivatePartiesPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -596,7 +596,7 @@ export default function PrivatePartiesPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {testimonial.occasion}
@@ -617,7 +617,7 @@ export default function PrivatePartiesPage() {
                   fontFamily: "var(--font-helvetica-now)",
                   fontSize: "14px",
                   fontWeight: 500,
-                  color: "#888888",
+                  color: "#6E6E6E",
                   letterSpacing: "2px",
                   textTransform: "uppercase",
                   marginBottom: "16px",
@@ -685,7 +685,7 @@ export default function PrivatePartiesPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "15px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                         lineHeight: 1.7,
                       }}
                     >

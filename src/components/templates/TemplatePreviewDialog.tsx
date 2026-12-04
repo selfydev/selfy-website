@@ -129,7 +129,7 @@ function DesignForMe({ spec }: { spec: TemplateSpec }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[1.5px] text-[#888888]">
+    <h3 className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[1.5px] text-[#6E6E6E]">
       {children}
       <span aria-hidden className="h-px flex-1 bg-black/10" />
     </h3>

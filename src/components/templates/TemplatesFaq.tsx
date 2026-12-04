@@ -31,7 +31,7 @@ export default function TemplatesFaq() {
             <details key={q} className="t-details group rounded-2xl bg-white">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[16px] font-medium text-[#1D1D1D] [&::-webkit-details-marker]:hidden">
                 {q}
-                <span aria-hidden className="text-[22px] leading-none text-[#888888] transition-transform group-open:rotate-45">+</span>
+                <span aria-hidden className="text-[22px] leading-none text-[#6E6E6E] transition-transform group-open:rotate-45">+</span>
               </summary>
               <p className="px-5 pb-5 text-[15px] leading-relaxed text-[#666666]">{a}</p>
             </details>

@@ -250,7 +250,7 @@ function TierCard({ tier, index }: { tier: PricingTier; index: number }) {
           ...fontBase,
           fontSize: "14px",
           fontWeight: 400,
-          color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#888888",
+          color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#6E6E6E",
           marginBottom: "24px",
         }}
       >
@@ -273,7 +273,7 @@ function TierCard({ tier, index }: { tier: PricingTier; index: number }) {
             ...fontBase,
             fontSize: "14px",
             fontWeight: 400,
-            color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#888888",
+            color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#6E6E6E",
           }}
         >
           per event
@@ -331,7 +331,7 @@ function SectionHeading({
           ...fontBase,
           fontSize: "14px",
           fontWeight: 500,
-          color: "#888888",
+          color: "#6E6E6E",
           letterSpacing: "2px",
           textTransform: "uppercase",
           marginBottom: "16px",
@@ -361,7 +361,7 @@ function SectionHeading({
             ...fontBase,
             fontSize: "17px",
             fontWeight: 400,
-            color: "#888888",
+            color: "#6E6E6E",
             lineHeight: 1.6,
           } as React.CSSProperties}
         >
@@ -486,7 +486,7 @@ export default function PricingPage() {
                           ...fontBase,
                           fontSize: "13px",
                           fontWeight: 500,
-                          color: "#888888",
+                          color: "#6E6E6E",
                           letterSpacing: "1px",
                           textTransform: "uppercase",
                         }}
@@ -527,7 +527,7 @@ export default function PricingPage() {
                               ...fontBase,
                               fontSize: "14px",
                               fontWeight: 400,
-                              color: "#888888",
+                              color: "#6E6E6E",
                             }}
                           >
                             £{tier.price.toLocaleString("en-GB")} per event
@@ -591,7 +591,7 @@ export default function PricingPage() {
                   ...fontBase,
                   fontSize: "14px",
                   fontWeight: 400,
-                  color: "#888888",
+                  color: "#6E6E6E",
                 } as React.CSSProperties}
               >
                 All packages include setup, breakdown, and travel within Greater London.
@@ -631,7 +631,7 @@ export default function PricingPage() {
                       ...fontBase,
                       fontSize: "15px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                       lineHeight: 1.6,
                     }}
                   >
@@ -719,7 +719,7 @@ export default function PricingPage() {
                   ...fontBase,
                   fontSize: "14px",
                   fontWeight: 400,
-                  color: "#888888",
+                  color: "#6E6E6E",
                 } as React.CSSProperties}
               >
                 More questions?{" "}

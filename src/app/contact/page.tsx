@@ -345,7 +345,7 @@ export default function ContactPage() {
                         fontFamily: "var(--font-helvetica-now)",
                         fontSize: "16px",
                         fontWeight: 400,
-                        color: "#888888",
+                        color: "#6E6E6E",
                         lineHeight: 1.6,
                         marginBottom: "24px",
                       }}
@@ -393,7 +393,7 @@ export default function ContactPage() {
                           fontFamily: "var(--font-helvetica-now)",
                           fontSize: "12px",
                           fontWeight: 500,
-                          color: "#888888",
+                          color: "#6E6E6E",
                           letterSpacing: "1px",
                           textTransform: "uppercase",
                           marginBottom: "4px",
@@ -420,7 +420,7 @@ export default function ContactPage() {
                           fontFamily: "var(--font-helvetica-now)",
                           fontSize: "12px",
                           fontWeight: 500,
-                          color: "#888888",
+                          color: "#6E6E6E",
                           letterSpacing: "1px",
                           textTransform: "uppercase",
                           marginBottom: "4px",
@@ -469,7 +469,7 @@ export default function ContactPage() {
                             fontFamily: "var(--font-helvetica-now)",
                             fontSize: "11px",
                             fontWeight: 500,
-                            color: "#888888",
+                            color: "#6E6E6E",
                             letterSpacing: "1px",
                             textTransform: "uppercase",
                           }}
@@ -492,7 +492,7 @@ export default function ContactPage() {
                           fontFamily: "var(--font-helvetica-now)",
                           fontSize: "14px",
                           fontWeight: 400,
-                          color: "#888888",
+                          color: "#6E6E6E",
                           lineHeight: 1.6,
                         }}
                       >
@@ -510,7 +510,7 @@ export default function ContactPage() {
                             fontFamily: "var(--font-helvetica-now)",
                             fontSize: "11px",
                             fontWeight: 500,
-                            color: "#888888",
+                            color: "#6E6E6E",
                             letterSpacing: "1px",
                             textTransform: "uppercase",
                           }}
@@ -533,7 +533,7 @@ export default function ContactPage() {
                           fontFamily: "var(--font-helvetica-now)",
                           fontSize: "14px",
                           fontWeight: 400,
-                          color: "#888888",
+                          color: "#6E6E6E",
                           lineHeight: 1.6,
                         }}
                       >
@@ -553,7 +553,7 @@ export default function ContactPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                       lineHeight: 1.6,
                     }}
                   >

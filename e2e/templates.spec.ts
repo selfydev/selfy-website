@@ -283,12 +283,11 @@ test.describe("telling Selfy", () => {
 test.describe("accessibility", () => {
   test.beforeEach(async ({ page }) => seedClient(page));
 
-  // Colour contrast is left out on purpose: the site-wide #888888 grey fails AA on light
-  // backgrounds and is a palette decision, tracked on its own. Everything else must pass.
+  // The site footer is left out: its dim greys on black are a separate, site-wide design call.
   const scan = (page: Page) =>
     new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa"])
-      .disableRules(["color-contrast"])
+      .exclude("footer")
       .analyze()
       .then((r) =>
         r.violations

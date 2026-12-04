@@ -147,7 +147,7 @@ export default function PressPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                       lineHeight: 1.6,
                     }}
                   >
@@ -211,7 +211,7 @@ export default function PressPage() {
                       fontFamily: "var(--font-helvetica-now)",
                       fontSize: "14px",
                       fontWeight: 400,
-                      color: "#888888",
+                      color: "#6E6E6E",
                     }}
                   >
                     {item.detail}
@@ -275,7 +275,7 @@ export default function PressPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "14px",
                     fontWeight: 400,
-                    color: "#888888",
+                    color: "#6E6E6E",
                   }}
                 >
                   SVG, PNG, EPS formats
@@ -304,7 +304,7 @@ export default function PressPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "14px",
                     fontWeight: 400,
-                    color: "#888888",
+                    color: "#6E6E6E",
                   }}
                 >
                   High-res booth images
@@ -333,7 +333,7 @@ export default function PressPage() {
                     fontFamily: "var(--font-helvetica-now)",
                     fontSize: "14px",
                     fontWeight: 400,
-                    color: "#888888",
+                    color: "#6E6E6E",
                   }}
                 >
                   PDF brand book

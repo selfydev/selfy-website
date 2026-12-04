@@ -31,7 +31,7 @@ export default function SendChecklist() {
   const chosen = useChoice();
   return (
     <div>
-      <h2 className="text-[12px] font-medium uppercase tracking-[1.5px] text-[#888888]">Before you send it</h2>
+      <h2 className="text-[12px] font-medium uppercase tracking-[1.5px] text-[#6E6E6E]">Before you send it</h2>
       <ol className="mt-2 flex flex-col">
         {ITEMS.map(([title, detail], i) => (
           <li key={title}>

@@ -60,7 +60,7 @@ export function EmailForm({ onSubmit, onCancel, submitLabel = "Continue" }: Emai
         {error && <p id={errorId} className="text-[13px] text-[#C62828]">{error}</p>}
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor={dateId} className={labelClass}>Event date <span className="font-normal text-[#888888]">(optional)</span></label>
+        <label htmlFor={dateId} className={labelClass}>Event date <span className="font-normal text-[#6E6E6E]">(optional)</span></label>
         <input id={dateId} name="eventDate" type="date" className={fieldClass} />
       </div>
       <p className="text-[13px] leading-relaxed text-[#666666]">

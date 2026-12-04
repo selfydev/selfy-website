@@ -35,7 +35,7 @@ function EmailGate({ onUnlock }: { onUnlock(client: ClientInfo): void }) {
         <EmailForm onSubmit={onUnlock} submitLabel="See my templates" />
       </div>
       <div className="border-t border-black/5 pt-8 md:border-l md:border-t-0 md:pl-10 md:pt-0">
-        <h3 className="text-[12px] font-medium uppercase tracking-[1.5px] text-[#888888]">Inside</h3>
+        <h3 className="text-[12px] font-medium uppercase tracking-[1.5px] text-[#6E6E6E]">Inside</h3>
         <ul className="mt-4 flex flex-col gap-4">
           {INSIDE.map(([title, text]) => (
             <li key={title}>
