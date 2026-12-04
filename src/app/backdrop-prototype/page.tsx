@@ -26,7 +26,7 @@ export default function BackdropPrototypePage() {
         <section className="px-6 py-12 lg:px-24 lg:py-16">
           <div className="mx-auto max-w-7xl">
             <p className="mb-4 inline-flex rounded-full bg-[#EAF4FF] px-3 py-1 text-[13px] text-[#1D1D1D]">
-              Prototype. Roller banner prices use our printer&apos;s current rates plus a placeholder markup. Fabric and vinyl prices are placeholders.
+              Prototype. Roller banner prices use our printer&apos;s current rates plus a placeholder markup. Vinyl banner prices are placeholders.
             </p>
             <BackdropBuilder />
           </div>

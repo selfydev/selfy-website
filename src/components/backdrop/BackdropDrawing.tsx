@@ -11,7 +11,7 @@ const BLUE = "#4DA8FF";
 const INK = "#1D1D1D";
 
 /** How far the printed area sits above the floor. */
-const LIFT: Record<BackdropType, number> = { roller: 0.35, fabric: 0.15, vinyl: 0.6 };
+const LIFT: Record<BackdropType, number> = { roller: 0.35, vinyl: 0.6 };
 
 const line = { vectorEffect: "non-scaling-stroke" as const, fill: "none" };
 
@@ -47,10 +47,6 @@ function Hardware({ type, w, h, lift }: { type: BackdropType; w: number; h: numb
       <g style={show("roller")}>
         <rect x={left - 0.1} y={-lift} width={w + 0.2} height={lift - 0.05} rx={0.06} stroke={INK} strokeWidth={1.5} {...line} />
         <path d={`M${left + 0.2} 0 L${left + 0.2} -0.05 M${-left - 0.2} 0 L${-left - 0.2} -0.05`} stroke={INK} strokeWidth={3} {...line} />
-      </g>
-      <g style={show("fabric")}>
-        <rect x={left - 0.12} y={top - 0.12} width={w + 0.24} height={h + 0.24} stroke={INK} strokeWidth={2.5} {...line} />
-        <path d={`M${left - 0.5} 0 L${left + 0.3} 0 M${-left - 0.3} 0 L${-left + 0.5} 0 M${left} 0 L${left} ${-lift} M${-left} 0 L${-left} ${-lift}`} stroke={INK} strokeWidth={2.5} {...line} />
       </g>
       <g style={show("vinyl")}>
         <path

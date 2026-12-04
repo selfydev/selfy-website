@@ -2,10 +2,10 @@
  * PROTOTYPE pricing.
  * Roller banners: Solopress Pull Up Roller Banners, 300gsm Grey Block Polymer, quantity 1,
  * read 4 Dec 2026. Ex VAT, mainland UK delivery included.
- * Fabric and vinyl: placeholders from public UK trade prices. Check before launch.
+ * Vinyl: placeholders from public UK trade prices. Check before launch.
  */
 
-export type BackdropType = "roller" | "fabric" | "vinyl";
+export type BackdropType = "roller" | "vinyl";
 
 export interface Size {
   /** Feet. */
@@ -54,18 +54,6 @@ export const TYPES: Readonly<Record<BackdropType, TypeInfo>> = {
     presets: ROLLER.map((r) => ({ w: ft(r.mm.w), h: ft(r.mm.h) })),
     custom: null,
   },
-  fabric: {
-    name: "Fabric wall",
-    blurb: "Stretch fabric on a frame. No creases, no glare on camera.",
-    presets: [
-      { w: 5, h: 7 },
-      { w: 6, h: 7 },
-      { w: 8, h: 7.5 },
-      { w: 8, h: 8 },
-      { w: 10, h: 8 },
-    ],
-    custom: { min: { w: 3, h: 5 }, max: { w: 12, h: 9 } },
-  },
   vinyl: {
     name: "Vinyl banner",
     blurb: "Hangs from a stand or a wall by its eyelets. Any size.",
@@ -93,12 +81,9 @@ export function sizeMm(type: BackdropType, size: Size): { w: number; h: number }
 }
 
 const SQM_PER_SQFT = 0.092903;
-/** PLACEHOLDER rates, ex VAT, including standard delivery. */
-const AREA_RATES = {
-  fabric: { perSqm: 30, hardware: 80, minimum: 120 },
-  vinyl: { perSqm: 14, hardware: 45, minimum: 35 },
-} as const;
-/** PLACEHOLDER speed uplifts for fabric and vinyl, modelled on the roller banner gaps. */
+/** PLACEHOLDER vinyl rates, ex VAT, including standard delivery. */
+const VINYL_RATE = { perSqm: 14, hardware: 45, minimum: 35 } as const;
+/** PLACEHOLDER vinyl speed uplifts, modelled on the roller banner gaps. */
 const SPEED = [
   { days: 5, factor: 1 },
   { days: 2, factor: 1.06 },
@@ -107,7 +92,7 @@ const SPEED = [
 
 export function tiersFor(type: BackdropType, size: Size): readonly Tier[] {
   if (type === "roller") return nearestRoller(size).tiers;
-  const rate = AREA_RATES[type];
+  const rate = VINYL_RATE;
   const base = Math.max(rate.minimum, size.w * size.h * SQM_PER_SQFT * rate.perSqm + rate.hardware) + 15;
   return SPEED.map((s) => ({ days: s.days, price: base * s.factor }));
 }
@@ -125,6 +110,18 @@ export function workingDaysUntil(isoDate: string, today = new Date()): number | 
     if (weekday !== 0 && weekday !== 6) count += 1;
   }
   return count;
+}
+
+/** The first event date the fastest service can still make, as YYYY-MM-DD. */
+export function earliestEventDate(tiers: readonly Tier[], today = new Date()): string {
+  const fastest = Math.min(...tiers.map((t) => t.days));
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  for (let i = 1; i < 60; i += 1) {
+    day.setDate(day.getDate() + 1);
+    const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    if ((workingDaysUntil(iso, today) ?? -1) >= fastest) return iso;
+  }
+  return "";
 }
 
 export type DeliveryKind = "standard" | "express" | "nextDay" | "tooSoon" | "noDate";

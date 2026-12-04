@@ -6,6 +6,7 @@ import BackdropDrawing from "./BackdropDrawing";
 import {
   TYPES,
   deliveryFor,
+  earliestEventDate,
   estimate,
   formatCm,
   formatFt,
@@ -19,9 +20,40 @@ import { BLEED_MM, templateFileName, templatePdf } from "./template-pdf";
 import { useTween } from "./use-tween";
 
 const TYPE_OPTIONS = (Object.keys(TYPES) as BackdropType[]).map((t) => [t, TYPES[t].name] as const);
-const DEFAULT_PRESET: Record<BackdropType, number> = { roller: 1, fabric: 3, vinyl: 2 };
+const DEFAULT_PRESET: Record<BackdropType, number> = { roller: 1, vinyl: 2 };
 /** Keep text and logos this far inside the edge, in mm. */
-const SAFE_MM: Record<BackdropType, number> = { roller: 25, fabric: 50, vinyl: 40 };
+const SAFE_MM: Record<BackdropType, number> = { roller: 25, vinyl: 40 };
+const PHONE = { href: "tel:+442034882312", label: "020 3488 2312" };
+
+const longDate = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : iso;
+};
+
+/** Shown in place of the delivery note when the event is too close to print for. */
+function TooSoon({ date, earliest }: { date: string; earliest: string }) {
+  return (
+    <div role="alert" className="t-enter mt-3 rounded-2xl bg-[#1D1D1D] p-5 text-white">
+      <div className="flex items-center gap-2.5">
+        <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" fill="none" className="shrink-0">
+          <circle cx="10" cy="10" r="8.25" stroke="#4DA8FF" strokeWidth="1.5" />
+          <path d="M10 5.5V10l3 2" stroke="#4DA8FF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <p className="text-[16px] font-medium">Too late for a printed backdrop</p>
+      </div>
+      <p className="mt-2.5 text-[14px] leading-relaxed text-white/75">
+        Your event is on {longDate(date)}. Printing and delivery take at least a working day, so the earliest event we can print for is{" "}
+        <span className="font-medium text-white">{longDate(earliest)}</span>. Your booking still includes our sequin backdrop.
+      </p>
+      <a
+        href={PHONE.href}
+        className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-[#1D1D1D] hover:bg-[#EAEAEA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
+      >
+        Call us on {PHONE.label}
+      </a>
+    </div>
+  );
+}
 /** The bottom of a roller banner sits near the floor and the base. */
 const ROLLER_LOW_MM = 150;
 const STEP_FT = 0.5;
@@ -167,6 +199,7 @@ export default function BackdropBuilder() {
   const price = estimate(delivery);
   const range = price ? `£${price.low}–£${price.high}` : "to be quoted";
   const rush = delivery.kind === "express" || delivery.kind === "nextDay";
+  const blocked = delivery.kind === "tooSoon";
 
   const chooseType = (next: BackdropType) => {
     setType(next);
@@ -182,13 +215,41 @@ export default function BackdropBuilder() {
   return (
     <div className="grid gap-8 rounded-2xl bg-white p-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:p-8">
       <div className="flex flex-col gap-3 md:sticky md:top-24 md:self-start">
-        <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5]">
-          <BackdropDrawing type={type} size={size} />
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5]">
+          <div className={`h-full w-full transition-opacity duration-300 ${blocked ? "opacity-25" : ""}`}>
+            <BackdropDrawing type={type} size={size} />
+          </div>
+          {blocked && (
+            <p className="t-enter absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-full bg-white px-4 py-2 text-[14px] font-medium text-[#1D1D1D] shadow-sm">
+              Not available for this date
+            </p>
+          )}
         </div>
         <p className="text-[13px] text-[#6E6E6E]">Drawn to scale next to a person 5 ft 9 in tall. Blue dashes show the safe area: keep text and logos inside.</p>
       </div>
 
       <div className="flex flex-col gap-7">
+        <div>
+          <Label htmlFor={dateId}>Event date</Label>
+          <input
+            id={dateId}
+            type="date"
+            required
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            aria-invalid={blocked}
+            className={`w-full rounded-xl bg-[#F5F5F5] px-4 py-3 text-[15px] text-[#1D1D1D] focus:outline-2 focus:outline-[#4DA8FF] ${blocked ? "ring-1 ring-[#1D1D1D]" : ""}`}
+          />
+          {blocked ? (
+            <TooSoon date={date} earliest={earliestEventDate(tiersFor(type, size))} />
+          ) : (
+            <p role="status" className={`mt-2.5 rounded-xl text-[14px] ${rush ? "bg-[#EAF4FF] p-3 text-[#1D1D1D]" : "text-[#444444]"}`}>
+              <span className="font-medium">{delivery.label}.</span> {delivery.note}
+            </p>
+          )}
+        </div>
+
+        <div inert={blocked} aria-hidden={blocked} className={`flex flex-col gap-7 transition-[opacity,filter] duration-300 ${blocked ? "opacity-30 grayscale" : ""}`}>
         <div>
           <Label>Type</Label>
           <Segmented<BackdropType> label="Backdrop type" value={type} options={TYPE_OPTIONS} onChange={chooseType} surface="popup" size="sm" />
@@ -213,23 +274,8 @@ export default function BackdropBuilder() {
               <Stepper label="Height" value={size.h} min={info.custom.min.h} max={info.custom.max.h} onChange={(h) => setSize({ ...size, h })} />
             </div>
           )}
-          {!info.custom && <p className="mt-2.5 text-[13px] text-[#6E6E6E]">Roller banners come in these sizes. Need another size? Choose a fabric wall or vinyl banner.</p>}
+          {!info.custom && <p className="mt-2.5 text-[13px] text-[#6E6E6E]">Roller banners come in these sizes. Need another size? Choose a vinyl banner.</p>}
           <TemplateDownload type={type} size={size} />
-        </div>
-
-        <div>
-          <Label htmlFor={dateId}>Event date</Label>
-          <input
-            id={dateId}
-            type="date"
-            required
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded-xl bg-[#F5F5F5] px-4 py-3 text-[15px] text-[#1D1D1D] focus:outline-2 focus:outline-[#4DA8FF]"
-          />
-          <p role="status" className={`mt-2.5 rounded-xl text-[14px] ${rush || delivery.kind === "tooSoon" ? "bg-[#EAF4FF] p-3 text-[#1D1D1D]" : "text-[#444444]"}`}>
-            <span className="font-medium">{delivery.label}.</span> {delivery.note}
-          </p>
         </div>
 
         <div>
@@ -266,6 +312,7 @@ export default function BackdropBuilder() {
               Add your event date
             </button>
           )}
+        </div>
         </div>
       </div>
     </div>
