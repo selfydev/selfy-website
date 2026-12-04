@@ -42,8 +42,11 @@ test.describe("on the templates page", () => {
     await tabs.getByRole("radio", { name: /Digital/ }).click();
     await expect(dateField(page)).toHaveCount(0);
     await expect(page).toHaveURL(/\/templates\/$/);
+    await expect(page.getByText(/Before you send it|Your templates/).locator("visible=true").first()).toBeVisible();
     await tabs.getByRole("radio", { name: /Backdrop/ }).click();
     await expect(dateField(page)).toBeVisible();
+    await expect(page.getByText("Before you send it")).toHaveCount(0);
+    await expect(page.getByText("Your templates")).toHaveCount(0);
     await expect(page).toHaveURL(/type=backdrop/);
   });
 

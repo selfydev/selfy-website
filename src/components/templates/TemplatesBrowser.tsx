@@ -130,8 +130,9 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
 
   return (
     <section id="browse" tabIndex={-1} aria-label="Templates" className="scroll-mt-24 px-6 py-12 focus:outline-none lg:px-24 lg:py-16">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <EventSidebar />
+      {/* The event panel is about templates, so the backdrop tab uses the full width. */}
+      <div className={`mx-auto grid max-w-7xl gap-10 ${isBackdrop ? "" : "lg:grid-cols-[280px_minmax(0,1fr)]"}`}>
+        {!isBackdrop && <EventSidebar />}
 
         <div className="t-unlock-item" style={{ "--reveal-index": 1 } as React.CSSProperties}>
           <KindSwitch kind={query.kind} onChange={switchKind} />
@@ -193,7 +194,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
           {children}
         </div>
 
-        <EventBar />
+        {!isBackdrop && <EventBar />}
 
         <TemplatePreviewDialog
           spec={open}
