@@ -9,6 +9,9 @@ import PreviewStage, { type Guides, type SampleName } from "./PreviewStage";
 import ArtworkDrop from "./ArtworkDrop";
 import SendToSelfy from "./SendToSelfy";
 import SpecList from "./SpecList";
+import DownloadButtons from "./DownloadButtons";
+import UseLayoutButton from "./UseLayoutButton";
+import { useClient } from "./TemplatesClient";
 
 export interface TemplatePreviewDialogProps {
   spec: TemplateSpec | null;
@@ -48,6 +51,28 @@ function Controls({ label, children }: { label: string; children: React.ReactNod
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
       <span className="mr-1 text-[12px] font-medium uppercase tracking-[1.5px] text-[#888888]">{label}</span>
       {children}
+    </div>
+  );
+}
+
+function ChoiceActions({ spec }: { spec: TemplateSpec }) {
+  const { client, clear, requestDesign } = useClient();
+  return (
+    <div className="flex flex-col gap-4">
+      <UseLayoutButton spec={spec} />
+      <button
+        type="button"
+        onClick={() => requestDesign(spec, spec.view === "example" ? spec.id : undefined)}
+        className="self-start text-[15px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline"
+      >
+        Design it for me (free)
+      </button>
+      {client && (
+        <p className="text-[13px] text-[#888888]">
+          Your email: {client.email}.{" "}
+          <button type="button" onClick={clear} className="underline underline-offset-4 hover:no-underline">Not you?</button>
+        </p>
+      )}
     </div>
   );
 }
@@ -95,9 +120,10 @@ function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
 
       <div className="flex flex-col gap-8">
         <SpecList spec={spec} />
+        <ChoiceActions spec={spec} />
+        <DownloadButtons spec={spec} />
         <ArtworkDrop spec={spec} sameSize={sameSize} file={file} onFile={onFile} onArtwork={setArtworkUrl} onSwitch={onSwitch} />
         <SendToSelfy spec={spec} />
-        {/* Task 10: downloads, "Use this layout", "Design it for me". */}
       </div>
     </div>
   );

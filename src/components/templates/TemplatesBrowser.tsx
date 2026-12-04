@@ -9,6 +9,7 @@ import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import FilterBar from "./FilterBar";
 import TemplateCard from "./TemplateCard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
+import { useClient } from "./TemplatesClient";
 import { useChoice } from "./use-client-store";
 
 export interface TemplatesBrowserProps {
@@ -75,6 +76,7 @@ export default function TemplatesBrowser({ templates }: TemplatesBrowserProps) {
   const params = useSearchParams();
   const query = useMemo(() => parseQuery(new URLSearchParams(params.toString())), [params]);
   const chosen = useChoice();
+  const { requestDesign } = useClient();
 
   const update = useCallback(
     (next: TemplateQuery) => {
@@ -143,6 +145,7 @@ export default function TemplatesBrowser({ templates }: TemplatesBrowserProps) {
                 template={t}
                 isChosen={t.view === "blank" && t.code === chosen}
                 onOpen={(id) => update({ ...query, layout: id })}
+                onDesign={(t) => requestDesign(t, t.view === "example" ? t.id : undefined)}
               />
             ))}
           </div>

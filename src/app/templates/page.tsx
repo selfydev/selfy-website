@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import FinalCTA from "@/components/FinalCTA";
 import TemplatesBrowser from "@/components/templates/TemplatesBrowser";
 import WhichDoINeed from "@/components/templates/WhichDoINeed";
+import { DesignForMeButton, TemplatesClientProvider } from "@/components/templates/TemplatesClient";
 import { TEMPLATES } from "@/data/templates";
 
 export default function TemplatesPage() {
@@ -11,6 +12,7 @@ export default function TemplatesPage() {
     <>
       <Header />
       <main className="bg-[#F5F5F5]" style={{ fontFamily: "var(--font-helvetica-now)" }}>
+        <TemplatesClientProvider>
         <section className="relative w-full bg-[#1D1D1D] px-6 lg:px-24 pt-40 pb-20">
           <div className="mx-auto max-w-7xl">
             <p className="mb-6 text-[14px] font-medium uppercase tracking-[2px] text-white/50">For Selfy clients</p>
@@ -20,6 +22,7 @@ export default function TemplatesPage() {
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-white/60">
               Everything you need to design your prints and on-screen overlay.
             </p>
+            <DesignForMeButton className="mt-10 inline-flex items-center rounded-full bg-white px-7 py-3.5 text-[16px] font-medium text-[#1D1D1D] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]" />
           </div>
         </section>
 
@@ -30,6 +33,7 @@ export default function TemplatesPage() {
         </Suspense>
 
         {/* Task 11: checklist, FAQ and privacy note go here. */}
+        </TemplatesClientProvider>
       </main>
       <FinalCTA />
       <Footer />

@@ -33,7 +33,7 @@ export function useChoice(): string | null {
   return useSyncExternalStore(subscribe, () => clientStore().getChoice(), serverNull);
 }
 
-export function useClient(): ClientInfo | null {
+export function useStoredClient(): ClientInfo | null {
   // Snapshot as a string so React sees a stable value between renders.
   const raw = useSyncExternalStore(
     subscribe,
