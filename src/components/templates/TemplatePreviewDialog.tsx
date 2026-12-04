@@ -5,6 +5,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { TEMPLATES } from "@/data/templates";
 import { labelFor } from "@/lib/templates/spec";
 import type { TemplateSpec } from "@/lib/templates/types";
+import Segmented from "./Segmented";
 import PreviewStage, { type Guides, type SampleName } from "./PreviewStage";
 import ArtworkDrop from "./ArtworkDrop";
 import SpecList from "./SpecList";
@@ -18,42 +19,41 @@ export interface TemplatePreviewDialogProps {
   onSwitch(code: string): void;
 }
 
-/** Space the popup's padding, title and preview controls take from the preview's height on desktop. */
-const PREVIEW_CHROME_PX = 320;
-
 const SAMPLES: ReadonlyArray<readonly [SampleName, string]> = [
   ["couple", "Couple"],
   ["group", "Group"],
   ["solo", "Solo"],
 ];
 
-interface ToggleProps {
+interface GuideToggleProps {
   pressed: boolean;
   onChange(next: boolean): void;
   children: React.ReactNode;
 }
 
-function Toggle({ pressed, onChange, children }: ToggleProps) {
+/** An on/off guide, drawn as a checkbox so it reads differently from the single-choice sample switch. */
+function GuideToggle({ pressed, onChange, children }: GuideToggleProps) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={() => onChange(!pressed)}
-      className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
-        pressed ? "bg-[#1D1D1D] text-white" : "bg-[#F0F0F0] text-[#1D1D1D] hover:bg-[#E5E5E5]"
-      }`}
+      className="inline-flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#1D1D1D] hover:bg-[#F5F5F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
     >
+      <span
+        aria-hidden
+        className={`flex h-4 w-4 items-center justify-center rounded-[5px] transition-colors ${
+          pressed ? "bg-[#1D1D1D] text-white" : "border border-[#1D1D1D]/25 bg-white"
+        }`}
+      >
+        {pressed && (
+          <svg width="10" height="10" viewBox="0 0 10 10">
+            <path d="M2 5.2l2 2L8 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
       {children}
     </button>
-  );
-}
-
-function Controls({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-[12px] font-medium uppercase tracking-[1.5px] text-[#888888]">{label}</span>
-      {children}
-    </div>
   );
 }
 
@@ -79,11 +79,18 @@ function Step({ n, title, hint, children }: StepProps) {
   );
 }
 
+/** Sits in the popup header on the overlay: the reassurance comes before anything else. */
 function OverlayNote() {
   return (
-    <p className="rounded-xl bg-[#EAF4FF] p-4 text-[14px] leading-snug text-[#1D1D1D]">
-      <span className="block font-medium">Every event gets the standard Selfy overlay</span>
-      <span className="block text-[#444444]">Nothing to do unless you want your own.</span>
+    <p className="order-last flex w-full items-start gap-2.5 rounded-xl bg-[#EAF4FF] px-4 py-3 text-[13px] leading-snug text-[#1D1D1D] md:order-none md:ml-auto md:w-auto md:max-w-[380px] md:self-center">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className="mt-px shrink-0 text-[#4DA8FF]">
+        <circle cx="8" cy="8" r="7" fill="currentColor" />
+        <path d="M5 8.2l2 2L11 6" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span>
+        <span className="block font-medium">Every event gets the standard Selfy overlay</span>
+        <span className="block text-[#444444]">Nothing to do unless you want your own.</span>
+      </span>
     </p>
   );
 }
@@ -192,30 +199,27 @@ function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
 
   return (
     <div className="grid gap-8 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
-      {/* On desktop only the right column scrolls; the preview stays put. */}
-      <div className="flex flex-col items-center gap-5 md:justify-center md:overflow-hidden">
-        <div style={{ width: `min(100%, calc((92vh - ${PREVIEW_CHROME_PX}px) * ${ratio}))` }}>
-          <PreviewStage spec={spec} artworkUrl={artworkUrl} sample={sample} guides={guides} twoUp={twoUp} />
+      {/* On desktop only the right column scrolls; the preview stays put. Both columns start at the same line. */}
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="t-stage flex items-center justify-center rounded-2xl bg-[#F5F5F5] p-5 md:min-h-0 md:flex-1 md:p-8">
+          <div className="t-stage-fit" style={{ "--ratio": ratio } as React.CSSProperties}>
+            <PreviewStage spec={spec} artworkUrl={artworkUrl} sample={sample} guides={guides} twoUp={twoUp} />
+          </div>
         </div>
-        <div className="flex w-full flex-col gap-3">
-          <Controls label="Sample photo">
-            {SAMPLES.map(([name, text]) => (
-              <Toggle key={name} pressed={sample === name} onChange={() => setSample(name)}>{text}</Toggle>
-            ))}
-          </Controls>
-          <Controls label="Guides">
-            <Toggle pressed={guides.safe} onChange={(safe) => setGuides({ ...guides, safe })}>Safe area</Toggle>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Segmented<SampleName> label="Sample photo" value={sample} options={SAMPLES} onChange={setSample} surface="popup" size="sm" />
+          <div role="group" aria-label="Guides" className="flex flex-wrap items-center">
+            <GuideToggle pressed={guides.safe} onChange={(safe) => setGuides({ ...guides, safe })}>Safe area</GuideToggle>
             {spec.windows.length > 0 && (
-              <Toggle pressed={guides.windows} onChange={(windows) => setGuides({ ...guides, windows })}>Photo windows</Toggle>
+              <GuideToggle pressed={guides.windows} onChange={(windows) => setGuides({ ...guides, windows })}>Photo windows</GuideToggle>
             )}
-            {isStrip && <Toggle pressed={guides.cut} onChange={(cut) => setGuides({ ...guides, cut })}>Cut line</Toggle>}
-            {isStrip && <Toggle pressed={twoUp} onChange={setTwoUp}>How it prints</Toggle>}
-          </Controls>
+            {isStrip && <GuideToggle pressed={guides.cut} onChange={(cut) => setGuides({ ...guides, cut })}>Cut line</GuideToggle>}
+            {isStrip && <GuideToggle pressed={twoUp} onChange={setTwoUp}>How it prints</GuideToggle>}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-8 md:overflow-y-auto md:overscroll-contain md:pr-2">
-        {spec.kind === "digital" && <OverlayNote />}
+      <div className="t-scroll flex flex-col gap-8 md:-mr-3 md:overflow-y-auto md:overscroll-contain md:pr-3">
         <DesignForMe spec={spec} />
         <SectionLabel>Or design it yourself</SectionLabel>
         <Steps spec={spec}>
@@ -245,13 +249,14 @@ export default function TemplatePreviewDialog({ spec, onClose, onSwitch }: Templ
         >
           {spec && (
             <>
-              <div className="mb-8 flex shrink-0 items-start justify-between gap-4">
-                <div>
+              <div className="mb-6 flex shrink-0 flex-wrap items-start gap-4 md:mb-8 md:flex-nowrap">
+                <div className="min-w-0 flex-1">
                   <Dialog.Title className="text-[32px] font-medium tracking-tight text-[#1D1D1D]">
                     {spec.title ?? spec.code}
                   </Dialog.Title>
                   <p className="mt-1 text-[15px] text-[#666666]">{labelFor(spec)}</p>
                 </div>
+                {spec.kind === "digital" && <OverlayNote />}
                 <Dialog.Close
                   aria-label="Close"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0F0F0] text-[#1D1D1D] hover:bg-[#E5E5E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"

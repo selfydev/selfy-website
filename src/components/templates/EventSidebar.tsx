@@ -2,24 +2,22 @@
 
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import EventPanel, { type EventPanelProps } from "./EventPanel";
+import EventPanel from "./EventPanel";
 import { useChoice } from "./use-client-store";
 
-type SidebarProps = Omit<EventPanelProps, "onNavigate">;
-
 /** Desktop: a sidebar that stays in view while the grid scrolls. */
-export function EventSidebar(props: SidebarProps) {
+export function EventSidebar() {
   return (
     <aside aria-label="Your event" className="t-unlock-item hidden lg:block">
       <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl bg-white p-5">
-        <EventPanel {...props} />
+        <EventPanel />
       </div>
     </aside>
   );
 }
 
 /** Mobile: a bar fixed to the bottom of the screen that opens the same panel as a sheet. */
-export function EventBar({ onOpenLayout, onShowOverlay }: SidebarProps) {
+export function EventBar() {
   const [open, setOpen] = useState(false);
   const chosen = useChoice();
   const close = () => setOpen(false);
@@ -51,11 +49,7 @@ export function EventBar({ onOpenLayout, onShowOverlay }: SidebarProps) {
               </svg>
             </Dialog.Close>
           </div>
-          <EventPanel
-            onOpenLayout={(code) => { close(); onOpenLayout(code); }}
-            onShowOverlay={() => { close(); onShowOverlay(); }}
-            onNavigate={close}
-          />
+          <EventPanel onNavigate={close} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

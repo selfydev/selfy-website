@@ -9,6 +9,7 @@ import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import { EventBar, EventSidebar } from "./EventSidebar";
 import FilterBar from "./FilterBar";
 import { KindBanner, KindSwitch } from "./KindSwitch";
+import Segmented from "./Segmented";
 import TemplateCard from "./TemplateCard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { useChoice } from "./use-client-store";
@@ -17,34 +18,6 @@ export interface TemplatesBrowserProps {
   templates: readonly TemplateSpec[];
   /** Shown under the grid, in the same column (the FAQ). */
   children?: React.ReactNode;
-}
-
-interface SegmentProps<T extends string> {
-  label: string;
-  value: T;
-  options: ReadonlyArray<readonly [T, string]>;
-  onChange(v: T): void;
-}
-
-function Segment<T extends string>({ label, value, options, onChange }: SegmentProps<T>) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex self-start rounded-full bg-white p-1">
-      {options.map(([v, text]) => (
-        <button
-          key={v}
-          type="button"
-          role="radio"
-          aria-checked={value === v}
-          onClick={() => onChange(v)}
-          className={`rounded-full px-4 py-1.5 text-[14px] font-medium sm:px-5 sm:py-2 sm:text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
-            value === v ? "bg-[#1D1D1D] text-white" : "text-[#1D1D1D] hover:bg-[#F0F0F0]"
-          }`}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 const isPrintSize = (size: string): size is PrintSize => size in ZIPS;
@@ -76,10 +49,15 @@ function Group({ group, heading, zip, chosen, onOpen }: GroupProps) {
   return (
     <section aria-labelledby={heading ? id : undefined} className="mt-10 first:mt-8">
       {heading && (
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id={id} className="text-[20px] font-medium tracking-tight text-[#1D1D1D]">
-            <span className="text-[#888888]">Print ·</span> {group.label} <span className="text-[15px] text-[#888888]">{group.items.length}</span>
-          </h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <h2 id={id} className="text-[20px] font-medium tracking-tight text-[#1D1D1D]">
+              <span className="text-[#888888]">Print ·</span> {group.label}
+            </h2>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#666666]">
+              {group.items.length} {group.items.length === 1 ? "layout" : "layouts"}
+            </span>
+          </div>
           {zip && isPrintSize(group.size) && <ZipLink size={group.size} count={group.items.length} />}
         </div>
       )}
@@ -118,22 +96,18 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
   const filtered = Boolean(query.size || query.photos || query.event);
   const isPrint = query.kind === "print";
   const switchKind = (kind: TemplateQuery["kind"]) => update({ kind, view: query.view });
-  const openLayout = (code: string) => update({ kind: "print", view: "blank", layout: code });
-  const showOverlay = () => {
-    update({ kind: "digital", view: "blank", layout: "OVERLAY" });
-  };
 
   return (
     <section id="browse" tabIndex={-1} aria-label="Templates" className="scroll-mt-24 px-6 py-12 focus:outline-none lg:px-24 lg:py-16">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <EventSidebar onOpenLayout={openLayout} onShowOverlay={showOverlay} />
+        <EventSidebar />
 
         <div className="t-unlock-item" style={{ "--reveal-index": 1 } as React.CSSProperties}>
           <KindSwitch kind={query.kind} onChange={switchKind} />
           <KindBanner kind={query.kind} onChange={switchKind} />
 
           <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-10">
-            <Segment
+            <Segmented
               label="Show"
               value={query.view}
               options={[["blank", "Blank"], ["example", "Examples"]]}
@@ -177,7 +151,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
           {children}
         </div>
 
-        <EventBar onOpenLayout={openLayout} onShowOverlay={showOverlay} />
+        <EventBar />
 
         <TemplatePreviewDialog
           spec={open}
