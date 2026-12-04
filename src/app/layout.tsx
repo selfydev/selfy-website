@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import BookingNotice from "@/components/booking-notice/BookingNotice";
+import ChatLauncher from "@/components/ChatLauncher";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -112,6 +113,7 @@ export default function RootLayout({
         />
         <BookingNotice />
         {children}
+        <ChatLauncher />
       </body>
     </html>
   );
