@@ -4,7 +4,7 @@ const ROUTES = [
   "/", "/about/", "/blog/", "/careers/", "/contact/", "/cookies-policy/", "/faq/", "/how-it-works/",
   "/login/", "/partners/", "/press/", "/pricing/", "/privacy-policy/", "/refund-policy/",
   "/services/brand-activations/", "/services/corporate-events/", "/services/exhibitions/",
-  "/services/private-parties/", "/services/weddings/", "/signup/", "/support/", "/templates/", "/backdrop-prototype/", "/terms/", "/work/",
+  "/services/private-parties/", "/services/weddings/", "/signup/", "/support/", "/templates/", "/terms/", "/work/",
 ];
 
 test.describe("every page", () => {

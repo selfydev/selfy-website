@@ -192,13 +192,23 @@ function mailto(type: BackdropType, size: Size, date: string, artwork: Artwork, 
   return `mailto:booking@selfy.photo?subject=${encodeURIComponent(`Backdrop quote: ${TYPES[type].name}, ${sizeLabel(size)}`)}&body=${encodeURIComponent(body)}`;
 }
 
-export default function BackdropBuilder() {
+export interface BackdropBuilderProps {
+  /** The event date already given, YYYY-MM-DD. */
+  initialDate?: string;
+  onDateChange?(iso: string): void;
+}
+
+export default function BackdropBuilder({ initialDate = "", onDateChange }: BackdropBuilderProps) {
   const dateId = useId();
   const [stageRef, stageAspect] = useAspect<HTMLDivElement>(DRAWING_ASPECT);
   const [type, setType] = useState<BackdropType>("roller");
   const [size, setSize] = useState<Size>(TYPES.roller.presets[DEFAULT_PRESET.roller]);
   const [custom, setCustom] = useState(false);
-  const [date, setDate] = useState("");
+  const [date, setDateState] = useState(initialDate);
+  const setDate = (iso: string) => {
+    setDateState(iso);
+    onDateChange?.(iso);
+  };
   const [artwork, setArtwork] = useState<Artwork>("mine");
 
   const info = TYPES[type];
@@ -222,9 +232,10 @@ export default function BackdropBuilder() {
   };
 
   return (
-    <div className="grid gap-8 rounded-2xl bg-white p-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:p-8">
+    <div className="@container">
+    <div className="grid gap-8 rounded-2xl bg-white p-5 @3xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] @3xl:p-8">
       <div className="flex flex-col gap-3">
-        <div ref={stageRef} className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5] md:aspect-auto md:min-h-[360px] md:flex-1">
+        <div ref={stageRef} className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5] @3xl:aspect-auto @3xl:min-h-[360px] @3xl:flex-1">
           <div className={`absolute inset-0 transition-opacity duration-300 ${blocked ? "opacity-25" : ""}`}>
             <BackdropDrawing type={type} size={size} aspect={stageAspect} />
           </div>
@@ -317,6 +328,7 @@ export default function BackdropBuilder() {
         </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }

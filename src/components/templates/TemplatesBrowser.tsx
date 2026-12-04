@@ -9,6 +9,7 @@ import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import { EventBar, EventSidebar } from "./EventSidebar";
 import FilterBar from "./FilterBar";
 import { KindNote, KindSwitch } from "./KindSwitch";
+import BackdropTab from "./BackdropTab";
 import TemplateCard from "./TemplateCard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { useChoice } from "./use-client-store";
@@ -122,6 +123,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
   const filtered = activeFilterCount(query) > 0;
   const resultsKey = [query.kind, query.view, query.size, query.photos, query.event].join("|");
   const isPrint = query.kind === "print";
+  const isBackdrop = query.kind === "backdrop";
   // No point offering examples until there are some.
   const hasExamples = useMemo(() => templates.some((t) => t.view === "example"), [templates]);
   const switchKind = (kind: TemplateQuery["kind"]) => update({ kind, view: query.view });
@@ -135,6 +137,12 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
           <KindSwitch kind={query.kind} onChange={switchKind} />
           <KindNote kind={query.kind} />
 
+          {isBackdrop ? (
+            <div key="backdrop" className="t-results mt-8">
+              <BackdropTab />
+            </div>
+          ) : (
+          <>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <FilterBar query={query} onChange={update} />
             {hasExamples && (
@@ -179,6 +187,8 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
               ))
             )}
           </div>
+          </>
+          )}
 
           {children}
         </div>
