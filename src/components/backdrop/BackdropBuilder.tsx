@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import Segmented from "@/components/templates/Segmented";
 import BackdropDrawing, { DRAWING_ASPECT } from "./BackdropDrawing";
 import { useAspect } from "./use-aspect";
+import DatePicker from "./DatePicker";
 import {
   TYPES,
   deliveryFor,
@@ -203,6 +204,7 @@ export default function BackdropBuilder() {
   const info = TYPES[type];
   const tiers = tiersFor(type, size);
   const delivery = deliveryFor(tiers, date ? workingDaysUntil(date, new Date(), info.cutoffHour) : null);
+  const earliest = earliestEventDate(tiers, new Date(), info.cutoffHour);
   const price = estimate(delivery);
   const range = price ? `£${price.low}–£${price.high}` : "to be quoted";
   const rush = delivery.kind === "express" || delivery.kind === "nextDay";
@@ -238,17 +240,9 @@ export default function BackdropBuilder() {
       <div className="flex flex-col gap-7">
         <div>
           <Label htmlFor={dateId}>Event date</Label>
-          <input
-            id={dateId}
-            type="date"
-            required
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            aria-invalid={blocked}
-            className={`w-full rounded-xl bg-[#F5F5F5] px-4 py-3 text-[15px] text-[#1D1D1D] focus:outline-2 focus:outline-[#4DA8FF] ${blocked ? "ring-1 ring-[#1D1D1D]" : ""}`}
-          />
+          <DatePicker id={dateId} value={date} onChange={setDate} earliest={earliest} invalid={blocked} />
           {blocked ? (
-            <TooSoon date={date} earliest={earliestEventDate(tiers, new Date(), info.cutoffHour)} cutoff={info.cutoffHour} />
+            <TooSoon date={date} earliest={earliest} cutoff={info.cutoffHour} />
           ) : (
             <p role="status" className={`mt-2.5 rounded-xl text-[14px] ${rush ? "bg-[#EAF4FF] p-3 text-[#1D1D1D]" : "text-[#444444]"}`}>
               <span className="font-medium">{delivery.label}.</span> {delivery.note}
