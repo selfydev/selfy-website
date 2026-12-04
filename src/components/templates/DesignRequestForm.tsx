@@ -22,12 +22,13 @@ const YOU_CHOOSE = "you-choose";
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 
-function briefFrom(data: FormData, exampleId?: string): DesignBrief {
+/** The overlay is only asked for when the request starts from a digital template. */
+function briefFrom(data: FormData, overlay: boolean, exampleId?: string): DesignBrief {
   return {
     email: text(data, "email"),
     eventDate: text(data, "eventDate"),
     code: text(data, "code") || YOU_CHOOSE,
-    overlay: data.get("overlay") === "on",
+    overlay,
     wording: text(data, "wording"),
     colours: text(data, "colours"),
     exampleId,
@@ -73,7 +74,7 @@ export default function DesignRequestForm({ spec, exampleId, onDone }: DesignReq
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const brief = briefFrom(data, exampleId);
+    const brief = briefFrom(data, spec?.kind === "digital", exampleId);
     if (!isValidEmail(brief.email)) {
       setEmailError("Enter a valid email address.");
       return;
@@ -113,16 +114,22 @@ export default function DesignRequestForm({ spec, exampleId, onDone }: DesignReq
           <input id={`${id}-date`} name="eventDate" type="date" defaultValue={client?.eventDate ?? ""} className={fieldClass} />
         </Field>
         <Field label="Print layout" htmlFor={`${id}-code`}>
-          <select id={`${id}-code`} name="code" defaultValue={isPrint ? spec.code : YOU_CHOOSE} className={fieldClass}>
-            <option value={YOU_CHOOSE}>You choose</option>
-            {PRINT_CODES.map((code) => <option key={code} value={code}>{code}</option>)}
-          </select>
+          <div className="relative">
+            <select
+              id={`${id}-code`}
+              name="code"
+              defaultValue={isPrint ? spec.code : YOU_CHOOSE}
+              className={`${fieldClass} cursor-pointer appearance-none pr-11`}
+            >
+              <option value={YOU_CHOOSE}>You choose</option>
+              {PRINT_CODES.map((code) => <option key={code} value={code}>{code}</option>)}
+            </select>
+            <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#1D1D1D" strokeWidth="1.5" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
+              <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
         </Field>
       </div>
-      <label className="flex items-center gap-3 text-[15px] text-[#1D1D1D]">
-        <input name="overlay" type="checkbox" defaultChecked={spec?.kind === "digital"} className="h-4 w-4 accent-[#1D1D1D]" />
-        Design my on-screen overlay too
-      </label>
       <Field label="Names and wording" htmlFor={`${id}-wording`}>
         <textarea id={`${id}-wording`} name="wording" rows={2} placeholder="Jane & Sam, 12.06.27" className={fieldClass} />
       </Field>
