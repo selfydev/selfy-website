@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuery, serializeQuery } from "../query";
+import { activeFilterCount, clearFilters, parseQuery, serializeQuery } from "../query";
 
 const parse = (q: string) => parseQuery(new URLSearchParams(q));
 
@@ -61,5 +61,25 @@ describe("serializeQuery", () => {
     "type=print&size=6x4&layout=6x4-C",
   ])("round-trips %s", (q) => {
     expect(serializeQuery(parse(q))).toBe(q);
+  });
+});
+
+describe("activeFilterCount", () => {
+  it("is zero with only kind and view", () => {
+    expect(activeFilterCount(parse("type=print"))).toBe(0);
+  });
+
+  it("counts size, photos and event", () => {
+    expect(activeFilterCount(parse("type=print&size=2x6&photos=2"))).toBe(2);
+    expect(activeFilterCount(parse("view=example&event=wedding"))).toBe(1);
+  });
+});
+
+describe("clearFilters", () => {
+  it("keeps kind and view, drops filters and any open layout", () => {
+    expect(clearFilters({ kind: "print", view: "example", size: "2x6", photos: 2, event: "party", layout: "2x6-A" })).toEqual({
+      kind: "print",
+      view: "example",
+    });
   });
 });

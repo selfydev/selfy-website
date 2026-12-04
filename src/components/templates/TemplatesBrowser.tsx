@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ZIPS } from "@/data/templates";
-import { parseQuery, serializeQuery, type TemplateQuery } from "@/lib/templates/query";
+import { activeFilterCount, clearFilters, parseQuery, serializeQuery, type TemplateQuery } from "@/lib/templates/query";
 import { filterTemplates, formatBytes, groupBySize, type SizeGroup } from "@/lib/templates/spec";
 import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import { EventBar, EventSidebar } from "./EventSidebar";
@@ -119,7 +119,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
 
   const shown = useMemo(() => filterTemplates(templates, query), [templates, query]);
   const groups = useMemo(() => groupBySize(shown), [shown]);
-  const filtered = Boolean(query.size || query.photos || query.event);
+  const filtered = activeFilterCount(query) > 0;
   const resultsKey = [query.kind, query.view, query.size, query.photos, query.event].join("|");
   const isPrint = query.kind === "print";
   // No point offering examples until there are some.
@@ -157,7 +157,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
                 {filtered ? (
                   <button
                     type="button"
-                    onClick={() => update({ kind: query.kind, view: query.view })}
+                    onClick={() => update(clearFilters(query))}
                     className="font-medium text-[#1D1D1D] underline underline-offset-4"
                   >
                     Clear filters
@@ -171,7 +171,7 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
                 <Group
                   key={g.size}
                   group={g}
-                    heading={isPrint}
+                  heading={isPrint}
                   zip={query.view === "blank"}
                   chosen={chosen}
                   onOpen={(id) => update({ ...query, layout: id })}

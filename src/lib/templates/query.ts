@@ -44,3 +44,13 @@ export function serializeQuery(f: TemplateQuery): string {
   if (f.layout) params.set("layout", f.layout);
   return params.toString();
 }
+
+/** How many narrowing filters are on. Kind and view are tabs, not filters. */
+export function activeFilterCount(q: TemplateQuery): number {
+  return [q.size, q.photos, q.event].filter(Boolean).length;
+}
+
+/** The same tab with every filter off and nothing open. */
+export function clearFilters(q: TemplateQuery): TemplateQuery {
+  return { kind: q.kind, view: q.view };
+}
