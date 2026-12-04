@@ -7,7 +7,7 @@ import BookingBar from "./BookingBar";
 import { STORAGE_KEY, BAR_HEIGHT_VAR, type NoticePhase } from "./content";
 
 // Pages for clients who have already booked: "fully booked" would confuse them.
-const HIDDEN_ON = ["/templates"];
+const HIDDEN_ON = ["/templates", "/backdrop-prototype"];
 
 // Time the CSS transitions take before we unmount / advance phase.
 const TRANSITION_MS = 300;

@@ -1,0 +1,232 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import Segmented from "@/components/templates/Segmented";
+import BackdropDrawing from "./BackdropDrawing";
+import {
+  TYPES,
+  daysUntil,
+  deliveryFor,
+  estimate,
+  formatCm,
+  formatFt,
+  type BackdropType,
+  type Size,
+} from "./pricing";
+import { useTween } from "./use-tween";
+
+const TYPE_OPTIONS = (Object.keys(TYPES) as BackdropType[]).map((t) => [t, TYPES[t].name] as const);
+const DEFAULT_PRESET: Record<BackdropType, number> = { roller: 0, fabric: 3, vinyl: 2 };
+const STEP_FT = 0.5;
+
+type Artwork = "mine" | "design";
+const ARTWORK_OPTIONS = [
+  ["mine", "I have artwork"],
+  ["design", "Design it for me"],
+] as const;
+
+const sizeLabel = (s: Size) => `${formatFt(s.w).replace(" ft", "")} × ${formatFt(s.h)}`;
+const sameSize = (a: Size, b: Size) => Math.abs(a.w - b.w) < 0.01 && Math.abs(a.h - b.h) < 0.01;
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
+  const className = "mb-3 block text-[13px] font-medium uppercase tracking-[1.5px] text-[#6E6E6E]";
+  return htmlFor ? <label htmlFor={htmlFor} className={className}>{children}</label> : <p className={className}>{children}</p>;
+}
+
+function Chip({ active, onClick, children }: { active: boolean; onClick(): void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
+        active ? "bg-[#1D1D1D] text-white" : "bg-[#F5F5F5] text-[#1D1D1D] hover:bg-[#EAEAEA]"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+interface StepperProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange(n: number): void;
+}
+
+function Stepper({ label, value, min, max, onChange }: StepperProps) {
+  const id = useId();
+  const set = (n: number) => onChange(clamp(Math.round(n * 2) / 2, min, max));
+  const button = "flex h-9 w-9 items-center justify-center rounded-full bg-white text-[18px] text-[#1D1D1D] hover:bg-[#EAEAEA] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#4DA8FF]";
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] text-[#6E6E6E]">{label}</label>
+      <div className="flex items-center gap-1 rounded-full bg-[#F5F5F5] p-1">
+        <button type="button" aria-label={`Less ${label.toLowerCase()}`} className={button} disabled={value <= min} onClick={() => set(value - STEP_FT)}>−</button>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          step={STEP_FT}
+          min={min}
+          max={max}
+          value={value}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            if (Number.isFinite(n) && n > 0) set(n);
+          }}
+          className="w-14 bg-transparent text-center text-[15px] font-medium text-[#1D1D1D] [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+        />
+        <span className="pr-1 text-[13px] text-[#6E6E6E]">ft</span>
+        <button type="button" aria-label={`More ${label.toLowerCase()}`} className={button} disabled={value >= max} onClick={() => set(value + STEP_FT)}>+</button>
+      </div>
+      <span className="pl-3 text-[12px] text-[#6E6E6E]">{formatCm(value)}</span>
+    </div>
+  );
+}
+
+function Price({ low, high }: { low: number; high: number }) {
+  const [l, h] = useTween([low, high]);
+  return (
+    <span>
+      £{Math.round(l)}–£{Math.round(h)}
+    </span>
+  );
+}
+
+function mailto(type: BackdropType, size: Size, date: string, artwork: Artwork, range: string): string {
+  const body = [
+    "Hi Selfy,",
+    "",
+    "I'd like a quote for a custom backdrop.",
+    "",
+    `Type: ${TYPES[type].name}`,
+    `Size: ${formatFt(size.w)} wide × ${formatFt(size.h)} high (${formatCm(size.w)} × ${formatCm(size.h)})`,
+    `Event date: ${date || "not set"}`,
+    `Artwork: ${artwork === "mine" ? "I have artwork, attached" : "Please design it. Logos, fonts and colours attached"}`,
+    `Estimate on the website: ${range}`,
+    "",
+    "Thanks",
+  ].join("\n");
+  return `mailto:booking@selfy.photo?subject=${encodeURIComponent(`Backdrop quote: ${TYPES[type].name}, ${sizeLabel(size)}`)}&body=${encodeURIComponent(body)}`;
+}
+
+export default function BackdropBuilder() {
+  const dateId = useId();
+  const [type, setType] = useState<BackdropType>("roller");
+  const [size, setSize] = useState<Size>(TYPES.roller.presets[DEFAULT_PRESET.roller]);
+  const [custom, setCustom] = useState(false);
+  const [date, setDate] = useState("");
+  const [artwork, setArtwork] = useState<Artwork>("mine");
+
+  const info = TYPES[type];
+  const delivery = useMemo(() => deliveryFor(daysUntil(date)), [date]);
+  const price = estimate(type, size, delivery);
+  const range = price ? `£${price.low}–£${price.high}` : "to be quoted";
+  const rush = delivery.kind === "rush48" || delivery.kind === "rush24";
+
+  const chooseType = (next: BackdropType) => {
+    setType(next);
+    const limits = TYPES[next].custom;
+    if (custom && limits) {
+      setSize({ w: clamp(size.w, limits.min.w, limits.max.w), h: clamp(size.h, limits.min.h, limits.max.h) });
+      return;
+    }
+    setCustom(false);
+    setSize(TYPES[next].presets[DEFAULT_PRESET[next]]);
+  };
+
+  return (
+    <div className="grid gap-8 rounded-2xl bg-white p-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:p-8">
+      <div className="flex flex-col gap-3 md:sticky md:top-24 md:self-start">
+        <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F5F5]">
+          <BackdropDrawing type={type} size={size} />
+        </div>
+        <p className="text-[13px] text-[#6E6E6E]">Drawn to scale next to a person 5 ft 9 in tall. Blue dashes show the safe area: keep text and logos inside.</p>
+      </div>
+
+      <div className="flex flex-col gap-7">
+        <div>
+          <Label>Type</Label>
+          <Segmented<BackdropType> label="Backdrop type" value={type} options={TYPE_OPTIONS} onChange={chooseType} surface="popup" size="sm" />
+          <p key={type} className="t-enter mt-2.5 text-[14px] text-[#444444]">{info.blurb}</p>
+        </div>
+
+        <div>
+          <Label>Size</Label>
+          <div role="group" aria-label="Size" className="flex flex-wrap gap-2">
+            {info.presets.map((p) => (
+              <Chip key={sizeLabel(p)} active={!custom && sameSize(p, size)} onClick={() => { setCustom(false); setSize(p); }}>
+                {sizeLabel(p)}
+              </Chip>
+            ))}
+            {info.custom && (
+              <Chip active={custom} onClick={() => setCustom(true)}>Custom</Chip>
+            )}
+          </div>
+          {custom && info.custom && (
+            <div className="t-enter mt-4 flex flex-wrap gap-4">
+              <Stepper label="Width" value={size.w} min={info.custom.min.w} max={info.custom.max.w} onChange={(w) => setSize({ ...size, w })} />
+              <Stepper label="Height" value={size.h} min={info.custom.min.h} max={info.custom.max.h} onChange={(h) => setSize({ ...size, h })} />
+            </div>
+          )}
+          {!info.custom && <p className="mt-2.5 text-[13px] text-[#6E6E6E]">Roller banners come in these widths. Need another size? Choose a fabric wall or vinyl banner.</p>}
+        </div>
+
+        <div>
+          <Label htmlFor={dateId}>Event date</Label>
+          <input
+            id={dateId}
+            type="date"
+            required
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="w-full rounded-xl bg-[#F5F5F5] px-4 py-3 text-[15px] text-[#1D1D1D] focus:outline-2 focus:outline-[#4DA8FF]"
+          />
+          <p role="status" className={`mt-2.5 rounded-xl text-[14px] ${rush || delivery.kind === "tooSoon" ? "bg-[#EAF4FF] p-3 text-[#1D1D1D]" : "text-[#444444]"}`}>
+            <span className="font-medium">{delivery.label}.</span> {delivery.note}
+          </p>
+        </div>
+
+        <div>
+          <Label>Artwork</Label>
+          <Segmented<Artwork> label="Artwork" value={artwork} options={ARTWORK_OPTIONS} onChange={setArtwork} surface="popup" size="sm" />
+          <p key={artwork} className="t-enter mt-2.5 text-[14px] text-[#444444]">
+            {artwork === "mine"
+              ? "We'll send you a print-ready template at your exact size. Send back a high-res PDF."
+              : "Send us your logos, fonts, colours and wording. We can match your print template too."}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#1D1D1D] p-6 text-white">
+          <p className="text-[13px] font-medium uppercase tracking-[1.5px] text-white/60">Estimated price</p>
+          <p className="mt-2 text-[36px] font-medium leading-none tracking-tight">
+            {price ? <Price low={price.low} high={price.high} /> : "Call us"}
+          </p>
+          <p className="mt-3 text-[14px] leading-relaxed text-white/70">
+            Printing, stand and delivery{rush ? `, including ${delivery.label.toLowerCase()}` : ""}. A guide only: we&apos;ll confirm the final price with your quote.
+          </p>
+          {date ? (
+            <a
+              href={mailto(type, size, date, artwork, range)}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-[#1D1D1D] hover:bg-[#EAEAEA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
+            >
+              Email us for a quote <span aria-hidden>→</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => document.getElementById(dateId)?.focus()}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white/15 px-6 py-3.5 text-[15px] font-medium text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
+            >
+              Add your event date
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
