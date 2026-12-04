@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   filterTemplates,
   formatBytes,
+  groupBySize,
+  photosLabel,
   labelFor,
   photoShapeOf,
   pxToMm,
@@ -68,7 +70,7 @@ describe("labelFor", () => {
     expect(labelFor(spec({ size: "2x6-h", widthPx: 1800, heightPx: 600 }))).toMatch(/^2×6 strip, horizontal · /);
   });
   it("uses singular for one photo", () => {
-    expect(labelFor(spec({ windows: [win(1016, 1016)] }))).toBe("4×6 portrait · 1 photo · square photos");
+    expect(labelFor(spec({ windows: [win(1016, 1016)] }))).toBe("4×6 portrait · 1 photo · square photo");
   });
   it("describes the overlay", () => {
     expect(
@@ -118,5 +120,33 @@ describe("windowSummary", () => {
     expect(windowSummary([w(0, 542, 723), w(1, 542, 723), w(2, 542, 723)])).toBe("542 × 723 (×3)");
     expect(windowSummary([w(0, 1080, 700), w(1, 500, 500), w(2, 500, 500)])).toBe("1080 × 700, 500 × 500 (×2)");
     expect(windowSummary([])).toBe("");
+  });
+});
+
+describe("groupBySize", () => {
+  it("groups templates by sheet size, keeping their order, with a heading for each", () => {
+    const a = spec({ id: "a", size: "4x6" });
+    const b = spec({ id: "b", size: "6x4" });
+    const c = spec({ id: "c", size: "4x6" });
+    const groups = groupBySize([a, b, c]);
+    expect(groups.map((g) => [g.size, g.label, g.items.map((t) => t.id)])).toEqual([
+      ["4x6", "4×6 portrait", ["a", "c"]],
+      ["6x4", "6×4 landscape", ["b"]],
+    ]);
+  });
+
+  it("returns no groups for no templates", () => {
+    expect(groupBySize([])).toEqual([]);
+  });
+});
+
+describe("photosLabel", () => {
+  it("describes the photo windows without the sheet size", () => {
+    expect(photosLabel(spec({ windows: [win(542, 723), win(542, 723)] }))).toBe("2 photos · portrait photos");
+    expect(photosLabel(spec({ windows: [win(500, 500)] }))).toBe("1 photo · square photo");
+  });
+
+  it("gives the pixel size for the overlay", () => {
+    expect(photosLabel(spec({ kind: "digital", size: "overlay-1x1", widthPx: 2048, heightPx: 2048, windows: [] }))).toBe("2048 × 2048 px");
   });
 });

@@ -36,12 +36,19 @@ const SHEET_LABELS: Record<TemplateSize, string> = {
   "overlay-1x1": "Digital overlay",
 };
 
+/** The photo windows in words, e.g. "2 photos · portrait photos". The overlay gives its pixel size. */
+export function photosLabel(t: TemplateSpec): string {
+  if (t.size === "overlay-1x1") return `${t.widthPx} × ${t.heightPx} px`;
+  const count = t.windows.length;
+  const plural = count === 1 ? "" : "s";
+  const shape = t.photoShape ?? photoShapeOf(t.windows);
+  const photos = `${count} photo${plural}`;
+  return shape ? `${photos} · ${shape} photo${plural}` : photos;
+}
+
 export function labelFor(t: TemplateSpec): string {
   if (t.size === "overlay-1x1") return `${SHEET_LABELS[t.size]} · ${t.widthPx} × ${t.heightPx}`;
-  const count = t.windows.length;
-  const photos = `${count} ${count === 1 ? "photo" : "photos"}`;
-  const shape = t.photoShape ?? photoShapeOf(t.windows);
-  return shape ? `${SHEET_LABELS[t.size]} · ${photos} · ${shape} photos` : `${SHEET_LABELS[t.size]} · ${photos}`;
+  return `${SHEET_LABELS[t.size]} · ${photosLabel(t)}`;
 }
 
 export function filterTemplates(
@@ -70,4 +77,25 @@ export function windowSummary(windows: readonly PhotoWindow[]): string {
     return new Map(acc).set(key, (acc.get(key) ?? 0) + 1);
   }, new Map());
   return [...counts].map(([size, n]) => (n > 1 ? `${size} (×${n})` : size)).join(", ");
+}
+
+export interface SizeGroup {
+  readonly size: TemplateSize;
+  readonly label: string;
+  readonly items: readonly TemplateSpec[];
+}
+
+/** Groups templates by sheet size, in the order each size first appears. */
+export function groupBySize(templates: readonly TemplateSpec[]): readonly SizeGroup[] {
+  const order: TemplateSize[] = [];
+  const bySize = new Map<TemplateSize, TemplateSpec[]>();
+  for (const t of templates) {
+    const list = bySize.get(t.size);
+    if (list) list.push(t);
+    else {
+      order.push(t.size);
+      bySize.set(t.size, [t]);
+    }
+  }
+  return order.map((size) => ({ size, label: SHEET_LABELS[size], items: bySize.get(size) ?? [] }));
 }

@@ -108,13 +108,3 @@ export function TemplatesClientProvider({ children }: { children: React.ReactNod
     </TemplatesClientContext.Provider>
   );
 }
-
-/** Hero button. Lives inside the provider, so it can open the form. */
-export function DesignForMeButton({ className }: { className?: string }) {
-  const { requestDesign } = useClient();
-  return (
-    <button type="button" onClick={() => requestDesign(null)} className={className}>
-      Design it for me (free)
-    </button>
-  );
-}
