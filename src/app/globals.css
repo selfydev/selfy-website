@@ -235,6 +235,27 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* "More below" hint on a scrolling column: fades in and out, the pill also rises a little. */
+.t-more-fade,
+.t-more-pill {
+  opacity: 0;
+  transition:
+    opacity var(--motion-quick) ease-out,
+    transform var(--motion-quick) ease-out;
+}
+.t-more-pill {
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+}
+.t-more-fade[data-shown="true"],
+.t-more-pill[data-shown="true"] {
+  opacity: 1;
+}
+.t-more-pill[data-shown="true"] {
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
 /* A thin, quiet scrollbar for scrolling panels. */
 .t-scroll {
   scrollbar-width: thin;
@@ -316,6 +337,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .t-kind-pill,
+  .t-more-pill,
   .t-details::details-content {
     transition: none;
   }

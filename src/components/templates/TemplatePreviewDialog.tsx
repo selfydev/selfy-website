@@ -8,6 +8,7 @@ import type { TemplateSpec } from "@/lib/templates/types";
 import Segmented from "./Segmented";
 import PreviewStage, { type Guides, type SampleName } from "./PreviewStage";
 import ArtworkDrop from "./ArtworkDrop";
+import ScrollColumn from "./ScrollColumn";
 import SpecList from "./SpecList";
 import DownloadButtons from "./DownloadButtons";
 import UseLayoutButton from "./UseLayoutButton";
@@ -79,17 +80,17 @@ function Step({ n, title, hint, children }: StepProps) {
   );
 }
 
-/** Sits in the popup header on the overlay: the reassurance comes before anything else. */
+/** Sits beside the overlay's size line: the reassurance comes before anything else. */
 function OverlayNote() {
   return (
-    <p className="order-last flex w-full items-start gap-2.5 rounded-xl bg-[#EAF4FF] px-4 py-3 text-[13px] leading-snug text-[#1D1D1D] md:order-none md:ml-auto md:w-auto md:max-w-[380px] md:self-center">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className="mt-px shrink-0 text-[#4DA8FF]">
+    <p className="inline-flex items-center gap-2 rounded-2xl bg-[#EAF4FF] px-3 py-1.5 text-[13px] leading-snug text-[#1D1D1D] sm:rounded-full">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden className="shrink-0 text-[#4DA8FF]">
         <circle cx="8" cy="8" r="7" fill="currentColor" />
         <path d="M5 8.2l2 2L11 6" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span>
-        <span className="block font-medium">Every event gets the standard Selfy overlay</span>
-        <span className="block text-[#444444]">Nothing to do unless you want your own.</span>
+        <span className="font-medium">Every event gets the standard Selfy overlay.</span>{" "}
+        <span className="text-[#444444]">Nothing to do unless you want your own.</span>
       </span>
     </p>
   );
@@ -219,7 +220,7 @@ function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
         </div>
       </div>
 
-      <div className="t-scroll flex flex-col gap-8 md:-mr-3 md:overflow-y-auto md:overscroll-contain md:pr-3">
+      <ScrollColumn className="flex flex-col gap-8 md:-mr-3 md:pb-16 md:pr-3">
         <DesignForMe spec={spec} />
         <SectionLabel>Or design it yourself</SectionLabel>
         <Steps spec={spec}>
@@ -227,7 +228,7 @@ function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
         </Steps>
         <SectionLabel>Template details</SectionLabel>
         <SpecList spec={spec} />
-      </div>
+      </ScrollColumn>
     </div>
   );
 }
@@ -249,14 +250,16 @@ export default function TemplatePreviewDialog({ spec, onClose, onSwitch }: Templ
         >
           {spec && (
             <>
-              <div className="mb-6 flex shrink-0 flex-wrap items-start gap-4 md:mb-8 md:flex-nowrap">
+              <div className="mb-6 flex shrink-0 items-start justify-between gap-4 md:mb-8">
                 <div className="min-w-0 flex-1">
                   <Dialog.Title className="text-[32px] font-medium tracking-tight text-[#1D1D1D]">
                     {spec.title ?? spec.code}
                   </Dialog.Title>
-                  <p className="mt-1 text-[15px] text-[#666666]">{labelFor(spec)}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p className="text-[15px] text-[#666666]">{labelFor(spec)}</p>
+                    {spec.kind === "digital" && <OverlayNote />}
+                  </div>
                 </div>
-                {spec.kind === "digital" && <OverlayNote />}
                 <Dialog.Close
                   aria-label="Close"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0F0F0] text-[#1D1D1D] hover:bg-[#E5E5E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"

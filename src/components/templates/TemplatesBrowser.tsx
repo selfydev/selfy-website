@@ -8,8 +8,7 @@ import { filterTemplates, formatBytes, groupBySize, type SizeGroup } from "@/lib
 import type { PrintSize, TemplateSpec } from "@/lib/templates/types";
 import { EventBar, EventSidebar } from "./EventSidebar";
 import FilterBar from "./FilterBar";
-import { KindBanner, KindSwitch } from "./KindSwitch";
-import Segmented from "./Segmented";
+import { KindNote, KindSwitch } from "./KindSwitch";
 import TemplateCard from "./TemplateCard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { useChoice } from "./use-client-store";
@@ -18,6 +17,33 @@ export interface TemplatesBrowserProps {
   templates: readonly TemplateSpec[];
   /** Shown under the grid, in the same column (the FAQ). */
   children?: React.ReactNode;
+}
+
+const VIEWS: ReadonlyArray<readonly [TemplateQuery["view"], string]> = [
+  ["blank", "Blank"],
+  ["example", "Examples"],
+];
+
+/** Blank or examples: quiet text tabs, so they never compete with the Digital/Print switch. */
+function ViewTabs({ value, onChange }: { value: TemplateQuery["view"]; onChange(v: TemplateQuery["view"]): void }) {
+  return (
+    <div role="radiogroup" aria-label="Show" className="flex items-center gap-4">
+      {VIEWS.map(([v, name]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={value === v}
+          onClick={() => onChange(v)}
+          className={`border-b-2 pb-0.5 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
+            value === v ? "border-[#1D1D1D] text-[#1D1D1D]" : "border-transparent text-[#888888] hover:text-[#1D1D1D]"
+          }`}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const isPrintSize = (size: string): size is PrintSize => size in ZIPS;
@@ -95,6 +121,8 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
   const groups = useMemo(() => groupBySize(shown), [shown]);
   const filtered = Boolean(query.size || query.photos || query.event);
   const isPrint = query.kind === "print";
+  // No point offering examples until there are some.
+  const hasExamples = useMemo(() => templates.some((t) => t.view === "example"), [templates]);
   const switchKind = (kind: TemplateQuery["kind"]) => update({ kind, view: query.view });
 
   return (
@@ -104,16 +132,16 @@ export default function TemplatesBrowser({ templates, children }: TemplatesBrows
 
         <div className="t-unlock-item" style={{ "--reveal-index": 1 } as React.CSSProperties}>
           <KindSwitch kind={query.kind} onChange={switchKind} />
-          <KindBanner kind={query.kind} onChange={switchKind} />
+          <KindNote kind={query.kind} />
 
-          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-10">
-            <Segmented
-              label="Show"
-              value={query.view}
-              options={[["blank", "Blank"], ["example", "Examples"]]}
-              onChange={(view) => update({ kind: query.kind, view, size: query.size, photos: query.photos })}
-            />
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <FilterBar query={query} onChange={update} />
+            {hasExamples && (
+              <ViewTabs
+                value={query.view}
+                onChange={(view) => update({ kind: query.kind, view, size: query.size, photos: query.photos })}
+              />
+            )}
           </div>
 
           <p className="sr-only" aria-live="polite">

@@ -45,39 +45,16 @@ export function KindSwitch({ kind, onChange }: KindSwitchProps) {
   );
 }
 
-const BANNERS = {
-  digital: {
-    title: "You're viewing the digital overlay",
-    body: "It sits over every photo, on screen and in your digital gallery. Every event has one, so start here.",
-    link: "Prints in your package too? See the print layouts",
-    to: "print",
-    className: "bg-[#EAF4FF]",
-  },
-  print: {
-    title: "You're viewing print layouts",
-    body: "These are only for the paper prints. Your digital overlay is a separate template, and every event has one.",
-    link: "Need your overlay? Go to Digital",
-    to: "digital",
-    className: "bg-white",
-  },
+const NOTES = {
+  digital: "Every event gets the standard Selfy overlay. Download this only if you want your own.",
+  print: "Only for events with prints. Your overlay is a separate template, under Digital.",
 } as const;
 
-/** Says plainly which templates are on screen, with a way to the other kind. */
-export function KindBanner({ kind, onChange }: KindSwitchProps) {
-  const b = BANNERS[kind];
+/** One line under the switch saying what is on screen. The switch itself does the switching. */
+export function KindNote({ kind }: { kind: TemplateKind }) {
   return (
-    <div key={kind} role="status" className={`t-enter mt-3 rounded-2xl p-5 ${b.className}`}>
-      <p className="text-[17px] font-medium text-[#1D1D1D]">{b.title}</p>
-      <p className="mt-1 text-[14px] leading-relaxed text-[#444444]">
-        {b.body} Each template comes as PSD, PDF, AI and EPS.
-      </p>
-      <button
-        type="button"
-        onClick={() => onChange(b.to)}
-        className="mt-3 text-[14px] font-medium text-[#1D1D1D] underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF]"
-      >
-        {b.link} <span aria-hidden>→</span>
-      </button>
-    </div>
+    <p key={kind} role="status" className="t-enter mt-3 px-1 text-[14px] leading-relaxed text-[#666666]">
+      {NOTES[kind]}
+    </p>
   );
 }

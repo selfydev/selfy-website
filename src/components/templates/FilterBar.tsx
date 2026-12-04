@@ -34,7 +34,7 @@ function Chip({ active, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full px-4 py-2 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
+      className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4DA8FF] ${
         active ? "bg-[#1D1D1D] text-white" : "bg-white text-[#1D1D1D] hover:bg-[#EAEAEA]"
       }`}
     >
@@ -46,7 +46,7 @@ function Chip({ active, onClick, children }: ChipProps) {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-[13px] font-medium uppercase tracking-[1.5px] text-[#888888]">{label}</span>
+      <span className="mr-1 text-[13px] text-[#888888]">{label}</span>
       {children}
     </div>
   );
@@ -55,7 +55,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 export default function FilterBar({ query, onChange }: FilterBarProps) {
   const set = (patch: Partial<TemplateQuery>) => onChange({ ...query, ...patch, layout: undefined });
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:gap-x-10">
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
       {query.kind === "print" && (
         <>
           <Group label="Size">
