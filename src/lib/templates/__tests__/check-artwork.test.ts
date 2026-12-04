@@ -105,3 +105,25 @@ describe("checkLayout", () => {
     });
   });
 });
+
+describe("pixel helpers", () => {
+  it("finds any see-through pixel", async () => {
+    const { hasTransparency } = await import("../check-artwork");
+    const opaque = new Uint8ClampedArray([1, 2, 3, 255, 4, 5, 6, 255]);
+    const clear = new Uint8ClampedArray([1, 2, 3, 255, 4, 5, 6, 254]);
+    expect(hasTransparency(opaque)).toBe(false);
+    expect(hasTransparency(clear)).toBe(true);
+  });
+
+  it("scales windows found on a small copy back to full size", async () => {
+    const { scaleWindows } = await import("../check-artwork");
+    const found = [{ x: 20, y: 70, w: 181, h: 241 }];
+    expect(scaleWindows(found, 1200 / 400)).toEqual([{ x: 60, y: 210, w: 543, h: 723 }]);
+  });
+
+  it("picks a preview scale of at most 600 px on the long edge", async () => {
+    const { previewScale } = await import("../check-artwork");
+    expect(previewScale(1200, 1800)).toBeCloseTo(600 / 1800);
+    expect(previewScale(300, 200)).toBe(1);
+  });
+});

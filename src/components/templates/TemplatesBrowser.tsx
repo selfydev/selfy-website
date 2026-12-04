@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { ZIPS } from "@/data/templates";
 import { parseQuery, serializeQuery, type TemplateQuery } from "@/lib/templates/query";
 import { filterTemplates, formatBytes } from "@/lib/templates/spec";
@@ -71,7 +71,6 @@ function ZipLinks({ size }: { size?: PrintSize }) {
 }
 
 export default function TemplatesBrowser({ templates }: TemplatesBrowserProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const query = useMemo(() => parseQuery(new URLSearchParams(params.toString())), [params]);
@@ -80,9 +79,11 @@ export default function TemplatesBrowser({ templates }: TemplatesBrowserProps) {
   const update = useCallback(
     (next: TemplateQuery) => {
       const qs = serializeQuery(next);
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      // Native history keeps useSearchParams in sync without a server round trip.
+      // router.replace stalls in the static export when the page was opened with a query string.
+      window.history.replaceState(null, "", `${pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
     },
-    [router, pathname],
+    [pathname],
   );
 
   const open = useMemo(

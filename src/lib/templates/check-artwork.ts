@@ -92,3 +92,26 @@ export function checkLayout(
   }
   return { id: "layout-mismatch", level: "warn", message: `This looks like ${match.code}, not ${spec.code}.`, switchTo: match.code };
 }
+
+/** Longest edge of the copy we analyse in the browser. */
+export const ANALYSIS_LONG_EDGE = 600;
+
+/** Factor to shrink an image so its long edge is at most ANALYSIS_LONG_EDGE. Never enlarges. */
+export function previewScale(widthPx: number, heightPx: number): number {
+  return Math.min(1, ANALYSIS_LONG_EDGE / Math.max(widthPx, heightPx));
+}
+
+export function hasTransparency(rgba: Uint8ClampedArray): boolean {
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return true;
+  return false;
+}
+
+/** Windows found on a shrunk copy, mapped back to full-size pixels. */
+export function scaleWindows(windows: readonly PhotoWindow[], factor: number): readonly PhotoWindow[] {
+  return windows.map((w) => ({
+    x: Math.round(w.x * factor),
+    y: Math.round(w.y * factor),
+    w: Math.round(w.w * factor),
+    h: Math.round(w.h * factor),
+  }));
+}

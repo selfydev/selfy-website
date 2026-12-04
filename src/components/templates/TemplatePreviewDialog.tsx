@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
+import { TEMPLATES } from "@/data/templates";
 import { labelFor } from "@/lib/templates/spec";
 import type { TemplateSpec } from "@/lib/templates/types";
 import PreviewStage, { type Guides, type SampleName } from "./PreviewStage";
+import ArtworkDrop from "./ArtworkDrop";
+import SendToSelfy from "./SendToSelfy";
 import SpecList from "./SpecList";
 
 export interface TemplatePreviewDialogProps {
@@ -50,19 +53,28 @@ function Controls({ label, children }: { label: string; children: React.ReactNod
 }
 
 /** Everything inside the popup. Keyed by template id so its state resets when the template changes. */
-function PreviewBody({ spec }: { spec: TemplateSpec; onSwitch(code: string): void }) {
+interface PreviewBodyProps {
+  spec: TemplateSpec;
+  file: File | null;
+  onFile(file: File | null): void;
+  onSwitch(code: string): void;
+}
+
+function PreviewBody({ spec, file, onFile, onSwitch }: PreviewBodyProps) {
   const isBlank = spec.view === "blank";
   const isStrip = spec.size === "2x6" || spec.size === "2x6-h";
   const [sample, setSample] = useState<SampleName>("couple");
   const [guides, setGuides] = useState<Guides>({ safe: isBlank, windows: isBlank, cut: isBlank });
   const [twoUp, setTwoUp] = useState(false);
+  const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
+  const sameSize = TEMPLATES.filter((t) => t.view === "blank" && t.size === spec.size);
   const ratio = (spec.widthPx * (twoUp && spec.size === "2x6" ? 2 : 1)) / (spec.heightPx * (twoUp && spec.size === "2x6-h" ? 2 : 1));
 
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="flex flex-col items-center gap-5">
         <div style={{ width: `min(100%, calc(62vh * ${ratio}))` }}>
-          <PreviewStage spec={spec} artworkUrl={null} sample={sample} guides={guides} twoUp={twoUp} />
+          <PreviewStage spec={spec} artworkUrl={artworkUrl} sample={sample} guides={guides} twoUp={twoUp} />
         </div>
         <div className="flex w-full flex-col gap-3">
           <Controls label="Sample photo">
@@ -83,15 +95,23 @@ function PreviewBody({ spec }: { spec: TemplateSpec; onSwitch(code: string): voi
 
       <div className="flex flex-col gap-8">
         <SpecList spec={spec} />
-        {/* Task 9: artwork drop and checks. Task 10: downloads, "Use this layout", "Design it for me". */}
+        <ArtworkDrop spec={spec} sameSize={sameSize} file={file} onFile={onFile} onArtwork={setArtworkUrl} onSwitch={onSwitch} />
+        <SendToSelfy spec={spec} />
+        {/* Task 10: downloads, "Use this layout", "Design it for me". */}
       </div>
     </div>
   );
 }
 
 export default function TemplatePreviewDialog({ spec, onClose, onSwitch }: TemplatePreviewDialogProps) {
+  // Kept here, not in the body, so the artwork stays when the client switches layout.
+  const [file, setFile] = useState<File | null>(null);
+  const close = () => {
+    setFile(null);
+    onClose();
+  };
   return (
-    <Dialog.Root open={spec !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog.Root open={spec !== null} onOpenChange={(open) => { if (!open) close(); }}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-[100] bg-black/50 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
@@ -116,7 +136,7 @@ export default function TemplatePreviewDialog({ spec, onClose, onSwitch }: Templ
                   </svg>
                 </Dialog.Close>
               </div>
-              <PreviewBody key={spec.id} spec={spec} onSwitch={onSwitch} />
+              <PreviewBody key={spec.id} spec={spec} file={file} onFile={setFile} onSwitch={onSwitch} />
             </>
           )}
         </Dialog.Popup>
