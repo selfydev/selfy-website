@@ -43,7 +43,7 @@ export const faqs: FaqSection[] = [
       },
       {
         q: "What is your cancellation policy?",
-        a: "We offer full refunds for cancellations made more than 30 days before the event. Cancellations within 30 days may be subject to a fee. We also offer date changes subject to availability.",
+        a: "Bookings are non-refundable, and deposits are never refunded. If something goes wrong on our side that affects your event, we will look at it and will usually offer a refund. Date changes are possible, subject to availability. Our refund policy has the full details.",
       },
     ],
   },
