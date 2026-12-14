@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import maplibregl from "maplibre-gl";
+import type maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 // Free, token-less vector tiles (OpenStreetMap data via OpenFreeMap)
@@ -60,6 +60,9 @@ export default function CoverageMap() {
   const map = useRef<maplibregl.Map | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  // True once the section is within a screen of the viewport: only then is the
+  // map library (~700KB) downloaded, so it never competes with the hero.
+  const [isNear, setIsNear] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
 
@@ -88,10 +91,44 @@ export default function CoverageMap() {
   }, []);
 
   useEffect(() => {
-    if (!mapContainer.current || map.current) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setIsNear(true);
+      },
+      { rootMargin: "100% 0px" }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
-    map.current = new maplibregl.Map({
-      container: mapContainer.current,
+  useEffect(() => {
+    const container = mapContainer.current;
+    if (!isNear || !container || map.current) return;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    import("maplibre-gl")
+      .then((lib) => {
+        if (!cancelled) cleanup = setupMap(lib, container);
+      })
+      .catch(() => {
+        // Map failed to load (offline / blocked): the section keeps its stats and copy.
+      });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [isNear]);
+
+  const setupMap = (
+    maplibregl: typeof import("maplibre-gl"),
+    container: HTMLDivElement
+  ): (() => void) => {
+    const instance = new maplibregl.Map({
+      container,
       style: MAP_STYLE_URL,
       center: [-0.1276, 51.5074],
       zoom: 6,
@@ -101,8 +138,10 @@ export default function CoverageMap() {
       attributionControl: { compact: true },
     });
 
+    map.current = instance;
+
     // Add coverage radius rings after map loads
-    map.current.on("load", () => {
+    instance.on("load", () => {
       if (!map.current) return;
 
       // The mobile container settles to its final height after mount; force the
@@ -257,7 +296,7 @@ export default function CoverageMap() {
     const resizeObserver = new ResizeObserver(() => {
       map.current?.resize();
     });
-    resizeObserver.observe(mapContainer.current);
+    resizeObserver.observe(container);
 
     return () => {
       resizeObserver.disconnect();
@@ -269,7 +308,7 @@ export default function CoverageMap() {
       }
       style.remove();
     };
-  }, []);
+  };
 
   return (
     <section

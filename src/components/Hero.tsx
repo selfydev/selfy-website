@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
 
 const features = [
@@ -35,7 +36,11 @@ const useFadeInWhenPlaying = () => {
   return ref;
 };
 
+const HERO_POSTER = "/videos/hero-poster.JPG";
+
 const Hero = () => {
+  // Fetch the poster first, ahead of scripts and lower images, so the hero paints quickly.
+  preload(HERO_POSTER, { as: "image", fetchPriority: "high" });
   const videoRef = useFadeInWhenPlaying();
   return (
     <section className="relative w-full h-[100svh] lg:h-screen overflow-hidden">
@@ -43,7 +48,7 @@ const Hero = () => {
       {/* Poster underneath; the video fades in over it once frames are playing. */}
       <div
         className="absolute inset-0 bg-[#141414] bg-cover bg-center"
-        style={{ backgroundImage: "url(/videos/hero-poster.JPG)" }}
+        style={{ backgroundImage: `url(${HERO_POSTER})` }}
         aria-hidden="true"
       />
       <video
@@ -53,7 +58,7 @@ const Hero = () => {
         playsInline
         aria-hidden="true"
         className="t-video absolute inset-0 w-full h-full object-cover"
-        poster="/videos/hero-poster.JPG"
+        poster={HERO_POSTER}
         ref={videoRef}
       >
         <source src="/videos/hero.mp4" type="video/mp4" />

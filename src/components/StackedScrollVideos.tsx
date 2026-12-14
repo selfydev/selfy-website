@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import LazyVideo from "@/components/LazyVideo";
 
 // Register GSAP plugin
 gsap.registerPlugin(ScrollTrigger);
@@ -79,16 +80,7 @@ export default function StackedScrollVideos() {
               left: "7.5vw",
             }}
           >
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              aria-hidden="true"
-              className="w-full h-full object-cover"
-            >
-              <source src="/videos/SalsaMarketingVideo20.mp4" type="video/mp4" />
-            </video>
+            <LazyVideo src="/videos/SalsaMarketingVideo20.mp4" className="w-full h-full object-cover" />
 
             {/* 30% black overlay */}
             <div className="absolute inset-0 bg-black/30" />

@@ -1,21 +1,13 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import LazyVideo from "@/components/LazyVideo";
 
 const VideoSection = () => {
   return (
     <section className="relative w-full h-screen overflow-hidden">
       {/* Video Background */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover"
-      >
-        <source src="/videos/SalsaMarketingVideo12.mp4" type="video/mp4" />
-      </video>
+      <LazyVideo src="/videos/SalsaMarketingVideo12.mp4" className="absolute inset-0 w-full h-full object-cover" />
 
       {/* Dark Overlay - 30% opacity */}
       <div className="absolute inset-0 bg-black/30" />

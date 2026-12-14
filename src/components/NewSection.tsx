@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
+import LazyVideo from "@/components/LazyVideo";
+import LazyBackground from "@/components/LazyBackground";
 
 // Randomized gallery items (images and videos)
 const galleryItems = [
@@ -165,24 +167,9 @@ export default function NewSection() {
             style={{ aspectRatio: "9/16" }}
           >
             {item.type === "video" ? (
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover"
-              >
-                <source src={item.src} type="video/mp4" />
-              </video>
+              <LazyVideo src={item.src} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
-              <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{
-                  backgroundImage: `url(${item.src})`,
-                  backgroundColor: "#E0E0E0",
-                }}
-              />
+              <LazyBackground src={item.src} className="absolute inset-0" style={{ backgroundColor: "#E0E0E0" }} />
             )}
           </div>
         ))}
@@ -209,24 +196,9 @@ export default function NewSection() {
                   style={{ aspectRatio: "9/16" }}
                 >
                   {item.type === "video" ? (
-                    <video
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      aria-hidden="true"
-                      className="absolute inset-0 w-full h-full object-cover"
-                    >
-                      <source src={item.src} type="video/mp4" />
-                    </video>
+                    <LazyVideo src={item.src} className="absolute inset-0 w-full h-full object-cover" />
                   ) : (
-                    <div
-                      className="absolute inset-0 bg-cover bg-center"
-                      style={{
-                        backgroundImage: `url(${item.src})`,
-                        backgroundColor: "#E0E0E0",
-                      }}
-                    />
+                    <LazyBackground src={item.src} className="absolute inset-0" style={{ backgroundColor: "#E0E0E0" }} />
                   )}
                 </div>
               ))}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import LazyBackground from "@/components/LazyBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -112,10 +113,7 @@ export default function FeaturesShowcase() {
         <div className="grid gap-10 md:grid-cols-2">
           {features.map((feature) => (
             <div key={feature.name} className="overflow-hidden rounded-lg bg-[#2a2a2a]">
-              <div
-                className="aspect-[4/3] bg-cover bg-center"
-                style={{ backgroundImage: `url(${feature.image})` }}
-              />
+              <LazyBackground src={feature.image} className="relative aspect-[4/3]" />
               <div className="p-6">
                 <h3
                   className="text-white"
@@ -219,10 +217,7 @@ export default function FeaturesShowcase() {
                   transition: "opacity 0.45s ease",
                 }}
               >
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${feature.image})` }}
-                />
+                <LazyBackground src={feature.image} className="absolute inset-0" />
                 <div className="absolute bottom-6 right-6">
                   <div className="px-3 py-2 rounded-md" style={{ backgroundColor: "rgba(0, 0, 0, 0.4)" }}>
                     <p

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import LazyVideo from "@/components/LazyVideo";
+import LazyBackground from "@/components/LazyBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -127,11 +129,9 @@ export default function StoryCarousel() {
         {slides.map((slide) => (
           <section key={slide.label} className="relative w-full h-screen overflow-hidden">
             {slide.type === "video" ? (
-              <video autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover">
-                <source src={slide.image} type="video/mp4" />
-              </video>
+              <LazyVideo src={slide.image} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
-              <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${slide.image})` }} />
+              <LazyBackground src={slide.image} className="absolute inset-0" />
             )}
             <div className="absolute inset-0 bg-black/40" />
             <div className="absolute inset-0 z-10 flex flex-col justify-end p-8 lg:p-16">
@@ -164,11 +164,9 @@ export default function StoryCarousel() {
           style={{ opacity: index === activeIndex ? 1 : 0, zIndex: index === activeIndex ? 1 : 0 }}
         >
           {slide.type === "video" ? (
-            <video autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover">
-              <source src={slide.image} type="video/mp4" />
-            </video>
+            <LazyVideo src={slide.image} className="absolute inset-0 w-full h-full object-cover" />
           ) : (
-            <div className="absolute inset-0 w-full h-full bg-cover bg-center" style={{ backgroundImage: `url(${slide.image})` }} />
+            <LazyBackground src={slide.image} className="absolute inset-0" />
           )}
           <div className="absolute inset-0 bg-black/30" />
         </div>

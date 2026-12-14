@@ -97,7 +97,6 @@ const BookingPopup = ({ state, onDismiss, onContact }: BookingPopupProps) => {
             fill
             sizes="420px"
             className="object-cover"
-            priority
           />
         </div>
 

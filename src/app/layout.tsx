@@ -13,22 +13,22 @@ const inter = Inter({
 const helveticaNowDisplay = localFont({
   src: [
     {
-      path: "../fonts/HelveticaNowDisplay-Light.ttf",
+      path: "../fonts/HelveticaNowDisplay-Light.woff2",
       weight: "300",
       style: "normal",
     },
     {
-      path: "../fonts/HelveticaNowDisplay-Regular.ttf",
+      path: "../fonts/HelveticaNowDisplay-Regular.woff2",
       weight: "400",
       style: "normal",
     },
     {
-      path: "../fonts/HelveticaNowDisplay-Medium.ttf",
+      path: "../fonts/HelveticaNowDisplay-Medium.woff2",
       weight: "500",
       style: "normal",
     },
     {
-      path: "../fonts/HelveticaNowDisplay-Bold.ttf",
+      path: "../fonts/HelveticaNowDisplay-Bold.woff2",
       weight: "700",
       style: "normal",
     },
