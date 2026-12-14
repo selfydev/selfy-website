@@ -6,6 +6,7 @@ import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { privateTiers } from "@/lib/pricing-data";
 
 export default function PrivatePartiesPage() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
@@ -35,8 +36,8 @@ export default function PrivatePartiesPage() {
       description: "A hand-curated selection of fun, high-quality props for every photo.",
     },
     {
-      title: "Instant Prints",
-      description: "High-quality photo strips printed on the spot in seconds.",
+      title: "Prints on Request",
+      description: "Our service is mainly digital. Add unlimited prints for £150, or choose Ultimate where they are included."
     },
     {
       title: "Digital Gallery",
@@ -52,56 +53,13 @@ export default function PrivatePartiesPage() {
     },
   ];
 
-  const packages = [
-    {
-      name: "Party Starter",
-      price: "295",
-      duration: "2 hours",
-      features: [
-        "2 hours of booth time",
-        "Unlimited sessions",
-        "Instant prints",
-        "Digital gallery",
-        "Props collection",
-        "On-site attendant",
-      ],
-      popular: false,
-    },
-    {
-      name: "Celebration",
-      price: "445",
-      duration: "4 hours",
-      features: [
-        "4 hours of booth time",
-        "Unlimited sessions",
-        "Instant prints",
-        "Digital gallery",
-        "Premium props box",
-        "Custom template design",
-        "GIFs & boomerangs",
-        "On-site attendant",
-      ],
-      popular: true,
-    },
-    {
-      name: "All Night",
-      price: "645",
-      duration: "6 hours",
-      features: [
-        "6 hours of booth time",
-        "Unlimited sessions",
-        "Unlimited prints",
-        "Digital gallery",
-        "Premium props box",
-        "Custom template design",
-        "GIFs & boomerangs",
-        "Guest book album",
-        "Social sharing station",
-        "On-site attendant",
-      ],
-      popular: false,
-    },
-  ];
+  const packages = privateTiers.slice(0, 3).map((tier) => ({
+    name: tier.name,
+    price: tier.price.toLocaleString("en-GB"),
+    duration: tier.unit,
+    features: tier.features,
+    popular: Boolean(tier.highlighted),
+  }));
 
   const testimonials = [
     {

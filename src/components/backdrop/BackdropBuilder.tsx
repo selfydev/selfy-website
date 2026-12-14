@@ -49,7 +49,7 @@ function TooSoon({ date, earliest, cutoff }: { date: string; earliest: string; c
       <p className="mt-2.5 text-[14px] leading-relaxed text-white/75">
         Your event is on {longDate(date)}. Printing and delivery take at least a working day, not counting weekends and bank holidays,
         and orders after {clockLabel(cutoff)} start the next working day. The earliest event we can print for is{" "}
-        <span className="font-medium text-white">{longDate(earliest)}</span>. Your booking still includes our sequin backdrop.
+        <span className="font-medium text-white">{longDate(earliest)}</span>. You can still add our sequin backdrop (£30, included in Signature and Ultimate).
       </p>
       <a
         href={PHONE.href}

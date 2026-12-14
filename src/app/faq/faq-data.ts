@@ -35,7 +35,7 @@ export const faqs: FaqSection[] = [
       },
       {
         q: "What's included in the price?",
-        a: "All packages include setup and breakdown, an on-site attendant, unlimited photos during your booking period, digital gallery access, and travel within Greater London. Additional features vary by package.",
+        a: "All packages include an on-site attendant, a digital gallery, a branded design, and travel within Greater London. Setup takes 30 minutes and is counted inside your booking hours. Prints are not included by default, as our service is mainly digital. Unlimited prints are an add-on at £150, and are included in Ultimate and Brand Activation. Prices are net, and Selfy is not VAT registered.",
       },
       {
         q: "Do you offer custom packages?",
@@ -64,7 +64,7 @@ export const faqs: FaqSection[] = [
       },
       {
         q: "What photo formats do you offer?",
-        a: "We offer standard 4x6 prints, photo strips, and digital downloads. Custom sizes and formats are available for corporate and brand activation bookings.",
+        a: "Our service is mainly digital, so every booking includes a digital gallery. Prints are available as an unlimited prints add-on (£150), and are included in Ultimate and Brand Activation. Custom sizes and formats are available for corporate and brand activation bookings.",
       },
     ],
   },

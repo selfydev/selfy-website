@@ -108,7 +108,7 @@ src/
 
 ### Pricing (`src/components/Pricing.tsx`)
 - Events/Corporate toggle
-- 3 tiers per category with animated price counters
+- Private and Corporate tabs (corporate first), tiers from src/lib/pricing-data.ts, animated price counters
 
 ---
 
@@ -141,7 +141,7 @@ src/
 | `/` | Home - 13-section landing page with all major components |
 | `/about` | Company mission, team, timeline, awards |
 | `/contact` | Contact form with live office times |
-| `/services/weddings` | Wedding packages (£495-£1,295) |
+| `/services/weddings` | Wedding packages (Classic £495, Signature £595, Ultimate £745) |
 | `/services/corporate-events` | Corporate event services |
 | `/services/brand-activations` | Brand activation services |
 | `/services/private-parties` | Private party packages |
@@ -184,4 +184,4 @@ This is a static marketing site. Forms are client-side only with no backend pers
 - **Services**: Weddings, Corporate Events, Brand Activations, Private Parties, Exhibitions
 - **Locations**: London (HQ), Dubai (Regional Office)
 - **Coverage**: 50+ cities, 500+ events completed
-- **Pricing**: Events £495-£1,295, Corporate £1,495-£2,495
+- **Pricing**: Private £495-£745 (Classic, Signature, Ultimate, Build your own from £495), Corporate £795-£2,495 (Half Day, Corporate Day, Brand Activation, Exhibition, Enterprise); data in src/lib/pricing-data.ts

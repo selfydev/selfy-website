@@ -49,7 +49,7 @@ export function KindSwitch({ kind, onChange }: KindSwitchProps) {
 const NOTES = {
   digital: "Every event gets the standard Selfy overlay. Download this only if you want your own.",
   print: "Only for events with prints. Your overlay is a separate template, under Digital.",
-  backdrop: "Every event includes our sequin backdrop. Want one printed with your own design? Pick a type and size for a price guide.",
+  backdrop: "Our sequin backdrop is included in Signature and Ultimate, or £30 as an add-on. Want one printed with your own design? Pick a type and size for a price guide.",
 } as const;
 
 /** One line under the switch saying what is on screen. The switch itself does the switching. */

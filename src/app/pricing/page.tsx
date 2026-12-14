@@ -6,175 +6,30 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 
-// Tier data mirrors src/components/Pricing.tsx (homepage) verbatim — do not diverge.
-interface PricingTier {
-  name: string;
-  description: string;
-  price: number;
-  features: string[];
-  highlighted?: boolean;
-  cta: string;
-}
+import { addOns, corporateTiers, privateTiers, SETUP_NOTE, type PricingTier } from "@/lib/pricing-data";
 
-const eventTiers: PricingTier[] = [
-  {
-    name: "Essential",
-    description: "Perfect for intimate gatherings",
-    price: 495,
-    features: [
-      "3 hours of booth time",
-      "Unlimited photos",
-      "Digital gallery",
-      "Custom start screen",
-      "On-site attendant",
-      "Basic props included",
-    ],
-    cta: "Get started",
-  },
-  {
-    name: "Premium",
-    description: "Our most popular package",
-    price: 795,
-    features: [
-      "5 hours of booth time",
-      "Unlimited photos & GIFs",
-      "Digital gallery + prints",
-      "Full brand customisation",
-      "On-site attendant",
-      "Premium props collection",
-      "Social sharing integration",
-      "Real-time analytics",
-    ],
-    highlighted: true,
-    cta: "Get started",
-  },
-  {
-    name: "All Day",
-    description: "For large celebrations",
-    price: 1295,
-    features: [
-      "Full day coverage",
-      "Unlimited photos, GIFs & video",
-      "Digital gallery + prints",
-      "Complete customisation",
-      "Dedicated attendant",
-      "Premium props collection",
-      "Social sharing integration",
-      "Priority support",
-    ],
-    cta: "Get started",
-  },
-];
-
-const corporateTiers: PricingTier[] = [
-  {
-    name: "Brand Activation",
-    description: "Perfect for product launches & activations",
-    price: 1495,
-    features: [
-      "Full day coverage",
-      "Complete brand integration",
-      "Custom overlays & frames",
-      "Lead capture & data collection",
-      "Real-time analytics dashboard",
-      "Social sharing integration",
-      "Dedicated account manager",
-      "Post-event reporting",
-    ],
-    cta: "Get a quote",
-  },
-  {
-    name: "Enterprise",
-    description: "For large-scale corporate events",
-    price: 2495,
-    features: [
-      "Multi-day or multi-booth options",
-      "Full white-label experience",
-      "Custom software integrations",
-      "Advanced lead capture & CRM sync",
-      "Comprehensive analytics suite",
-      "Dedicated event manager",
-      "Priority 24/7 support",
-      "Custom props & branded items",
-      "Post-event strategy review",
-    ],
-    highlighted: true,
-    cta: "Contact us",
-  },
-];
-
-// Comparison rows derived strictly from the event tier feature lists above.
 // Values: string = shown as text, true = checkmark, false = em dash.
 interface ComparisonRow {
   label: string;
   values: [string | boolean, string | boolean, string | boolean];
 }
 
-const eventComparison: ComparisonRow[] = [
-  { label: "Booth time", values: ["3 hours", "5 hours", "Full day"] },
-  {
-    label: "Photo capture",
-    values: ["Unlimited photos", "Unlimited photos & GIFs", "Unlimited photos, GIFs & video"],
-  },
+const privateComparison: ComparisonRow[] = [
+  { label: "Booth time (setup included)", values: ["3 hours", "4 hours", "5 hours"] },
+  { label: "On-site attendant", values: [true, true, true] },
   { label: "Digital gallery", values: [true, true, true] },
-  { label: "Prints", values: [false, true, true] },
-  {
-    label: "Customisation",
-    values: ["Custom start screen", "Full brand customisation", "Complete customisation"],
-  },
-  {
-    label: "Attendant",
-    values: ["On-site attendant", "On-site attendant", "Dedicated attendant"],
-  },
-  {
-    label: "Props",
-    values: ["Basic props included", "Premium props collection", "Premium props collection"],
-  },
-  { label: "Social sharing integration", values: [false, true, true] },
-  { label: "Real-time analytics", values: [false, true, false] },
-  { label: "Priority support", values: [false, false, true] },
+  { label: "Branded design", values: [true, true, true] },
+  { label: "Sequin backdrop", values: [false, true, true] },
+  { label: "Guest book", values: [false, false, true] },
+  { label: "Unlimited prints", values: [false, false, true] },
 ];
 
-// Add-ons only reference offerings already stated elsewhere on the site
-// (FAQ page, services pages, terms). No prices are published for these.
-const addOns = [
-  {
-    name: "Premium & custom props",
-    description:
-      "A curated selection of props is included with every booking. Premium prop packages are available, or we can source custom props for your theme.",
-  },
-  {
-    name: "Guest books",
-    description:
-      "Guest book prints and albums for weddings and parties, including a leather guest book with All Day wedding bookings.",
-  },
-  {
-    name: "Colour filters & digital face masks",
-    description:
-      "Digital effects such as colour filters and face masks can be prepared for your event — these must be requested in advance.",
-  },
-  {
-    name: "Custom print sizes & formats",
-    description:
-      "Standard 4x6 prints, photo strips, and digital downloads come as standard. Custom sizes and formats are available for corporate and brand activation bookings.",
-  },
-  {
-    name: "Booth wraps & white-label branding",
-    description:
-      "For corporate and brand activation clients, we offer complete white-label experiences including booth wraps, custom UI, and branded overlays.",
-  },
-  {
-    name: "Custom packages",
-    description:
-      "Multi-day events, brand activations, or specific requirements — we can create a custom package built around your event.",
-  },
-];
 
 // Adapted verbatim from the FAQ page (src/app/faq/faq-data.ts).
 const pricingFaqs = [
   {
     q: "What's included in the price?",
-    a: "All packages include setup and breakdown, an on-site attendant, unlimited photos during your booking period, digital gallery access, and travel within Greater London. Additional features vary by package.",
+    a: "All packages include an on-site attendant, a digital gallery, a branded design, and travel within Greater London. Setup takes 30 minutes and is counted inside your booking hours. Prints are not included by default, as our service is mainly digital. Unlimited prints are an add-on at £150, and are included in Ultimate and Brand Activation. Prices are net, and Selfy is not VAT registered.",
   },
   {
     q: "How far in advance should I book?",
@@ -182,7 +37,7 @@ const pricingFaqs = [
   },
   {
     q: "Do you offer custom packages?",
-    a: "Absolutely. We can create custom packages for multi-day events, brand activations, or specific requirements. Contact us to discuss your needs.",
+    a: "Absolutely. Build your own starts at £495 for 3 hours, then £100 an hour, with any add-ons. For several booths or sites, Enterprise is quoted from £2,495. Contact us to discuss your needs.",
   },
   {
     q: "What is your cancellation policy?",
@@ -194,9 +49,11 @@ const pricingFaqs = [
   },
   {
     q: "What photo formats do you offer?",
-    a: "We offer standard 4x6 prints, photo strips, and digital downloads. Custom sizes and formats are available for corporate and brand activation bookings.",
+    a: "Our service is mainly digital, so every booking includes a digital gallery. Prints are available as an unlimited prints add-on (£150), and are included in Ultimate and Brand Activation. Custom sizes and formats are available for corporate and brand activation bookings.",
   },
 ];
+
+const comparedTiers = privateTiers.slice(0, 3);
 
 const fontBase = { fontFamily: "var(--font-helvetica-now)" };
 
@@ -214,10 +71,20 @@ function CheckIcon({ dark }: { dark?: boolean }) {
   );
 }
 
-function TierCard({ tier, index }: { tier: PricingTier; index: number }) {
+function TierCard({
+  tier,
+  index,
+  wide = false,
+  startColumn = false,
+}: {
+  tier: PricingTier;
+  index: number;
+  wide?: boolean;
+  startColumn?: boolean;
+}) {
   return (
     <div
-      className="relative rounded-2xl p-8 lg:p-10 reveal-item"
+      className={`relative rounded-2xl p-8 reveal-item ${wide ? "lg:col-span-2" : ""} ${startColumn ? "lg:col-start-2" : ""}`}
       style={{
         backgroundColor: tier.highlighted ? "#1D1D1D" : "#FFFFFF",
         scale: tier.highlighted ? "1.02" : "1",
@@ -266,6 +133,11 @@ function TierCard({ tier, index }: { tier: PricingTier; index: number }) {
             color: tier.highlighted ? "#FFFFFF" : "#1D1D1D",
           }}
         >
+          {tier.prefix ? (
+            <span style={{ fontSize: "16px", fontWeight: 500, marginRight: "6px" }}>
+              {tier.prefix}
+            </span>
+          ) : null}
           £{tier.price.toLocaleString("en-GB")}
         </span>
         <p
@@ -276,7 +148,7 @@ function TierCard({ tier, index }: { tier: PricingTier; index: number }) {
             color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#6E6E6E",
           }}
         >
-          per event
+          {tier.unit}
         </p>
       </div>
 
@@ -425,39 +297,44 @@ export default function PricingPage() {
                   lineHeight: 1.6,
                 } as React.CSSProperties}
               >
-                Transparent pricing for every occasion. No hidden fees. All packages
-                include setup, breakdown, and travel within Greater London.
+                Transparent pricing for every occasion. No hidden fees, and no VAT to add. {SETUP_NOTE}
               </p>
             </Reveal>
           </div>
         </section>
 
-        {/* Event packages */}
+        {/* Corporate packages */}
         <section className="px-6 lg:px-24 py-24">
           <div className="max-w-7xl mx-auto">
             <SectionHeading
-              eyebrow="Events"
-              title="Event packages"
-              subtitle="For weddings, parties, and private celebrations."
+              eyebrow="Corporate"
+              title="Corporate packages"
+              subtitle="For product launches, brand activations, exhibitions and company events. Private bookings are below."
             />
-            <Reveal className="max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-6">
-              {eventTiers.map((tier, index) => (
-                <TierCard key={tier.name} tier={tier} index={index} />
+            <Reveal className="max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
+              {corporateTiers.map((tier, index) => (
+                <TierCard
+                  key={tier.name}
+                  tier={tier}
+                  index={index}
+                  wide
+                  startColumn={index === 3}
+                />
               ))}
             </Reveal>
           </div>
         </section>
 
-        {/* Corporate packages */}
+        {/* Private packages */}
         <section className="px-6 lg:px-24 py-24 bg-white">
           <div className="max-w-7xl mx-auto">
             <SectionHeading
-              eyebrow="Corporate"
-              title="Corporate packages"
-              subtitle="For product launches, brand activations, and large-scale corporate events."
+              eyebrow="Private"
+              title="Private packages"
+              subtitle="For weddings, parties, and private celebrations. Digital by default, with setup counted inside your hours."
             />
-            <Reveal className="max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6">
-              {corporateTiers.map((tier, index) => (
+            <Reveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {privateTiers.map((tier, index) => (
                 <TierCard key={tier.name} tier={tier} index={index} />
               ))}
             </Reveal>
@@ -469,8 +346,8 @@ export default function PricingPage() {
           <div className="max-w-7xl mx-auto">
             <SectionHeading
               eyebrow="Compare"
-              title="Compare event packages"
-              subtitle="Every feature across our three event packages, side by side. Corporate packages are detailed above."
+              title="Compare private packages"
+              subtitle="Every feature across our three private packages, side by side. Corporate packages are detailed above."
             />
             <Reveal>
               <div
@@ -493,7 +370,7 @@ export default function PricingPage() {
                       >
                         Features
                       </th>
-                      {eventTiers.map((tier) => (
+                      {comparedTiers.map((tier) => (
                         <th key={tier.name} className="p-6 align-bottom">
                           <span
                             className="flex items-center gap-2"
@@ -530,18 +407,18 @@ export default function PricingPage() {
                               color: "#6E6E6E",
                             }}
                           >
-                            £{tier.price.toLocaleString("en-GB")} per event
+                            {tier.prefix ? `${tier.prefix} ` : ""}£{tier.price.toLocaleString("en-GB")}, {tier.unit}
                           </span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {eventComparison.map((row, rowIndex) => (
+                    {privateComparison.map((row, rowIndex) => (
                       <tr
                         key={row.label}
                         className={
-                          rowIndex < eventComparison.length - 1
+                          rowIndex < privateComparison.length - 1
                             ? "border-b border-[#F0F0F0]"
                             : ""
                         }
@@ -594,7 +471,7 @@ export default function PricingPage() {
                   color: "#6E6E6E",
                 } as React.CSSProperties}
               >
-                All packages include setup, breakdown, and travel within Greater London.
+                {SETUP_NOTE}
               </p>
             </Reveal>
           </div>
@@ -606,7 +483,7 @@ export default function PricingPage() {
             <SectionHeading
               eyebrow="Add-ons"
               title="Make it yours"
-              subtitle="Optional extras available on request. Add-ons must be requested in advance so we can prepare them for your event."
+              subtitle="Optional extras for any package. Add-ons must be requested in advance so we can prepare them for your event."
             />
             <Reveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {addOns.map((addOn, index) => (
@@ -624,7 +501,7 @@ export default function PricingPage() {
                       marginBottom: "12px",
                     }}
                   >
-                    {addOn.name}
+                    {addOn.name} <span style={{ fontWeight: 400, color: "#6E6E6E" }}>({addOn.price})</span>
                   </h3>
                   <p
                     style={{

@@ -42,7 +42,7 @@ export default function ExhibitionsPage() {
     },
     {
       title: "Smart QR Networking",
-      description: "QR codes on prints link directly to your website, portfolio, or contact details for seamless follow-up.",
+      description: "QR codes on your digital gallery and share screens link directly to your website, portfolio, or contact details for seamless follow-up.",
     },
     {
       title: "Multi-Day Support",
@@ -79,53 +79,46 @@ export default function ExhibitionsPage() {
 
   const packages = [
     {
-      name: "Single Day",
-      price: "£695",
-      duration: "1 day",
-      description: "Perfect for smaller shows or testing the waters.",
+      name: "Corporate Day",
+      price: "£1,095",
+      duration: "up to 8 hours",
+      description: "For a single-day show or a smaller stand.",
       features: [
-        "Full day coverage (8 hours)",
-        "Branded photo experience",
-        "Lead capture forms",
-        "Instant prints",
+        "Up to 8 hours, setup included",
+        "Branded design",
         "Digital gallery",
-        "Basic analytics",
-        "On-site technician",
+        "On-site attendant",
+        "Add data capture for £95",
+        "Add unlimited prints for £150",
       ],
       popular: false,
     },
     {
-      name: "Multi-Day",
-      price: "£1,295",
-      duration: "2-3 days",
-      description: "Our most popular choice for major trade shows.",
+      name: "Exhibition",
+      price: "£895",
+      duration: "a day, for 2 or more days in a row",
+      description: "Our daily rate for major trade shows.",
       features: [
-        "2-3 day coverage",
-        "Full booth branding",
-        "Advanced lead capture",
-        "Unlimited prints",
-        "Real-time gallery",
-        "CRM integration",
-        "QR networking",
-        "Full analytics dashboard",
-        "Dedicated support team",
+        "Daily rate for 2 or more days in a row",
+        "Branded design",
+        "Digital gallery",
+        "On-site attendant",
+        "Add data capture for £95",
+        "Add booth wrap for £150",
+        "Add unlimited prints for £150",
       ],
       popular: true,
     },
     {
-      name: "Exhibition Tour",
-      price: "Custom",
-      duration: "Multiple events",
-      description: "For brands with ongoing exhibition schedules.",
+      name: "Enterprise",
+      price: "From £2,495",
+      duration: "quoted for your schedule",
+      description: "For several booths or sites, or a run of shows.",
       features: [
-        "Multi-event packages",
-        "Volume discounts",
+        "Several booths or sites",
         "Consistent branding",
-        "Centralised analytics",
-        "Priority scheduling",
-        "Dedicated account manager",
-        "Custom integrations",
-        "Monthly reporting",
+        "Dedicated event manager",
+        "Quoted around your schedule",
       ],
       popular: false,
     },
@@ -163,7 +156,7 @@ export default function ExhibitionsPage() {
       answer: "All data is captured securely and can be exported in multiple formats (CSV, Excel) or synced directly with your CRM system including Salesforce, HubSpot, and others. We're fully GDPR compliant with proper consent mechanisms built into the capture process.",
     },
     {
-      question: "How quickly can prints be produced?",
+      question: "How quickly can prints be produced if we add them?",
       answer: "Our systems are optimised for high-traffic environments with an average cycle time of 8 seconds from capture to print. This ensures minimal queuing even during peak periods, maximising the number of leads you can capture.",
     },
     {
@@ -172,7 +165,7 @@ export default function ExhibitionsPage() {
     },
     {
       question: "What's included in the on-site support?",
-      answer: "All packages include trained technicians who manage the booth, assist visitors, handle prints, and troubleshoot any issues. For multi-day events, we provide consumable restocking and daily status updates on performance metrics.",
+      answer: "All packages include trained technicians who manage the booth, assist visitors, handle any prints you add, and troubleshoot any issues. For multi-day events, we provide consumable restocking and daily status updates on performance metrics.",
     },
   ];
 
@@ -561,7 +554,7 @@ export default function ExhibitionsPage() {
                   <p
                     style={{
                       fontFamily: "var(--font-helvetica-now)",
-                      fontSize: pkg.price === "Custom" ? "36px" : "48px",
+                      fontSize: pkg.price.length > 6 ? "36px" : "48px",
                       fontWeight: 500,
                       lineHeight: 1,
                       marginBottom: "16px",
@@ -623,7 +616,7 @@ export default function ExhibitionsPage() {
                       fontSize: "15px",
                     }}
                   >
-                    {pkg.price === "Custom" ? "Contact us" : "Get started"}
+                    {pkg.name === "Enterprise" ? "Contact us" : "Get a quote"}
                   </Link>
                 </div>
               ))}

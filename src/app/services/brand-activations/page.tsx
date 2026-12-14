@@ -97,7 +97,7 @@ export default function BrandActivationsPage() {
   const faqs = [
     {
       q: "What's included in a brand activation package?",
-      a: "Our packages typically include creative concept development, all custom design work, hardware and software, on-site support, and post-event analytics. We tailor every package to your specific campaign objectives.",
+      a: "Brand Activation is £1,295 and is our Corporate Day (up to 8 hours) plus a booth wrap, data capture, unlimited prints and a post-event report. For several booths or sites, Enterprise is quoted from £2,495. We tailor every package to your campaign objectives.",
     },
     {
       q: "How far in advance should we book?",

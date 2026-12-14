@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import { corporateTiers, privateTiers, SETUP_NOTE } from "@/lib/pricing-data";
 
 // Animated price counter hook
 function useAnimatedPrice(targetPrice: number, duration: number = 500) {
@@ -49,9 +50,11 @@ function useAnimatedPrice(targetPrice: number, duration: number = 500) {
 // Component to display animated price
 function AnimatedPrice({
   price,
+  prefix,
   highlighted
 }: {
   price: number;
+  prefix?: string;
   highlighted?: boolean;
 }) {
   const displayPrice = useAnimatedPrice(price, 600);
@@ -65,110 +68,16 @@ function AnimatedPrice({
         color: highlighted ? "#FFFFFF" : "#1D1D1D",
       }}
     >
-      £{displayPrice}
+      {prefix ? <span style={{ fontSize: "16px", fontWeight: 500, marginRight: "6px" }}>{prefix}</span> : null}
+      £{displayPrice.toLocaleString("en-GB")}
     </span>
   );
 }
 
-interface SimpleTier {
-  name: string;
-  description: string;
-  price: number;
-  features: string[];
-  highlighted?: boolean;
-  cta: string;
-}
-
-const eventTiers: SimpleTier[] = [
-  {
-    name: "Essential",
-    description: "Perfect for intimate gatherings",
-    price: 495,
-    features: [
-      "3 hours of booth time",
-      "Unlimited photos",
-      "Digital gallery",
-      "Custom start screen",
-      "On-site attendant",
-      "Basic props included",
-    ],
-    cta: "Get started",
-  },
-  {
-    name: "Premium",
-    description: "Our most popular package",
-    price: 795,
-    features: [
-      "5 hours of booth time",
-      "Unlimited photos & GIFs",
-      "Digital gallery + prints",
-      "Full brand customisation",
-      "On-site attendant",
-      "Premium props collection",
-      "Social sharing integration",
-      "Real-time analytics",
-    ],
-    highlighted: true,
-    cta: "Get started",
-  },
-  {
-    name: "All Day",
-    description: "For large celebrations",
-    price: 1295,
-    features: [
-      "Full day coverage",
-      "Unlimited photos, GIFs & video",
-      "Digital gallery + prints",
-      "Complete customisation",
-      "Dedicated attendant",
-      "Premium props collection",
-      "Social sharing integration",
-      "Priority support",
-    ],
-    cta: "Get started",
-  },
-];
-
-const corporateTiers: SimpleTier[] = [
-  {
-    name: "Brand Activation",
-    description: "Perfect for product launches & activations",
-    price: 1495,
-    features: [
-      "Full day coverage",
-      "Complete brand integration",
-      "Custom overlays & frames",
-      "Lead capture & data collection",
-      "Real-time analytics dashboard",
-      "Social sharing integration",
-      "Dedicated account manager",
-      "Post-event reporting",
-    ],
-    cta: "Get a quote",
-  },
-  {
-    name: "Enterprise",
-    description: "For large-scale corporate events",
-    price: 2495,
-    features: [
-      "Multi-day or multi-booth options",
-      "Full white-label experience",
-      "Custom software integrations",
-      "Advanced lead capture & CRM sync",
-      "Comprehensive analytics suite",
-      "Dedicated event manager",
-      "Priority 24/7 support",
-      "Custom props & branded items",
-      "Post-event strategy review",
-    ],
-    highlighted: true,
-    cta: "Contact us",
-  },
-];
 
 export default function Pricing() {
-  const [isCorporate, setIsCorporate] = useState(false);
-  const tiers = isCorporate ? corporateTiers : eventTiers;
+  const [isCorporate, setIsCorporate] = useState(true);
+  const tiers = isCorporate ? corporateTiers : privateTiers;
 
   return (
     <section id="pricing" className="relative w-full min-h-screen bg-[#F5F5F5] py-24 px-6 lg:px-24">
@@ -198,7 +107,7 @@ export default function Pricing() {
             "--reveal-index": 1,
           } as React.CSSProperties}
         >
-          Transparent pricing for every occasion. No hidden fees.
+          Transparent pricing for every occasion. No hidden fees, and no VAT to add.
         </p>
 
         {/* Toggle */}
@@ -215,7 +124,7 @@ export default function Pricing() {
               transition: "color 0.3s ease",
             }}
           >
-            Events
+            Private
           </span>
           <button
             onClick={() => setIsCorporate(!isCorporate)}
@@ -250,14 +159,16 @@ export default function Pricing() {
       {/* Pricing Cards */}
       <Reveal
         className={`max-w-6xl mx-auto grid grid-cols-1 gap-6 transition-[grid-template-columns,max-width] duration-500 ${
-          isCorporate ? "md:grid-cols-2 md:max-w-4xl" : "md:grid-cols-3"
+          isCorporate ? "md:grid-cols-2 lg:grid-cols-6" : "md:grid-cols-2 lg:grid-cols-4 lg:max-w-7xl"
         }`}
       >
         {tiers.map((tier, index) => {
           return (
             <div
               key={tier.name}
-              className="relative rounded-2xl p-8 reveal-item"
+              className={`relative rounded-2xl p-8 reveal-item ${
+                isCorporate ? `lg:col-span-2${index === 3 ? " lg:col-start-2" : ""}` : ""
+              }`}
               style={{
                 backgroundColor: tier.highlighted ? "#1D1D1D" : "#FFFFFF",
                 scale: tier.highlighted ? "1.02" : "1",
@@ -309,7 +220,7 @@ export default function Pricing() {
               {/* Price */}
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
-                  <AnimatedPrice price={tier.price} highlighted={tier.highlighted} />
+                  <AnimatedPrice price={tier.price} prefix={tier.prefix} highlighted={tier.highlighted} />
                 </div>
                 <p
                   style={{
@@ -321,7 +232,7 @@ export default function Pricing() {
                       : "#6E6E6E",
                   }}
                 >
-                  per event
+                  {tier.unit}
                 </p>
               </div>
 
@@ -388,7 +299,7 @@ export default function Pricing() {
           color: "#6E6E6E",
         }}
       >
-        All packages include setup, breakdown, and travel within Greater London.
+        {SETUP_NOTE}
         <br />
         Need something custom?{" "}
         <Link

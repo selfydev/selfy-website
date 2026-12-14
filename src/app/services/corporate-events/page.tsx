@@ -34,7 +34,7 @@ export default function CorporateEventsPage() {
   const features = [
     {
       title: "Complete Brand Integration",
-      description: "Full white-label experience with custom booth wraps, UI, overlays, and prints that feel authentically yours.",
+      description: "Full white-label experience with custom booth wraps, UI, and overlays that feel authentically yours.",
     },
     {
       title: "Lead Capture & CRM Sync",
@@ -79,7 +79,7 @@ export default function CorporateEventsPage() {
   const faqs = [
     {
       q: "What's included in corporate packages?",
-      a: "All corporate packages include full brand customisation, lead capture, analytics dashboard, dedicated account manager, on-site support, and post-event reporting. Enterprise packages add multi-location support, custom integrations, and priority SLAs.",
+      a: "Half Day (up to 4 hours) is £795 and Corporate Day (up to 8 hours) is £1,095, both with an on-site attendant, a digital gallery and a branded design. Brand Activation is £1,295 and adds a booth wrap, data capture, unlimited prints and a post-event report. Exhibition is £895 a day for 2 or more days in a row. Enterprise, for several booths or sites, is quoted from £2,495. Setup takes 30 minutes and counts inside your hours. Prices are net, and Selfy is not VAT registered.",
     },
     {
       q: "Can you integrate with our CRM?",

@@ -6,6 +6,7 @@ import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { privateTiers, SETUP_NOTE } from "@/lib/pricing-data";
 
 export default function WeddingsPage() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
@@ -58,55 +59,13 @@ export default function WeddingsPage() {
     },
   ];
 
-  const packages = [
-    {
-      name: "Essential",
-      price: "495",
-      duration: "3 hours",
-      features: [
-        "Unlimited photos",
-        "Digital gallery",
-        "Custom start screen",
-        "On-site attendant",
-        "Basic props included",
-        "Email & SMS sharing",
-      ],
-      popular: false,
-    },
-    {
-      name: "Premium",
-      price: "795",
-      duration: "5 hours",
-      features: [
-        "Unlimited photos & GIFs",
-        "Digital gallery + prints",
-        "Full template customisation",
-        "On-site attendant",
-        "Premium props collection",
-        "Guest book prints",
-        "Social media sharing",
-        "Same-day gallery access",
-      ],
-      popular: true,
-    },
-    {
-      name: "All Day",
-      price: "1,295",
-      duration: "Full day",
-      features: [
-        "Unlimited photos, GIFs & video",
-        "Digital gallery + unlimited prints",
-        "Complete design customisation",
-        "Dedicated attendant",
-        "Luxury props & accessories",
-        "Leather guest book",
-        "Social media integration",
-        "Priority support",
-        "Highlight reel video",
-      ],
-      popular: false,
-    },
-  ];
+  const packages = privateTiers.slice(0, 3).map((tier) => ({
+    name: tier.name,
+    price: tier.price.toLocaleString("en-GB"),
+    duration: tier.unit,
+    features: tier.features,
+    popular: Boolean(tier.highlighted),
+  }));
 
   const faqs = [
     {
@@ -123,7 +82,7 @@ export default function WeddingsPage() {
     },
     {
       q: "Do you provide props?",
-      a: "Yes! All packages include props. Our Premium and All Day packages include our curated wedding collection with elegant signs, frames, and accessories.",
+      a: "Yes! We include a curated selection of props with every booking, with elegant signs, frames, and accessories for your wedding.",
     },
     {
       q: "When will we receive our photos?",
@@ -131,7 +90,7 @@ export default function WeddingsPage() {
     },
     {
       q: "Can guests get printed photos?",
-      a: "Yes, our Premium and All Day packages include instant prints. We use professional dye-sublimation printers for beautiful, smudge-proof photos that last.",
+      a: "Our service is mainly digital, so prints are not included by default. Ultimate includes unlimited prints, and you can add unlimited prints (£150) to any package. We use professional dye-sublimation printers for beautiful, smudge-proof photos that last.",
     },
   ];
 
@@ -530,7 +489,7 @@ export default function WeddingsPage() {
                   "--reveal-index": 2,
                 } as CSSProperties}
               >
-                All packages include setup, breakdown, and travel within Greater London.
+                {SETUP_NOTE} Want something different? Build your own from £495, then £100 an hour.
               </p>
             </Reveal>
 
