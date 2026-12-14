@@ -82,7 +82,7 @@ export default function WeddingsPage() {
     },
     {
       q: "Do you provide props?",
-      a: "Yes! We include a curated selection of props with every booking, with elegant signs, frames, and accessories for your wedding.",
+      a: "Yes. Every booking includes our standard set of props, with signs, frames and accessories. Custom props for your theme are available on request, from £50.",
     },
     {
       q: "When will we receive our photos?",

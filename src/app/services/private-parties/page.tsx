@@ -32,8 +32,8 @@ export default function PrivatePartiesPage() {
       description: "Your guests can use the booth as many times as they like throughout your event.",
     },
     {
-      title: "Premium Props Box",
-      description: "A hand-curated selection of fun, high-quality props for every photo.",
+      title: "Fun Props",
+      description: "Our standard set of fun props comes with every booking. Custom props on request, from £50.",
     },
     {
       title: "Prints on Request",
@@ -94,7 +94,7 @@ export default function PrivatePartiesPage() {
     },
     {
       q: "Are props included?",
-      a: "Yes! All packages include our curated props collection. This includes glasses, hats, signs, and accessories.",
+      a: "Yes. Every package includes our standard set of props, with glasses, hats, signs and accessories. Custom props for your theme are available on request, from £50.",
     },
     {
       q: "How many photos can guests take?",

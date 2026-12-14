@@ -77,7 +77,7 @@ export const faqs: FaqSection[] = [
       },
       {
         q: "Do you provide props?",
-        a: "We include a curated selection of props with every booking. Premium prop packages are available, or we can source custom props for your theme.",
+        a: "Every booking comes with our standard set of fun props. Custom props for your theme or brand are available on request, from £50.",
       },
       {
         q: "Can you match our event branding?",

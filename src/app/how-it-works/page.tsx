@@ -54,7 +54,7 @@ const steps: Step[] = [
     points: [
       "Custom photo templates and overlays",
       "Branded start screens and print layouts",
-      "Curated props included with every booking",
+      "Fun props included with every booking",
     ],
     image: "/images/features/custom-branding.JPG",
     imageAlt: "Custom branded photo booth overlay design",
@@ -107,8 +107,8 @@ const included = [
     detail: "A private online gallery to access and share.",
   },
   {
-    title: "Curated props",
-    detail: "A curated selection of props with every booking.",
+    title: "Props",
+    detail: "Our standard set of fun props with every booking. Custom props on request, from £50.",
   },
   {
     title: "Travel within Greater London",
