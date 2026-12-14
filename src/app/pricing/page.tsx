@@ -5,8 +5,9 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import PricingTiers from "@/components/pricing/PricingTiers";
 
-import { addOns, corporateTiers, privateTiers, SETUP_NOTE, type PricingTier } from "@/lib/pricing-data";
+import { addOns, corporateTiers, privateTiers, SETUP_NOTE, } from "@/lib/pricing-data";
 
 // Values: string = shown as text, true = checkmark, false = em dash.
 interface ComparisonRow {
@@ -68,120 +69,6 @@ function CheckIcon({ dark }: { dark?: boolean }) {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-function TierCard({
-  tier,
-  index,
-  wide = false,
-  startColumn = false,
-}: {
-  tier: PricingTier;
-  index: number;
-  wide?: boolean;
-  startColumn?: boolean;
-}) {
-  return (
-    <div
-      className={`relative rounded-2xl p-8 reveal-item ${wide ? "lg:col-span-2" : ""} ${startColumn ? "lg:col-start-2" : ""}`}
-      style={{
-        backgroundColor: tier.highlighted ? "#1D1D1D" : "#FFFFFF",
-        scale: tier.highlighted ? "1.02" : "1",
-        "--reveal-index": Math.min(index, 5),
-      } as React.CSSProperties}
-    >
-      {tier.highlighted && (
-        <div
-          className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-medium"
-          style={{ ...fontBase, backgroundColor: "#FFFFFF", color: "#1D1D1D" }}
-        >
-          Most Popular
-        </div>
-      )}
-
-      <h3
-        style={{
-          ...fontBase,
-          fontSize: "24px",
-          fontWeight: 500,
-          color: tier.highlighted ? "#FFFFFF" : "#1D1D1D",
-          marginBottom: "8px",
-        }}
-      >
-        {tier.name}
-      </h3>
-
-      <p
-        style={{
-          ...fontBase,
-          fontSize: "14px",
-          fontWeight: 400,
-          color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#6E6E6E",
-          marginBottom: "24px",
-        }}
-      >
-        {tier.description}
-      </p>
-
-      <div className="mb-8">
-        <span
-          style={{
-            ...fontBase,
-            fontSize: "48px",
-            fontWeight: 600,
-            color: tier.highlighted ? "#FFFFFF" : "#1D1D1D",
-          }}
-        >
-          {tier.prefix ? (
-            <span style={{ fontSize: "16px", fontWeight: 500, marginRight: "6px" }}>
-              {tier.prefix}
-            </span>
-          ) : null}
-          £{tier.price.toLocaleString("en-GB")}
-        </span>
-        <p
-          style={{
-            ...fontBase,
-            fontSize: "14px",
-            fontWeight: 400,
-            color: tier.highlighted ? "rgba(255, 255, 255, 0.6)" : "#6E6E6E",
-          }}
-        >
-          {tier.unit}
-        </p>
-      </div>
-
-      <ul className="space-y-3 mb-8">
-        {tier.features.map((feature) => (
-          <li key={feature} className="flex items-start gap-3">
-            <CheckIcon dark={tier.highlighted} />
-            <span
-              style={{
-                ...fontBase,
-                fontSize: "15px",
-                fontWeight: 400,
-                color: tier.highlighted ? "rgba(255, 255, 255, 0.8)" : "#1D1D1D",
-              }}
-            >
-              {feature}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <Link
-        href="/contact"
-        className="block w-full py-4 rounded-full text-sm font-medium text-center press-scale hover:opacity-80"
-        style={{
-          ...fontBase,
-          backgroundColor: tier.highlighted ? "#FFFFFF" : "#1D1D1D",
-          color: tier.highlighted ? "#1D1D1D" : "#FFFFFF",
-        }}
-      >
-        {tier.cta}
-      </Link>
-    </div>
   );
 }
 
@@ -311,17 +198,7 @@ export default function PricingPage() {
               title="Corporate packages"
               subtitle="For product launches, brand activations, exhibitions and company events. Private bookings are below."
             />
-            <Reveal className="max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
-              {corporateTiers.map((tier, index) => (
-                <TierCard
-                  key={tier.name}
-                  tier={tier}
-                  index={index}
-                  wide
-                  startColumn={index === 3}
-                />
-              ))}
-            </Reveal>
+            <PricingTiers tiers={corporateTiers} />
           </div>
         </section>
 
@@ -333,11 +210,7 @@ export default function PricingPage() {
               title="Private packages"
               subtitle="For weddings, parties, and private celebrations. Digital by default, with setup counted inside your hours."
             />
-            <Reveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {privateTiers.map((tier, index) => (
-                <TierCard key={tier.name} tier={tier} index={index} />
-              ))}
-            </Reveal>
+            <PricingTiers tiers={privateTiers} surface="#F5F5F5" />
           </div>
         </section>
 
@@ -560,30 +433,28 @@ export default function PricingPage() {
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2"
-                          className={`flex-shrink-0 ml-4 transition-transform duration-200 ${
+                          className={`flex-shrink-0 ml-4 t-accordion-icon ${
                             isOpen ? "rotate-180" : ""
                           }`}
                         >
                           <path d="M6 9l6 6 6-6" />
                         </svg>
                       </button>
-                      <div
-                        className={`transition-[max-height] duration-200 overflow-hidden ${
-                          isOpen ? "max-h-96" : "max-h-0"
-                        }`}
-                      >
-                        <p
-                          className="px-6 pb-6"
-                          style={{
-                            ...fontBase,
-                            fontSize: "15px",
-                            fontWeight: 400,
-                            color: "#666666",
-                            lineHeight: 1.7,
-                          }}
-                        >
-                          {item.a}
-                        </p>
+                      <div className="t-accordion" data-open={isOpen}>
+                        <div className="t-accordion-inner">
+                          <p
+                            className="px-6 pb-6"
+                            style={{
+                              ...fontBase,
+                              fontSize: "15px",
+                              fontWeight: 400,
+                              color: "#666666",
+                              lineHeight: 1.7,
+                            }}
+                          >
+                            {item.a}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   );

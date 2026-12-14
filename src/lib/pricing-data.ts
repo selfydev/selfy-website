@@ -122,7 +122,7 @@ export const corporateTiers: PricingTier[] = [
     price: 895,
     unit: "a day, for 2 or more days in a row",
     features: [
-      "Daily rate for 2 or more days in a row",
+      "Up to 8 hours a day",
       "On-site attendant",
       "Digital gallery",
       "Branded design",

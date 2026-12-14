@@ -118,30 +118,28 @@ export default function FAQPage() {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
-                            className={`flex-shrink-0 ml-4 transition-transform duration-200 ${
+                            className={`flex-shrink-0 ml-4 t-accordion-icon ${
                               isOpen ? "rotate-180" : ""
                             }`}
                           >
                             <path d="M6 9l6 6 6-6" />
                           </svg>
                         </button>
-                        <div
-                          className={`transition-[max-height] duration-200 overflow-hidden ${
-                            isOpen ? "max-h-96" : "max-h-0"
-                          }`}
-                        >
-                          <p
-                            className="px-6 pb-6"
-                            style={{
-                              fontFamily: "var(--font-helvetica-now)",
-                              fontSize: "15px",
-                              fontWeight: 400,
-                              color: "#666666",
-                              lineHeight: 1.7,
-                            }}
-                          >
-                            {item.a}
-                          </p>
+                        <div className="t-accordion" data-open={isOpen}>
+                          <div className="t-accordion-inner">
+                            <p
+                              className="px-6 pb-6"
+                              style={{
+                                fontFamily: "var(--font-helvetica-now)",
+                                fontSize: "15px",
+                                fontWeight: 400,
+                                color: "#666666",
+                                lineHeight: 1.7,
+                              }}
+                            >
+                              {item.a}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     );
