@@ -73,26 +73,6 @@
       "permanent": true
     },
     {
-      "source": "/customer-login",
-      "destination": "/support/",
-      "permanent": true
-    },
-    {
-      "source": "/customer-login/",
-      "destination": "/support/",
-      "permanent": true
-    },
-    {
-      "source": "/customer-dashboard",
-      "destination": "/support/",
-      "permanent": true
-    },
-    {
-      "source": "/customer-dashboard/",
-      "destination": "/support/",
-      "permanent": true
-    },
-    {
       "source": "/customer-cabinet",
       "destination": "/support/",
       "permanent": true
@@ -126,6 +106,46 @@
       "source": "/:year(20\\d{2})/:path*/",
       "destination": "/blog/",
       "permanent": true
+    },
+    {
+      "source": "/login",
+      "destination": "https://app.selfy.photo/sign-in",
+      "permanent": false
+    },
+    {
+      "source": "/login/",
+      "destination": "https://app.selfy.photo/sign-in",
+      "permanent": false
+    },
+    {
+      "source": "/signup",
+      "destination": "https://app.selfy.photo/sign-up",
+      "permanent": false
+    },
+    {
+      "source": "/signup/",
+      "destination": "https://app.selfy.photo/sign-up",
+      "permanent": false
+    },
+    {
+      "source": "/customer-login",
+      "destination": "https://app.selfy.photo/sign-in",
+      "permanent": false
+    },
+    {
+      "source": "/customer-login/",
+      "destination": "https://app.selfy.photo/sign-in",
+      "permanent": false
+    },
+    {
+      "source": "/customer-dashboard",
+      "destination": "https://app.selfy.photo/portal",
+      "permanent": false
+    },
+    {
+      "source": "/customer-dashboard/",
+      "destination": "https://app.selfy.photo/portal",
+      "permanent": false
     }
   ],
   "headers": [

@@ -150,14 +150,14 @@ const Header = () => {
         {/* Desktop Auth Buttons */}
         <div className="hidden lg:flex items-center gap-4">
           <Link
-            href="/signup"
+            href="https://app.selfy.photo/sign-up"
             aria-label="Sign up for a Selfy account"
             className={`font-[family-name:var(--font-helvetica-now)] text-[16px] font-medium hover:opacity-70 transition-opacity duration-300 ${textColor}`}
           >
             Sign up
           </Link>
           <Link
-            href="/login"
+            href="https://app.selfy.photo/sign-in"
             aria-label="Login to your Selfy account"
             className={`press-scale font-[family-name:var(--font-helvetica-now)] text-[16px] font-bold px-12 py-2.5 rounded-full ${
               isScrolled
@@ -245,7 +245,7 @@ const Header = () => {
             }`}
           >
             <Link
-              href="/signup"
+              href="https://app.selfy.photo/sign-up"
               aria-label="Sign up for a Selfy account"
               className={`font-[family-name:var(--font-helvetica-now)] text-lg font-medium hover:opacity-80 transition-opacity ${
                 isScrolled ? "text-black" : "text-white"
@@ -255,7 +255,7 @@ const Header = () => {
               Sign up
             </Link>
             <Link
-              href="/login"
+              href="https://app.selfy.photo/sign-in"
               aria-label="Login to your Selfy account"
               className={`press-scale font-[family-name:var(--font-helvetica-now)] text-lg font-bold px-6 py-4 rounded-full text-center ${
                 isScrolled
