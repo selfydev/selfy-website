@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 const features = [
@@ -15,18 +18,43 @@ const features = [
   },
 ];
 
+// Autoplay can start before hydration, so check the current state as well as listening.
+const useFadeInWhenPlaying = () => {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    const markPlaying = () => video.setAttribute("data-playing", "");
+    if (!video.paused && video.readyState >= 3) {
+      markPlaying();
+      return;
+    }
+    video.addEventListener("playing", markPlaying, { once: true });
+    return () => video.removeEventListener("playing", markPlaying);
+  }, []);
+  return ref;
+};
+
 const Hero = () => {
+  const videoRef = useFadeInWhenPlaying();
   return (
     <section className="relative w-full h-[100svh] lg:h-screen overflow-hidden">
       {/* Video Background */}
+      {/* Poster underneath; the video fades in over it once frames are playing. */}
+      <div
+        className="absolute inset-0 bg-[#141414] bg-cover bg-center"
+        style={{ backgroundImage: "url(/videos/hero-poster.JPG)" }}
+        aria-hidden="true"
+      />
       <video
         autoPlay
         muted
         loop
         playsInline
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover"
+        className="t-video absolute inset-0 w-full h-full object-cover"
         poster="/videos/hero-poster.JPG"
+        ref={videoRef}
       >
         <source src="/videos/hero.mp4" type="video/mp4" />
       </video>

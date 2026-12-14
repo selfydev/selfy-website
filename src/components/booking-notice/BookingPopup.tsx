@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import type { PopupState } from "./BookingNotice";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -13,16 +14,20 @@ import {
 } from "./content";
 
 interface BookingPopupProps {
-  // Whether the card is in its visible (animated-in) state.
-  open: boolean;
+  // idle: mounted, not yet shown; open: animated in; closing: animating out.
+  state: PopupState;
   // Dismiss without navigating (× or backdrop / Esc).
   onDismiss: () => void;
   // Dismiss because the user is heading to contact (button click).
   onContact: () => void;
 }
 
-const BookingPopup = ({ open, onDismiss, onContact }: BookingPopupProps) => {
+const stateClass = (state: PopupState): string =>
+  state === "open" ? "is-open" : state === "closing" ? "is-closing" : "";
+
+const BookingPopup = ({ state, onDismiss, onContact }: BookingPopupProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const motion = stateClass(state);
 
   // Lock body scroll while the popup is mounted.
   useEffect(() => {
@@ -52,9 +57,7 @@ const BookingPopup = ({ open, onDismiss, onContact }: BookingPopupProps) => {
     >
       {/* Backdrop */}
       <div
-        className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
-          open ? "opacity-100" : "opacity-0"
-        }`}
+        className={`t-modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm ${motion}`}
         onClick={onDismiss}
         aria-hidden="true"
       />
@@ -63,9 +66,7 @@ const BookingPopup = ({ open, onDismiss, onContact }: BookingPopupProps) => {
       <div
         ref={cardRef}
         tabIndex={-1}
-        className={`relative z-10 w-full max-w-[420px] overflow-hidden rounded-[20px] bg-white shadow-2xl outline-none transition-[transform,opacity] duration-300 ease-out ${
-          open ? "translate-y-0 scale-100 opacity-100" : "translate-y-2 scale-95 opacity-0"
-        }`}
+        className={`t-modal relative z-10 w-full max-w-[420px] overflow-hidden rounded-[20px] bg-white shadow-2xl outline-none ${motion}`}
       >
         {/* Close button */}
         <button
@@ -104,24 +105,26 @@ const BookingPopup = ({ open, onDismiss, onContact }: BookingPopupProps) => {
         <div className="px-7 pb-8 pt-6 text-center">
           <h2
             id="booking-notice-heading"
-            className="font-[family-name:var(--font-helvetica-now)] text-[26px] font-medium"
+            className="t-modal-item font-[family-name:var(--font-helvetica-now)] text-[26px] font-medium"
             style={{ color: "#1D1D1D", letterSpacing: "-0.5px" }}
           >
             {HEADING}
           </h2>
           <p
-            className="mx-auto mt-3 max-w-[320px] font-[family-name:var(--font-helvetica-now)] text-[15px] leading-relaxed"
-            style={{ color: "rgba(29, 29, 29, 0.6)" }}
+            className="t-modal-item mx-auto mt-3 max-w-[320px] font-[family-name:var(--font-helvetica-now)] text-[15px] leading-relaxed"
+            style={{ color: "rgba(29, 29, 29, 0.6)", "--reveal-index": 1 } as CSSProperties}
           >
             {BODY}
           </p>
-          <Link
-            href={CONTACT_HREF}
-            onClick={onContact}
-            className="press-scale mt-6 inline-block w-full rounded-full bg-black px-8 py-3.5 text-sm font-medium text-white hover:bg-black/80"
-          >
-            {POPUP_CTA}
-          </Link>
+          <div className="t-modal-item mt-6" style={{ "--reveal-index": 2 } as CSSProperties}>
+            <Link
+              href={CONTACT_HREF}
+              onClick={onContact}
+              className="press-scale inline-block w-full rounded-full bg-black px-8 py-3.5 text-sm font-medium text-white hover:bg-black/80"
+            >
+              {POPUP_CTA}
+            </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -106,7 +106,7 @@ const Header = () => {
         isVisible ? "translate-y-0" : "-translate-y-full"
       } ${isScrolled ? "bg-white shadow-sm" : "bg-transparent"}`}
     >
-      <div className="relative z-50 mx-auto flex items-center justify-between px-6 py-3 lg:px-24">
+      <div className="t-header-in relative z-50 mx-auto flex items-center justify-between px-6 py-3 lg:px-24">
         {/* Logo */}
         <Link href="/" aria-label="Selfy Home" className="relative">
           <Image

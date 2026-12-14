@@ -4,13 +4,32 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import BookingPopup from "./BookingPopup";
 import BookingBar from "./BookingBar";
-import { STORAGE_KEY, BAR_HEIGHT_VAR, type NoticePhase } from "./content";
+import { STORAGE_KEY, BAR_HEIGHT_VAR, POPUP_IMAGE, type NoticePhase } from "./content";
 
 // Pages for clients who have already booked: "fully booked" would confuse them.
 const HIDDEN_ON = ["/templates"];
 
 // Time the CSS transitions take before we unmount / advance phase.
 const TRANSITION_MS = 300;
+// The popup closes on the quick modal token (--motion-quick).
+const POPUP_CLOSE_MS = 150;
+// Let the page settle (hero copy rising in) before the popup arrives.
+const POPUP_DELAY_MS = 1200;
+
+export type PopupState = "idle" | "open" | "closing";
+
+// Resolve once the page has loaded and the popup image is decoded, so the card
+// never opens with an empty image slot.
+const whenPageReady = (imageSrc: string): Promise<void> => {
+  const loaded = new Promise<void>((resolve) => {
+    if (document.readyState === "complete") resolve();
+    else window.addEventListener("load", () => resolve(), { once: true });
+  });
+  const image = new window.Image();
+  image.src = imageSrc;
+  const decoded = image.decode().catch(() => undefined);
+  return Promise.all([loaded, decoded]).then(() => undefined);
+};
 
 type InternalPhase = "loading" | NoticePhase;
 
@@ -41,7 +60,7 @@ const setBarHeightVar = (px: number) => {
 
 const BookingNotice = () => {
   const [phase, setPhase] = useState<InternalPhase>("loading");
-  const [popupOpen, setPopupOpen] = useState(false);
+  const [popupState, setPopupState] = useState<PopupState>("idle");
   const [barOpen, setBarOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -50,16 +69,32 @@ const BookingNotice = () => {
   // Decide the initial phase from storage after mount (avoids hydration flash), on the
   // next frame rather than inside the effect itself, so mounting renders only once.
   useEffect(() => {
+    let cancelled = false;
+    let timer: number | undefined;
     const frame = requestAnimationFrame(() => {
       const initial = readStoredPhase();
-      setPhase(initial);
       if (initial === "popup") {
-        requestAnimationFrame(() => setPopupOpen(true));
-      } else if (initial === "bar") {
-        requestAnimationFrame(() => setBarOpen(true));
+        // Mount only once the page is ready, then open on the next frame so the
+        // enter transition runs from the resting closed state.
+        whenPageReady(POPUP_IMAGE).then(() => {
+          timer = window.setTimeout(() => {
+            if (cancelled) return;
+            setPhase("popup");
+            requestAnimationFrame(() => {
+              if (!cancelled) setPopupState("open");
+            });
+          }, POPUP_DELAY_MS);
+        });
+        return;
       }
+      setPhase(initial);
+      if (initial === "bar") requestAnimationFrame(() => setBarOpen(true));
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Keep the header offset variable in sync with the live bar height while the
@@ -82,12 +117,14 @@ const BookingNotice = () => {
   }, [phase, barOpen, hiddenHere]);
 
   const advanceToBar = () => {
+    if (popupState !== "open") return;
     writeStoredPhase("bar");
-    setPopupOpen(false);
+    setPopupState("closing");
     window.setTimeout(() => {
+      setPopupState("idle");
       setPhase("bar");
       requestAnimationFrame(() => setBarOpen(true));
-    }, TRANSITION_MS);
+    }, POPUP_CLOSE_MS);
   };
 
   const dismissPopup = () => advanceToBar();
@@ -119,7 +156,7 @@ const BookingNotice = () => {
       )}
       {phase === "popup" && (
         <BookingPopup
-          open={popupOpen}
+          state={popupState}
           onDismiss={dismissPopup}
           onContact={contactFromPopup}
         />
