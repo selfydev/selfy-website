@@ -56,7 +56,7 @@ export const faqs: FaqSection[] = [
       },
       {
         q: "Do you need a power source?",
-        a: "Yes, we require access to a standard power outlet within 10 meters of the booth location. We bring all necessary extension cables.",
+        a: "Yes, we require access to a standard power socket within 5 metres of the booth. We bring all necessary extension cables.",
       },
       {
         q: "Can guests share photos digitally?",
