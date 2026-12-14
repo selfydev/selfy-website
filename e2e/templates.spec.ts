@@ -280,14 +280,48 @@ test.describe("telling Selfy", () => {
   });
 });
 
+/**
+ * Visible header links whose text contrast is under 4.5:1 against what is really behind them,
+ * found by hit testing their centre (the browser's own answer, unlike axe's layout grid).
+ */
+function headerLinkContrast(page: Page): Promise<{ checked: number; low: string[] }> {
+  return page.evaluate(() => {
+    const rgba = (css: string) => (css.match(/[\d.]+/g) ?? []).map(Number);
+    const luminance = ([r, g, b]: number[]) => {
+      const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    };
+    const header = document.querySelector("header")!;
+    let checked = 0;
+    const low = [...header.querySelectorAll<HTMLElement>("a")]
+      .filter((link) => link.getBoundingClientRect().width > 0 && link.textContent?.trim())
+      .flatMap((link) => {
+        const box = link.getBoundingClientRect();
+        const stack = document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        // Skip links not on screen right now, such as the closed mobile menu's.
+        if (!link.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || !link.contains(stack[0])) return [];
+        const backdrop = stack
+          .map((el) => rgba(getComputedStyle(el).backgroundColor))
+          .find((c) => c.length === 3 || (c.length === 4 && c[3] === 1));
+        if (!backdrop) return [];
+        checked += 1;
+        const text = rgba(getComputedStyle(link).color);
+        const [light, dark] = [luminance(text), luminance(backdrop)].sort((a, b) => b - a);
+        const ratio = (light + 0.05) / (dark + 0.05);
+        return ratio < 4.5 ? [`${link.textContent?.trim()}: ${ratio.toFixed(2)}:1`] : [];
+      });
+    return { checked, low };
+  });
+}
+
 test.describe("accessibility", () => {
   test.beforeEach(async ({ page }) => seedClient(page));
 
   // The site footer is left out: its dim greys on black are a separate, site-wide design call.
-  const scan = (page: Page) =>
-    new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa"])
-      .exclude("footer")
+  // `exclude` adds more parts to leave out, each checked separately below.
+  const scan = (page: Page, exclude: string[] = []) =>
+    exclude
+      .reduce((builder, selector) => builder.exclude(selector), new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).exclude("footer"))
       .analyze()
       .then((r) =>
         r.violations
@@ -305,7 +339,19 @@ test.describe("accessibility", () => {
   test("the print grid has no serious issues", async ({ page }) => {
     await page.goto("/templates/?type=print&size=6x4");
     await expect(cards(page).first()).toBeVisible();
-    expect(await scan(page)).toEqual([]);
+    // axe misplaces the long grid under the fixed header on desktop and so reads the white nav
+    // links as sitting on the light grey page (1.09:1). On screen they sit on the dark hero.
+    // The header is checked by hit testing in the next test instead.
+    expect(await scan(page, ["header"])).toEqual([]);
+  });
+
+  test("the header links over the print grid are readable", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the header shows its text links on desktop only; mobile has the menu button");
+    await page.goto("/templates/?type=print&size=6x4");
+    await expect(cards(page).first()).toBeVisible();
+    const { checked, low } = await headerLinkContrast(page);
+    expect(checked, "header links checked").toBeGreaterThanOrEqual(5);
+    expect(low).toEqual([]);
   });
 
   test("the layout popup has no serious issues", async ({ page }) => {

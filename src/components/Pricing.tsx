@@ -8,11 +8,13 @@ import Reveal from "@/components/Reveal";
 function useAnimatedPrice(targetPrice: number, duration: number = 500) {
   const [displayPrice, setDisplayPrice] = useState(targetPrice);
   const animationRef = useRef<number | null>(null);
+  // The price on screen, so a new target animates on from wherever the last animation got to.
+  const shownPriceRef = useRef(targetPrice);
   const startPriceRef = useRef(targetPrice);
   const startTimeRef = useRef<number | null>(null);
 
   useEffect(() => {
-    startPriceRef.current = displayPrice;
+    startPriceRef.current = shownPriceRef.current;
     startTimeRef.current = null;
 
     const animate = (timestamp: number) => {
@@ -26,6 +28,7 @@ function useAnimatedPrice(targetPrice: number, duration: number = 500) {
         startPriceRef.current + (targetPrice - startPriceRef.current) * easeOut
       );
 
+      shownPriceRef.current = currentPrice;
       setDisplayPrice(currentPrice);
 
       if (progress < 1) {

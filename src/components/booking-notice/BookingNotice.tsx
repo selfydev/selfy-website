@@ -47,15 +47,19 @@ const BookingNotice = () => {
   const pathname = usePathname();
   const hiddenHere = HIDDEN_ON.some((p) => pathname?.startsWith(p));
 
-  // Decide the initial phase from storage after mount (avoids hydration flash).
+  // Decide the initial phase from storage after mount (avoids hydration flash), on the
+  // next frame rather than inside the effect itself, so mounting renders only once.
   useEffect(() => {
-    const initial = readStoredPhase();
-    setPhase(initial);
-    if (initial === "popup") {
-      requestAnimationFrame(() => setPopupOpen(true));
-    } else if (initial === "bar") {
-      requestAnimationFrame(() => setBarOpen(true));
-    }
+    const frame = requestAnimationFrame(() => {
+      const initial = readStoredPhase();
+      setPhase(initial);
+      if (initial === "popup") {
+        requestAnimationFrame(() => setPopupOpen(true));
+      } else if (initial === "bar") {
+        requestAnimationFrame(() => setBarOpen(true));
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // Keep the header offset variable in sync with the live bar height while the

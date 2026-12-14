@@ -35,7 +35,10 @@ export async function seedClient(page: Page, client: object = CLIENT): Promise<v
   );
 }
 
-export const test = base.extend<{ formspree: FormspreeMock }>({
+/** The Selfy platform's enquiry endpoint, used only when the site is built with NEXT_PUBLIC_PLATFORM_ENQUIRY_URL. */
+export type PlatformMock = FormspreeMock;
+
+export const test = base.extend<{ formspree: FormspreeMock; platform: PlatformMock }>({
   // No test may reach the real form service: every Formspree call is caught here.
   formspree: [
     async ({ page }, use) => {
@@ -44,6 +47,24 @@ export const test = base.extend<{ formspree: FormspreeMock }>({
       await page.route("https://formspree.io/**", async (route) => {
         posts.push(fieldsOf(route.request()));
         await route.fulfill({ status, contentType: "application/json", body: status === 200 ? '{"ok":true}' : '{"error":"down"}' });
+      });
+      await use({ posts, failWith: (s) => { status = s; } });
+    },
+    { auto: true },
+  ],
+  // Nor the platform: any post to its public enquiry endpoint, on whatever host, is caught here.
+  platform: [
+    async ({ page }, use) => {
+      const posts: Array<Record<string, string>> = [];
+      let status = 201;
+      await page.route("**/api/public/enquiries**", async (route) => {
+        posts.push(fieldsOf(route.request()));
+        await route.fulfill({
+          status,
+          contentType: "application/json",
+          headers: { "Access-Control-Allow-Origin": "*" },
+          body: status < 300 ? '{"ok":true}' : '{"ok":false,"error":"down"}',
+        });
       });
       await use({ posts, failWith: (s) => { status = s; } });
     },

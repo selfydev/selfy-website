@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    // The second static export the e2e tests serve (npm run build:e2e).
+    "out-platform/**",
     "build/**",
     "next-env.d.ts",
     // Test coverage reports, generated and gitignored.
