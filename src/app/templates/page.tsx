@@ -6,6 +6,7 @@ import TemplatesBrowser from "@/components/templates/TemplatesBrowser";
 import TemplatesGate from "@/components/templates/TemplatesGate";
 import TemplatesFaq from "@/components/templates/TemplatesFaq";
 import { TemplatesClientProvider } from "@/components/templates/TemplatesClient";
+import LinkedBooking from "@/components/templates/LinkedBooking";
 import { TEMPLATES } from "@/data/templates";
 
 export default function TemplatesPage() {
@@ -23,6 +24,7 @@ export default function TemplatesPage() {
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-white/60">
               Blank templates for your digital overlay and, if your package has them, your prints. Design your own, or we&apos;ll design it for free. You can also add a printed backdrop.
             </p>
+            <LinkedBooking />
           </div>
         </section>
 
