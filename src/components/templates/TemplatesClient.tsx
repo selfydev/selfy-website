@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { ClientInfo, ClientStore } from "@/lib/templates/client-store";
+import { closedMessage, fetchBooking, postChoice, type PlatformLink } from "@/lib/templates/platform";
 import type { TemplateSpec } from "@/lib/templates/types";
 import ClientEmailPanel from "./ClientEmailPanel";
 import DesignRequestForm from "./DesignRequestForm";
@@ -16,6 +17,33 @@ export interface TemplatesClientValue {
   store: ClientStore;
   /** Opens the "Design it for me" form, pre-filled from a template if given. */
   requestDesign(spec: TemplateSpec | null, exampleId?: string): void;
+  /** The booking the page was opened from (?t= in a Selfy email or the portal), or null. */
+  platform: PlatformLink;
+  /** That booking's number, such as SB-2027-0012, once the platform has confirmed the link. */
+  bookingNumber: string | null;
+}
+
+/** Reads ?t= once and asks the platform which booking it names. A bad link or the platform down leaves the page as it was. */
+function useBookingLink(): { platform: PlatformLink; bookingNumber: string | null } {
+  const [link, setLink] = useState<{ token: string; bookingNumber: string; closed: string | null } | null>(null);
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("t")?.trim();
+    if (!token || token.length > 200) return;
+    let live = true;
+    void fetchBooking(token).then((booking) => {
+      if (!live || !booking) return;
+      if (booking.email) {
+        clientStore().setClient({ email: booking.email, eventDate: booking.eventDate });
+        emitClientChange();
+      }
+      setLink({ token, bookingNumber: booking.bookingNumber, closed: closedMessage(booking.deadline) });
+    });
+    return () => { live = false; };
+  }, []);
+  return useMemo(
+    () => ({ platform: link ? { token: link.token, post: (t, c) => postChoice(t, c), closed: link.closed } : null, bookingNumber: link?.bookingNumber ?? null }),
+    [link],
+  );
 }
 
 const TemplatesClientContext = createContext<TemplatesClientValue | null>(null);
@@ -68,6 +96,7 @@ export function TemplatesClientProvider({ children }: { children: React.ReactNod
   const [asking, setAsking] = useState(false);
   const [design, setDesign] = useState<DesignTarget | null>(null);
   const pending = useRef<((c: ClientInfo | null) => void) | null>(null);
+  const { platform, bookingNumber } = useBookingLink();
 
   const settle = useCallback((c: ClientInfo | null) => {
     pending.current?.(c);
@@ -98,7 +127,9 @@ export function TemplatesClientProvider({ children }: { children: React.ReactNod
     },
     store: clientStore(),
     requestDesign: (spec, exampleId) => setDesign({ spec, exampleId }),
-  }), [client, requireClient]);
+    platform,
+    bookingNumber,
+  }), [client, requireClient, platform, bookingNumber]);
 
   return (
     <TemplatesClientContext.Provider value={value}>

@@ -9,7 +9,7 @@ import { useClient } from "./TemplatesClient";
 import SendFailed from "./SendFailed";
 import { emitClientChange, useChoice } from "./use-client-store";
 
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "noted" } | { kind: "failed"; mailto: string };
+type Status = { kind: "idle" } | { kind: "sending" } | { kind: "noted" } | { kind: "failed"; mailto: string } | { kind: "closed"; message: string };
 
 export interface UseLayoutButtonProps {
   /** A print layout. The overlay has nothing to choose: every event has one. */
@@ -34,7 +34,7 @@ function Chosen({ code, justNow }: { code: string; justNow: boolean }) {
 
 /** Step 1 for a print layout: tell Selfy this is the one, or see that it already is. */
 export default function UseLayoutButton({ spec }: UseLayoutButtonProps) {
-  const { requireClient, store } = useClient();
+  const { requireClient, store, platform } = useClient();
   const chosen = useChoice();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -45,9 +45,9 @@ export default function UseLayoutButton({ spec }: UseLayoutButtonProps) {
     const client = await requireClient();
     if (!client) return;
     setStatus({ kind: "sending" });
-    const result = await chooseLayout({ store, client, spec, send: (p) => sendNotification(p) });
+    const result = await chooseLayout({ store, client, spec, send: (p) => sendNotification(p), platform });
     emitClientChange();
-    setStatus(result.status === "noted" ? { kind: "noted" } : { kind: "failed", mailto: result.mailto });
+    setStatus(result.status === "noted" ? { kind: "noted" } : result.status === "closed" ? { kind: "closed", message: result.message } : { kind: "failed", mailto: result.mailto });
   };
 
   return (
@@ -64,6 +64,9 @@ export default function UseLayoutButton({ spec }: UseLayoutButtonProps) {
       </button>
       {status.kind === "failed" && (
         <p className="text-[14px]"><SendFailed mailto={status.mailto} /></p>
+      )}
+      {status.kind === "closed" && (
+        <p role="alert" className="text-[14px] text-[#1D1D1D]">{status.message}</p>
       )}
     </div>
   );

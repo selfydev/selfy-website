@@ -3,10 +3,12 @@
 import { useId, useState } from "react";
 import { getByCode, TEMPLATES } from "@/data/templates";
 import { isValidEmail } from "@/lib/templates/client-store";
+import { sendDesignRequest } from "@/lib/templates/design-request";
 import { buildDesignPayload, sendNotification, type DesignBrief } from "@/lib/templates/notify";
 import type { TemplateSpec } from "@/lib/templates/types";
 import SendFailed from "./SendFailed";
 import { fieldClass, labelClass, primaryButtonClass } from "./ClientEmailPanel";
+import { useClient } from "./TemplatesClient";
 import { clientStore, emitClientChange, useStoredClient } from "./use-client-store";
 
 export interface DesignRequestFormProps {
@@ -15,7 +17,7 @@ export interface DesignRequestFormProps {
   onDone(): void;
 }
 
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed"; mailto: string };
+type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed"; mailto: string } | { kind: "closed"; message: string };
 
 const PRINT_CODES = TEMPLATES.filter((t) => t.kind === "print" && t.view === "blank").map((t) => t.code);
 const YOU_CHOOSE = "you-choose";
@@ -54,6 +56,9 @@ function Result({ status, onDone }: { status: Status; onDone(): void }) {
       </div>
     );
   }
+  if (status.kind === "closed") {
+    return <p role="alert" className="text-[14px] text-[#1D1D1D]">{status.message}</p>;
+  }
   if (status.kind === "failed") {
     return (
       <p className="text-[14px]">
@@ -67,6 +72,7 @@ function Result({ status, onDone }: { status: Status; onDone(): void }) {
 export default function DesignRequestForm({ spec, exampleId, onDone }: DesignRequestFormProps) {
   const id = useId();
   const client = useStoredClient();
+  const { platform } = useClient();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [emailError, setEmailError] = useState<string | null>(null);
   const isPrint = spec?.kind === "print";
@@ -86,8 +92,7 @@ export default function DesignRequestForm({ spec, exampleId, onDone }: DesignReq
     }
     setStatus({ kind: "sending" });
     const payload = { ...buildDesignPayload(brief, getByCode(brief.code) ?? null), _gotcha: text(data, "_gotcha") };
-    const result = await sendNotification(payload);
-    setStatus(result.ok ? { kind: "sent" } : { kind: "failed", mailto: result.mailto });
+    setStatus(await sendDesignRequest({ brief, payload, send: (p) => sendNotification(p), platform }));
   };
 
   if (status.kind === "sent") return <Result status={status} onDone={onDone} />;

@@ -96,4 +96,60 @@ describe("chooseLayout", () => {
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1][0]._subject).toBe("Template choice: 4x6-C");
   });
+
+  describe("with a booking link", () => {
+    type Post = NonNullable<Parameters<typeof chooseLayout>[0]["platform"]>["post"];
+    it("with a token, chooseLayout posts to the platform and Formspree", async () => {
+      const store = createClientStore(null);
+      const send = vi.fn<Send>(ok);
+      const post = vi.fn<Post>(() => Promise.resolve({ status: "saved" }));
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send, platform: { token: "tok", post } });
+      expect(result).toEqual({ status: "noted" });
+      expect(send).toHaveBeenCalledOnce();
+      expect(post).toHaveBeenCalledWith("tok", { kind: "layout", code: "4x6-C" });
+    });
+
+    it("without a token, only Formspree", async () => {
+      const store = createClientStore(null);
+      const send = vi.fn<Send>(ok);
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send, platform: null });
+      expect(result).toEqual({ status: "noted" });
+      expect(send).toHaveBeenCalledOnce();
+    });
+
+    it("platform down: Formspree still sent and the client sees success", async () => {
+      const store = createClientStore(null);
+      const send = vi.fn<Send>(ok);
+      const post = vi.fn<Post>(() => Promise.resolve({ status: "failed" }));
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send, platform: { token: "tok", post } });
+      expect(result).toEqual({ status: "noted" });
+      expect(send).toHaveBeenCalledOnce();
+    });
+
+    it("Formspree down but the platform saved: still a success", async () => {
+      const store = createClientStore(null);
+      const post = vi.fn<Post>(() => Promise.resolve({ status: "saved" }));
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send: down, platform: { token: "tok", post } });
+      expect(result).toEqual({ status: "noted" });
+    });
+
+    it("a closed booking shows the platform's message", async () => {
+      const store = createClientStore(null);
+      const post = vi.fn<Post>(() => Promise.resolve({ status: "closed", message: "Deadline passed." }));
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send: vi.fn<Send>(ok), platform: { token: "tok", post } });
+      expect(result).toEqual({ status: "closed", message: "Deadline passed." });
+      expect(store.getChoice()).toBeNull();
+    });
+
+    it("a link already past its deadline shows the message without emailing or posting", async () => {
+      const store = createClientStore(null);
+      const post = vi.fn<Post>(() => Promise.resolve({ status: "saved" }));
+      const send = vi.fn<Send>(ok);
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send, platform: { token: "tok", post, closed: "Deadline passed." } });
+      expect(result).toEqual({ status: "closed", message: "Deadline passed." });
+      expect(send).not.toHaveBeenCalled();
+      expect(post).not.toHaveBeenCalled();
+      expect(store.getChoice()).toBeNull();
+    });
+  });
 });
