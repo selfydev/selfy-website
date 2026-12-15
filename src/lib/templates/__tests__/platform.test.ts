@@ -53,12 +53,12 @@ describe("postChoice", () => {
 });
 
 describe("closedMessage", () => {
-  it("is the deadline message from the London start of the deadline day, null before", () => {
-    // 5 Jun 2027 starts at 23:00 UTC on 4 Jun (BST).
-    expect(closedMessage("2027-06-05", new Date("2027-06-04T22:59:00Z"))).toBeNull();
-    expect(closedMessage("2027-06-05", new Date("2027-06-04T23:00:00Z"))).toBe(CLOSED_MESSAGE);
-    expect(closedMessage("2027-01-05", new Date("2027-01-04T23:59:00Z"))).toBeNull();
-    expect(closedMessage("2027-01-05", new Date("2027-01-05T00:00:00Z"))).toBe(CLOSED_MESSAGE);
+  it("is the deadline message once the London deadline day has ended, null before", () => {
+    // 5 Jun 2027 ends at 23:00 UTC (BST).
+    expect(closedMessage("2027-06-05", new Date("2027-06-05T22:59:00Z"))).toBeNull();
+    expect(closedMessage("2027-06-05", new Date("2027-06-05T23:00:00Z"))).toBe(CLOSED_MESSAGE);
+    expect(closedMessage("2027-01-05", new Date("2027-01-05T23:59:00Z"))).toBeNull();
+    expect(closedMessage("2027-01-05", new Date("2027-01-06T00:00:00Z"))).toBe(CLOSED_MESSAGE);
     expect(CLOSED_MESSAGE).toBe("Your design deadline has passed. Please email booking@selfy.photo.");
   });
 });

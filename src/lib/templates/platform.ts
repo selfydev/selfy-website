@@ -90,7 +90,7 @@ function londonToday(now: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** The closed message once London has reached the deadline day (the platform closes then too), else null. */
+/** The closed message once the London deadline day has ended (the platform closes then too), else null. */
 export function closedMessage(deadline: string, now: Date = new Date()): string | null {
-  return londonToday(now) >= deadline ? CLOSED_MESSAGE : null;
+  return londonToday(now) > deadline ? CLOSED_MESSAGE : null;
 }
