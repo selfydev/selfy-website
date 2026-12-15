@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { ClientInfo, ClientStore } from "@/lib/templates/client-store";
-import { fetchBooking, postChoice, type PlatformLink } from "@/lib/templates/platform";
+import { closedMessage, fetchBooking, postChoice, type PlatformLink } from "@/lib/templates/platform";
 import type { TemplateSpec } from "@/lib/templates/types";
 import ClientEmailPanel from "./ClientEmailPanel";
 import DesignRequestForm from "./DesignRequestForm";
@@ -25,7 +25,7 @@ export interface TemplatesClientValue {
 
 /** Reads ?t= once and asks the platform which booking it names. A bad link or the platform down leaves the page as it was. */
 function useBookingLink(): { platform: PlatformLink; bookingNumber: string | null } {
-  const [link, setLink] = useState<{ token: string; bookingNumber: string } | null>(null);
+  const [link, setLink] = useState<{ token: string; bookingNumber: string; closed: string | null } | null>(null);
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("t")?.trim();
     if (!token || token.length > 200) return;
@@ -36,12 +36,12 @@ function useBookingLink(): { platform: PlatformLink; bookingNumber: string | nul
         clientStore().setClient({ email: booking.email, eventDate: booking.eventDate });
         emitClientChange();
       }
-      setLink({ token, bookingNumber: booking.bookingNumber });
+      setLink({ token, bookingNumber: booking.bookingNumber, closed: closedMessage(booking.deadline) });
     });
     return () => { live = false; };
   }, []);
   return useMemo(
-    () => ({ platform: link ? { token: link.token, post: (t, c) => postChoice(t, c) } : null, bookingNumber: link?.bookingNumber ?? null }),
+    () => ({ platform: link ? { token: link.token, post: (t, c) => postChoice(t, c), closed: link.closed } : null, bookingNumber: link?.bookingNumber ?? null }),
     [link],
   );
 }

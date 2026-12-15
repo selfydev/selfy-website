@@ -75,4 +75,22 @@ export async function postChoice(token: string, choice: PlatformChoice, { base =
 }
 
 /** The link's token for chooseLayout and the design form, or null when the page has none. */
-export type PlatformLink = { token: string; post(token: string, choice: PlatformChoice): Promise<PostResult> } | null;
+export type PlatformLink = {
+  token: string;
+  post(token: string, choice: PlatformChoice): Promise<PostResult>;
+  /** Set when the booking's deadline has already passed: nothing is sent, the client sees this. */
+  closed?: string | null;
+} | null;
+
+/** The platform's own words when a choice comes too late (its 409). */
+export const CLOSED_MESSAGE = "Your design deadline has passed. Please email booking@selfy.photo.";
+
+/** Today's date in London, as YYYY-MM-DD. */
+function londonToday(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** The closed message once London has reached the deadline day (the platform closes then too), else null. */
+export function closedMessage(deadline: string, now: Date = new Date()): string | null {
+  return londonToday(now) >= deadline ? CLOSED_MESSAGE : null;
+}

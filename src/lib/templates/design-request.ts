@@ -29,6 +29,7 @@ export interface SendDesignInput {
 }
 
 export async function sendDesignRequest({ brief, payload, send, platform }: SendDesignInput): Promise<DesignResult> {
+  if (platform?.closed) return { kind: "closed", message: platform.closed };
   const saved: Promise<PostResult | null> = platform ? platform.post(platform.token, designChoice(brief)) : Promise.resolve(null);
   const [result, posted] = await Promise.all([send(payload), saved]);
   if (posted?.status === "closed") return { kind: "closed", message: posted.message };

@@ -22,10 +22,12 @@ export interface ChooseLayoutInput {
  *
  * With a booking link the choice also goes to the platform, alongside the
  * email (which always goes, so booking@ keeps a record). Either one landing
- * is a success; a booking past its deadline shows the platform's message.
+ * is a success; a booking past its deadline shows the platform's message,
+ * and a link already past it sends nothing at all.
  */
 export async function chooseLayout({ store, client, spec, send, platform = null }: ChooseLayoutInput): Promise<ChooseResult> {
   if (spec.kind === "digital") return { status: "noted" };
+  if (platform?.closed) return { status: "closed", message: platform.closed };
   if (!platform && store.wasSent(client.email, spec.code)) {
     store.setChoice(spec.code);
     return { status: "noted" };

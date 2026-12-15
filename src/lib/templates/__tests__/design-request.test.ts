@@ -33,4 +33,12 @@ describe("sendDesignRequest", () => {
     const post = () => Promise.resolve<PostResult>({ status: "closed", message: "Deadline passed." });
     expect(await sendDesignRequest({ brief, payload: {}, send: ok, platform: { token: "tok", post } })).toEqual({ kind: "closed", message: "Deadline passed." });
   });
+
+  it("a link already past its deadline shows the message without emailing or posting", async () => {
+    const post = vi.fn(() => Promise.resolve<PostResult>({ status: "saved" }));
+    const send = vi.fn(ok);
+    expect(await sendDesignRequest({ brief, payload: {}, send, platform: { token: "tok", post, closed: "Deadline passed." } })).toEqual({ kind: "closed", message: "Deadline passed." });
+    expect(send).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
+  });
 });

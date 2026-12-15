@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchBooking, postChoice, type PlatformChoice } from "../platform";
+import { CLOSED_MESSAGE, closedMessage, fetchBooking, postChoice, type PlatformChoice } from "../platform";
 
 const BASE = "https://app.selfy.photo/api/public/templates";
 const TOKEN = "b1.2027-06-12.sig";
@@ -49,5 +49,16 @@ describe("postChoice", () => {
 
   it("never throws: a network error is a failure", async () => {
     expect(await postChoice(TOKEN, LAYOUT, { base: BASE, fetchImpl: () => Promise.reject(new Error("down")) })).toEqual({ status: "failed" });
+  });
+});
+
+describe("closedMessage", () => {
+  it("is the deadline message from the London start of the deadline day, null before", () => {
+    // 5 Jun 2027 starts at 23:00 UTC on 4 Jun (BST).
+    expect(closedMessage("2027-06-05", new Date("2027-06-04T22:59:00Z"))).toBeNull();
+    expect(closedMessage("2027-06-05", new Date("2027-06-04T23:00:00Z"))).toBe(CLOSED_MESSAGE);
+    expect(closedMessage("2027-01-05", new Date("2027-01-04T23:59:00Z"))).toBeNull();
+    expect(closedMessage("2027-01-05", new Date("2027-01-05T00:00:00Z"))).toBe(CLOSED_MESSAGE);
+    expect(CLOSED_MESSAGE).toBe("Your design deadline has passed. Please email booking@selfy.photo.");
   });
 });

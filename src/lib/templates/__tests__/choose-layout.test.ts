@@ -140,5 +140,16 @@ describe("chooseLayout", () => {
       expect(result).toEqual({ status: "closed", message: "Deadline passed." });
       expect(store.getChoice()).toBeNull();
     });
+
+    it("a link already past its deadline shows the message without emailing or posting", async () => {
+      const store = createClientStore(null);
+      const post = vi.fn<Post>(() => Promise.resolve({ status: "saved" }));
+      const send = vi.fn<Send>(ok);
+      const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send, platform: { token: "tok", post, closed: "Deadline passed." } });
+      expect(result).toEqual({ status: "closed", message: "Deadline passed." });
+      expect(send).not.toHaveBeenCalled();
+      expect(post).not.toHaveBeenCalled();
+      expect(store.getChoice()).toBeNull();
+    });
   });
 });
