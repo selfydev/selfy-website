@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import WhatsAppLink from "@/components/WhatsAppLink";
 import Reveal from "@/components/Reveal";
 import { submitForm, type FormStatus } from "@/lib/forms";
 
@@ -343,6 +344,14 @@ export default function Footer() {
                 {link.label}
               </Link>
             ))}
+            <WhatsAppLink
+              className="text-white/30 hover:text-white/60 transition-colors"
+              style={{
+                fontFamily: "var(--font-helvetica-now)",
+                fontSize: "13px",
+                fontWeight: 400,
+              }}
+            />
           </div>
         </div>
       </div>

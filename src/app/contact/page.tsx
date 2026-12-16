@@ -3,6 +3,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import WhatsAppLink from "@/components/WhatsAppLink";
 import { useState, useEffect } from "react";
 import { submitForm, type FormStatus } from "@/lib/forms";
 
@@ -443,6 +444,33 @@ export default function ContactPage() {
                         +44 203 488 2312
                       </a>
                     </div>
+                    {process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? (
+                      <div>
+                        <p
+                          style={{
+                            fontFamily: "var(--font-helvetica-now)",
+                            fontSize: "12px",
+                            fontWeight: 500,
+                            color: "#6E6E6E",
+                            letterSpacing: "1px",
+                            textTransform: "uppercase",
+                            marginBottom: "4px",
+                          }}
+                        >
+                          WhatsApp
+                        </p>
+                        <WhatsAppLink
+                          label="Message us on WhatsApp"
+                          className="hover:opacity-70 transition-opacity"
+                          style={{
+                            fontFamily: "var(--font-helvetica-now)",
+                            fontSize: "16px",
+                            fontWeight: 500,
+                            color: "#1D1D1D",
+                          }}
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 </div>
 
