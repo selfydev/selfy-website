@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 
-const CHAT_BASE_URL = "https://chat.selfy.photo";
+export const CHAT_BASE_URL = "https://chat.selfy.photo";
 const SDK_URL = `${CHAT_BASE_URL}/packs/js/sdk.js`;
 
 type ChatwootWindow = Window & {
