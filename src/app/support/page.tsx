@@ -328,7 +328,7 @@ export default function SupportPage() {
                         color: "#1D1D1D",
                       }}
                     >
-                      Mon–Fri: 9am–6pm GMT
+                      Mon–Fri: 9am–5pm UK time
                     </p>
                   </div>
                 </div>
