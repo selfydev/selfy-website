@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import Reveal from "@/components/Reveal";
-import { submitForm, type FormStatus } from "@/lib/forms";
+import { subscribeNewsletter, type FormStatus } from "@/lib/forms";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -16,7 +16,7 @@ export default function Footer() {
     e.preventDefault();
     if (!email) return;
     setStatus("submitting");
-    const ok = await submitForm(e.currentTarget);
+    const ok = await subscribeNewsletter(e.currentTarget, "footer");
     if (ok) {
       setStatus("success");
       setEmail("");
@@ -117,7 +117,8 @@ export default function Footer() {
             onSubmit={handleSubmit}
             className="flex gap-3 w-full lg:w-auto"
           >
-            <input type="hidden" name="form" value="newsletter" />
+            {/* Honeypot: people never see or fill this; the platform drops signups that fill it. */}
+            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <input
               type="email"
               name="email"
@@ -150,6 +151,17 @@ export default function Footer() {
                   : "Subscribe"}
             </button>
           </form>
+          <p
+            className="mt-3"
+            style={{
+              fontFamily: "var(--font-helvetica-now)",
+              fontSize: "13px",
+              fontWeight: 400,
+              color: "rgba(255, 255, 255, 0.5)",
+            }}
+          >
+            We&apos;ll email you now and then. Unsubscribe any time.
+          </p>
           {status === "error" && (
             <p
               className="mt-3"

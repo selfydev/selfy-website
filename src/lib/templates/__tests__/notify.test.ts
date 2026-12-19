@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { TEMPLATES_FORMSPREE_ENDPOINT } from "@/lib/forms";
 import {
   buildChoicePayload,
   buildDesignPayload,
   buildMailtoFallback,
+  buildTemplatesRequest,
   formatEventDate,
   sendNotification,
   type DesignBrief,
@@ -59,8 +59,10 @@ describe("buildChoicePayload", () => {
       "See the layout": "https://selfy.photo/templates/?type=print&layout=4x6-C",
       "What to do next":
         "Set the event up with Salsa template Portrait-4x6-2. Their artwork should arrive at booking@selfy.photo: check it against 4x6-C. Reply to this email to reach the client.",
+      _kind: "choice",
       _subject: "Template choice: 4x6-C",
       _replyto: "jane@example.com",
+      _eventDate: "2027-06-12",
       _gotcha: "",
     });
     expect(Object.keys(p).slice(0, 3)).toEqual(["What happened", "Client email", "Event date"]);
@@ -73,10 +75,13 @@ describe("buildChoicePayload", () => {
     expect(p["Previous layout"]).toBe(`4x6-E (${labelFor(old)})`);
     expect(p["What to do next"]).toMatch(/^Swap the event from Salsa template .+ to Portrait-4x6-2\./);
     expect(Object.keys(p).indexOf("Previous layout")).toBe(Object.keys(p).indexOf("Print layout") + 1);
+    expect(p._kind).toBe("change");
   });
 
-  it("says when no event date is given", () => {
-    expect(buildChoicePayload({ email: "jane@example.com" }, C, null)["Event date"]).toBe("Not given yet");
+  it("says when no event date is given, and carries no hidden date", () => {
+    const p = buildChoicePayload({ email: "jane@example.com" }, C, null);
+    expect(p["Event date"]).toBe("Not given yet");
+    expect(p).not.toHaveProperty("_eventDate");
   });
 });
 
@@ -97,8 +102,10 @@ describe("buildDesignPayload", () => {
       "See the layout": "https://selfy.photo/templates/?type=print&layout=4x6-C",
       "What to do next":
         "Design it and email the client a proof. Any logo will come to booking@selfy.photo. Reply to this email to reach the client.",
+      _kind: "design-request",
       _subject: "Design request: 4x6-C",
       _replyto: "jane@example.com",
+      _eventDate: "2027-06-12",
       _gotcha: "",
     });
   });
@@ -117,6 +124,13 @@ describe("buildDesignPayload", () => {
     expect(p).not.toHaveProperty("See the layout");
     expect(p).not.toHaveProperty("Inspired by example");
     expect(p).not.toHaveProperty("Anything else");
+    expect(p._kind).toBe("design-request");
+  });
+
+  it("keeps a date it cannot read as a line, but not as the hidden ISO date", () => {
+    const p = buildDesignPayload({ ...brief, eventDate: "next June" }, C);
+    expect(p["Event date"]).toBe("next June");
+    expect(p).not.toHaveProperty("_eventDate");
   });
 });
 
@@ -131,27 +145,62 @@ describe("buildMailtoFallback", () => {
   });
 });
 
+describe("buildTemplatesRequest", () => {
+  it("turns a choice into the platform's request, lines without the hidden keys", () => {
+    const p = buildChoicePayload(client, C, null);
+    const lines = Object.fromEntries(Object.entries(p).filter(([key]) => !key.startsWith("_")));
+    expect(buildTemplatesRequest(p)).toEqual({
+      kind: "choice",
+      email: "jane@example.com",
+      eventDate: "2027-06-12",
+      subject: "Template choice: 4x6-C",
+      lines,
+      _gotcha: "",
+    });
+    expect(Object.keys(buildTemplatesRequest(p)!.lines)).toEqual(Object.keys(lines));
+  });
+
+  it("names a change and a design request by kind", () => {
+    expect(buildTemplatesRequest(buildChoicePayload(client, C, "4x6-E"))?.kind).toBe("change");
+    expect(buildTemplatesRequest(buildDesignPayload(brief, C))?.kind).toBe("design-request");
+  });
+
+  it("leaves eventDate out when the client gave none", () => {
+    expect(buildTemplatesRequest(buildChoicePayload({ email: "jane@example.com" }, C, null))).not.toHaveProperty("eventDate");
+  });
+
+  it("passes the honeypot on as given", () => {
+    expect(buildTemplatesRequest({ ...buildDesignPayload(brief, C), _gotcha: "spam" })?._gotcha).toBe("spam");
+  });
+
+  it("refuses a payload that does not say its kind", () => {
+    expect(buildTemplatesRequest({ "Client email": "jane@example.com" })).toBeNull();
+    expect(buildTemplatesRequest({ _kind: "other" })).toBeNull();
+  });
+});
+
 describe("sendNotification", () => {
   const payload = buildChoicePayload(client, C, null);
 
-  it("posts form data to the templates form", async () => {
+  it("posts JSON to the platform's templates request endpoint", async () => {
     const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
     await expect(sendNotification(payload, fetchImpl)).resolves.toEqual({ ok: true });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(TEMPLATES_FORMSPREE_ENDPOINT);
+    expect(url).toBe("https://app.selfy.photo/api/public/templates/request");
     expect(init.method).toBe("POST");
-    expect(init.headers).toEqual({ Accept: "application/json" });
-    expect(init.body).toBeInstanceOf(FormData);
-    expect((init.body as FormData).get("Print layout")).toContain("4x6-C");
+    expect(init.headers).toEqual({ "Content-Type": "application/json" });
+    expect(JSON.parse(init.body as string)).toEqual(buildTemplatesRequest(payload));
+    expect(JSON.parse(init.body as string).lines["Print layout"]).toContain("4x6-C");
   });
 
-  it.each([429, 500])("falls back to email on HTTP %i", async (status) => {
+  it.each([400, 429, 500])("falls back to email on HTTP %i", async (status) => {
     const fetchImpl = vi.fn(async () => new Response("{}", { status }));
     const result = await sendNotification(payload, fetchImpl);
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.mailto.startsWith("mailto:booking@selfy.photo?subject=")).toBe(true);
     expect(decodeURIComponent(result.mailto)).toContain("Print layout: 4x6-C");
+    expect(decodeURIComponent(result.mailto)).not.toContain("_kind");
   });
 
   it("falls back to email when the network fails", async () => {
@@ -160,8 +209,10 @@ describe("sendNotification", () => {
     expect(result.ok).toBe(false);
   });
 
-  it("uses its own form, not the contact form", () => {
-    expect(TEMPLATES_FORMSPREE_ENDPOINT).not.toContain("xlgqjlaw");
-    expect(TEMPLATES_FORMSPREE_ENDPOINT.startsWith("https://formspree.io/f/")).toBe(true);
+  it("falls back to email, without posting, when the payload has no kind", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+    const result = await sendNotification({ _subject: "x", "Client email": "jane@example.com" }, fetchImpl);
+    expect(result.ok).toBe(false);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

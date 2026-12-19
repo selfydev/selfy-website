@@ -3,16 +3,18 @@ import { test as base, expect, type Page, type Request } from "@playwright/test"
 export const CLIENT_KEY = "selfy.templates.client";
 export const CLIENT = { email: "jane@example.com" };
 
-export interface FormspreeMock {
-  /** Every form post the page tried to send, as field maps. */
-  readonly posts: Array<Record<string, string>>;
+export interface PlatformMock {
+  /** Every post the page tried to send to this endpoint: form fields, or the JSON body. */
+  readonly posts: Array<Record<string, unknown>>;
   /** Makes the next posts fail with this HTTP status. */
   failWith(status: number): void;
 }
 
-function fieldsOf(request: Request): Record<string, string> {
+function fieldsOf(request: Request): Record<string, unknown> {
+  const contentType = request.headers()["content-type"] ?? "";
+  if (contentType.startsWith("application/json")) return (request.postDataJSON() ?? {}) as Record<string, unknown>;
   const body = request.postData() ?? "";
-  const boundary = /boundary=(.+)$/.exec(request.headers()["content-type"] ?? "")?.[1];
+  const boundary = /boundary=(.+)$/.exec(contentType)?.[1];
   if (!boundary) return {};
   const fields: Record<string, string> = {};
   for (const part of body.split(`--${boundary}`)) {
@@ -35,41 +37,40 @@ export async function seedClient(page: Page, client: object = CLIENT): Promise<v
   );
 }
 
-/** The Selfy platform's enquiry endpoint, used only when the site is built with NEXT_PUBLIC_PLATFORM_ENQUIRY_URL. */
-export type PlatformMock = FormspreeMock;
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "content-type",
+};
 
-export const test = base.extend<{ formspree: FormspreeMock; platform: PlatformMock }>({
-  // No test may reach the real form service: every Formspree call is caught here.
-  formspree: [
-    async ({ page }, use) => {
-      const posts: Array<Record<string, string>> = [];
-      let status = 200;
-      await page.route("https://formspree.io/**", async (route) => {
-        posts.push(fieldsOf(route.request()));
-        await route.fulfill({ status, contentType: "application/json", body: status === 200 ? '{"ok":true}' : '{"error":"down"}' });
+/** Catches every call to one of the platform's public endpoints, on whatever host, and answers it. */
+function platformEndpoint(path: string) {
+  return async ({ page }: { page: Page }, use: (mock: PlatformMock) => Promise<void>) => {
+    const posts: Array<Record<string, unknown>> = [];
+    let status = 201;
+    await page.route(`**${path}**`, async (route) => {
+      const request = route.request();
+      if (request.method() === "OPTIONS") {
+        await route.fulfill({ status: 204, headers: CORS });
+        return;
+      }
+      posts.push(fieldsOf(request));
+      await route.fulfill({
+        status,
+        contentType: "application/json",
+        headers: CORS,
+        body: status < 300 ? '{"ok":true}' : '{"ok":false,"error":"down"}',
       });
-      await use({ posts, failWith: (s) => { status = s; } });
-    },
-    { auto: true },
-  ],
-  // Nor the platform: any post to its public enquiry endpoint, on whatever host, is caught here.
-  platform: [
-    async ({ page }, use) => {
-      const posts: Array<Record<string, string>> = [];
-      let status = 201;
-      await page.route("**/api/public/enquiries**", async (route) => {
-        posts.push(fieldsOf(route.request()));
-        await route.fulfill({
-          status,
-          contentType: "application/json",
-          headers: { "Access-Control-Allow-Origin": "*" },
-          body: status < 300 ? '{"ok":true}' : '{"ok":false,"error":"down"}',
-        });
-      });
-      await use({ posts, failWith: (s) => { status = s; } });
-    },
-    { auto: true },
-  ],
+    });
+    await use({ posts, failWith: (s) => { status = s; } });
+  };
+}
+
+// No test may reach the real platform: every post to its public endpoints is caught here.
+export const test = base.extend<{ enquiries: PlatformMock; newsletter: PlatformMock; templates: PlatformMock }>({
+  enquiries: [platformEndpoint("/api/public/enquiries"), { auto: true }],
+  newsletter: [platformEndpoint("/api/public/newsletter"), { auto: true }],
+  templates: [platformEndpoint("/api/public/templates/request"), { auto: true }],
 });
 
 export { expect };

@@ -324,7 +324,7 @@ export default function PrivacyPolicyPage() {
       <p id="templates">
         <strong>Design templates.</strong> When you download a template, choose a layout or ask us to design
         yours, we collect your email address and, if you give it, your event date. We use them only to prepare
-        your templates and booking. They are sent to us through Formspree and are not added to any marketing
+        your templates and booking. They are sent to our own booking system and are not added to any marketing
         list.
       </p>
 

@@ -99,7 +99,7 @@ describe("chooseLayout", () => {
 
   describe("with a booking link", () => {
     type Post = NonNullable<Parameters<typeof chooseLayout>[0]["platform"]>["post"];
-    it("with a token, chooseLayout posts to the platform and Formspree", async () => {
+    it("with a token, chooseLayout posts to the platform booking and sends the notice", async () => {
       const store = createClientStore(null);
       const send = vi.fn<Send>(ok);
       const post = vi.fn<Post>(() => Promise.resolve({ status: "saved" }));
@@ -109,7 +109,7 @@ describe("chooseLayout", () => {
       expect(post).toHaveBeenCalledWith("tok", { kind: "layout", code: "4x6-C" });
     });
 
-    it("without a token, only Formspree", async () => {
+    it("without a token, only the notice", async () => {
       const store = createClientStore(null);
       const send = vi.fn<Send>(ok);
       const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send, platform: null });
@@ -117,7 +117,7 @@ describe("chooseLayout", () => {
       expect(send).toHaveBeenCalledOnce();
     });
 
-    it("platform down: Formspree still sent and the client sees success", async () => {
+    it("booking save down: the notice still goes and the client sees success", async () => {
       const store = createClientStore(null);
       const send = vi.fn<Send>(ok);
       const post = vi.fn<Post>(() => Promise.resolve({ status: "failed" }));
@@ -126,7 +126,7 @@ describe("chooseLayout", () => {
       expect(send).toHaveBeenCalledOnce();
     });
 
-    it("Formspree down but the platform saved: still a success", async () => {
+    it("notice down but the booking saved: still a success", async () => {
       const store = createClientStore(null);
       const post = vi.fn<Post>(() => Promise.resolve({ status: "saved" }));
       const result = await chooseLayout({ store, client, spec: spec("4x6-C"), send: down, platform: { token: "tok", post } });

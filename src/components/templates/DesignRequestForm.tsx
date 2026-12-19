@@ -144,7 +144,7 @@ export default function DesignRequestForm({ spec, exampleId, onDone }: DesignReq
       <Field label="Anything else" htmlFor={`${id}-notes`}>
         <textarea id={`${id}-notes`} name="notes" rows={3} className={fieldClass} />
       </Field>
-      {/* Honeypot: people never see it, bots fill it in and Formspree drops the submission. */}
+      {/* Honeypot: people never see it, bots fill it in and the platform drops the submission. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-gotcha`}>Leave this empty</label>
         <input id={`${id}-gotcha`} name="_gotcha" type="text" tabIndex={-1} autoComplete="off" />

@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FORMSPREE_ENDPOINT, TEMPLATES_FORMSPREE_ENDPOINT, submitForm } from "@/lib/forms";
+import {
+  DEFAULT_PLATFORM_BASE_URL,
+  newsletterUrl,
+  platformBaseUrl,
+  platformEnquiryUrl,
+  submitForm,
+  subscribeNewsletter,
+  templatesRequestUrl,
+} from "@/lib/forms";
 import { sendNotification } from "@/lib/templates/notify";
 
 const PLATFORM_URL = "https://app.selfy.photo/api/public/enquiries";
@@ -35,29 +43,27 @@ const partner = formOf({
   form: "partner-application", name: "Sam Lee", company: "Venue Co", email: "sam@example.com",
   partnershipType: "venue", message: "We run a venue in Shoreditch.", _gotcha: "",
 });
-const newsletter = formOf({ form: "newsletter", email: "reader@example.com" });
+const newsletter = formOf({ email: " reader@example.com ", _gotcha: "", extra: "ignored" });
 
 const ok = () => new Response('{"ok":true}', { status: 200 });
 const failed = () => new Response('{"ok":false}', { status: 500 });
 
 type Answer = () => Response | Promise<Response>;
 
-/** A fetch that answers each URL with its own response, and records every call. */
-function stubFetch(answers: { formspree?: Answer; platform?: Answer }) {
+/** A fetch that answers with `answer` and records every call. */
+function stubFetch(answer: Answer = ok) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    void input;
     void init;
-    const url = String(input);
-    if (url === FORMSPREE_ENDPOINT) return (answers.formspree ?? ok)();
-    if (url === PLATFORM_URL) return (answers.platform ?? ok)();
-    throw new Error(`unexpected fetch to ${url}`);
+    return answer();
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
 
 const urlsOf = (fetchMock: ReturnType<typeof stubFetch>) => fetchMock.mock.calls.map(([url]) => String(url));
-const bodyOf = (fetchMock: ReturnType<typeof stubFetch>, url: string) =>
-  fetchMock.mock.calls.find(([u]) => String(u) === url)?.[1]?.body as FormData;
+const initOf = (fetchMock: ReturnType<typeof stubFetch>) => fetchMock.mock.calls[0]?.[1];
+const fieldsOf = (fetchMock: ReturnType<typeof stubFetch>) => Object.fromEntries((initOf(fetchMock)?.body as FormData).entries());
 
 beforeEach(() => {
   vi.stubGlobal("FormData", FormDataFromFields);
@@ -69,182 +75,119 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("submitForm with the platform URL set", () => {
-  it("posts a contact form to Formspree and the platform", async () => {
-    const fetchMock = stubFetch({});
+describe("platform URLs", () => {
+  it("default to the production platform when the enquiry URL is unset, empty, blank or invalid", () => {
+    for (const value of [undefined, "", "  ", "not a url"]) {
+      vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", value);
+      expect(platformBaseUrl()).toBe(DEFAULT_PLATFORM_BASE_URL);
+      expect(newsletterUrl()).toBe("https://app.selfy.photo/api/public/newsletter");
+      expect(templatesRequestUrl()).toBe("https://app.selfy.photo/api/public/templates/request");
+    }
+    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", "");
+    expect(platformEnquiryUrl()).toBe(PLATFORM_URL);
+  });
+
+  it("take the base from the enquiry URL's origin, and use the enquiry URL as given", () => {
+    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", "http://localhost:3000/custom/enquiries?x=1");
+    expect(platformBaseUrl()).toBe("http://localhost:3000");
+    expect(platformEnquiryUrl()).toBe("http://localhost:3000/custom/enquiries?x=1");
+    expect(newsletterUrl()).toBe("http://localhost:3000/api/public/newsletter");
+    expect(templatesRequestUrl()).toBe("http://localhost:3000/api/public/templates/request");
+  });
+});
+
+describe("submitForm", () => {
+  it.each([
+    ["contact", contact],
+    ["partner application", partner],
+  ])("posts the %s form to the platform only", async (_label, form) => {
+    const fetchMock = stubFetch();
+    await expect(submitForm(form)).resolves.toBe(true);
+    expect(urlsOf(fetchMock)).toEqual([PLATFORM_URL]);
+  });
+
+  it("posts to the default platform when the URL is not set", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", "");
+    const fetchMock = stubFetch();
     await expect(submitForm(contact)).resolves.toBe(true);
-    expect(urlsOf(fetchMock).sort()).toEqual([FORMSPREE_ENDPOINT, PLATFORM_URL].sort());
+    expect(urlsOf(fetchMock)).toEqual(["https://app.selfy.photo/api/public/enquiries"]);
   });
 
-  it("posts a partner application to Formspree and the platform", async () => {
-    const fetchMock = stubFetch({});
-    await expect(submitForm(partner)).resolves.toBe(true);
-    expect(urlsOf(fetchMock).sort()).toEqual([FORMSPREE_ENDPOINT, PLATFORM_URL].sort());
-  });
-
-  it("sends both services the same fields, named as the platform reads them", async () => {
-    const fetchMock = stubFetch({});
+  it("sends the form's fields as they are, named as the platform reads them", async () => {
+    const fetchMock = stubFetch();
     await submitForm(contact);
-    const formspree = Object.fromEntries(bodyOf(fetchMock, FORMSPREE_ENDPOINT).entries());
-    const platform = Object.fromEntries(bodyOf(fetchMock, PLATFORM_URL).entries());
-    expect(platform).toEqual(formspree);
-    expect(platform).toEqual((contact as unknown as { fields: Fields }).fields);
+    expect(fieldsOf(fetchMock)).toEqual((contact as unknown as { fields: Fields }).fields);
   });
 
-  it("asks Formspree for JSON and sends the platform no custom headers, so no CORS preflight is needed", async () => {
-    const fetchMock = stubFetch({});
+  it("sends no custom headers, so no CORS preflight is needed, and gives up after a timeout", async () => {
+    const fetchMock = stubFetch();
     await submitForm(contact);
-    const init = (url: string) => fetchMock.mock.calls.find(([u]) => String(u) === url)?.[1];
-    expect(init(FORMSPREE_ENDPOINT)).toMatchObject({ method: "POST", headers: { Accept: "application/json" } });
-    expect(init(PLATFORM_URL)?.method).toBe("POST");
-    expect(init(PLATFORM_URL)?.headers).toBeUndefined();
-    expect(init(PLATFORM_URL)?.signal).toBeInstanceOf(AbortSignal);
+    expect(initOf(fetchMock)?.method).toBe("POST");
+    expect(initOf(fetchMock)?.headers).toBeUndefined();
+    expect(initOf(fetchMock)?.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it("succeeds when only the platform succeeds", async () => {
-    stubFetch({ formspree: failed });
-    await expect(submitForm(contact)).resolves.toBe(true);
-  });
-
-  it("succeeds when only Formspree succeeds", async () => {
-    stubFetch({ platform: failed });
-    await expect(submitForm(contact)).resolves.toBe(true);
-  });
-
-  it("succeeds when the platform cannot be reached or times out but Formspree succeeds", async () => {
-    stubFetch({ platform: () => Promise.reject(new DOMException("timed out", "TimeoutError")) });
-    await expect(submitForm(partner)).resolves.toBe(true);
-  });
-
-  it("succeeds when Formspree cannot be reached but the platform succeeds", async () => {
-    stubFetch({ formspree: () => Promise.reject(new TypeError("Failed to fetch")) });
-    await expect(submitForm(partner)).resolves.toBe(true);
-  });
-
-  it("still sends to the platform, without a timeout, where the browser has no AbortSignal.timeout", async () => {
+  it("still sends, without a timeout, where the browser has no AbortSignal.timeout", async () => {
     const timeout = AbortSignal.timeout;
     Object.defineProperty(AbortSignal, "timeout", { value: undefined, configurable: true, writable: true });
     try {
-      const fetchMock = stubFetch({});
+      const fetchMock = stubFetch();
       await expect(submitForm(contact)).resolves.toBe(true);
-      expect(urlsOf(fetchMock)).toContain(PLATFORM_URL);
+      expect(initOf(fetchMock)?.signal).toBeUndefined();
     } finally {
       Object.defineProperty(AbortSignal, "timeout", { value: timeout, configurable: true, writable: true });
     }
   });
 
-  it("fails when both fail", async () => {
-    stubFetch({ formspree: failed, platform: failed });
+  it("fails when the platform answers with an error", async () => {
+    stubFetch(failed);
     await expect(submitForm(contact)).resolves.toBe(false);
   });
 
-  it("fails when neither can be reached", async () => {
-    const offline = () => Promise.reject(new TypeError("Failed to fetch"));
-    stubFetch({ formspree: offline, platform: offline });
+  it("fails when the platform cannot be reached or times out", async () => {
+    stubFetch(() => Promise.reject(new TypeError("Failed to fetch")));
     await expect(submitForm(partner)).resolves.toBe(false);
-  });
-
-  it("posts a newsletter signup to Formspree only", async () => {
-    const fetchMock = stubFetch({});
-    await expect(submitForm(newsletter)).resolves.toBe(true);
-    expect(urlsOf(fetchMock)).toEqual([FORMSPREE_ENDPOINT]);
-  });
-
-  it("reports a failed newsletter signup, even though the platform is up", async () => {
-    stubFetch({ formspree: failed });
-    await expect(submitForm(newsletter)).resolves.toBe(false);
+    stubFetch(() => Promise.reject(new DOMException("timed out", "TimeoutError")));
+    await expect(submitForm(contact)).resolves.toBe(false);
   });
 });
 
-/** A response that arrives only when the test says so, to control which service answers first. */
-function deferred() {
-  let answer: (res: Response) => void = () => {};
-  const response = new Promise<Response>((resolve) => { answer = resolve; });
-  return { response: () => response, answer };
-}
-
-const WAITED = "still waiting";
-/** The form's result if it is ready within a few milliseconds, otherwise WAITED. */
-const settledSoon = (result: Promise<boolean>) =>
-  Promise.race([result, new Promise<string>((resolve) => setTimeout(() => resolve(WAITED), 20))]);
-
-describe("submitForm answers on the first accepted post", () => {
-  it("shows success once Formspree accepts, without waiting for a slow platform, and leaves the platform post running", async () => {
-    const platform = deferred();
-    const fetchMock = stubFetch({ platform: platform.response });
-    await expect(settledSoon(submitForm(contact))).resolves.toBe(true);
-    const signal = fetchMock.mock.calls.find(([url]) => String(url) === PLATFORM_URL)?.[1]?.signal;
-    expect(signal?.aborted).toBe(false);
-    platform.answer(ok());
+describe("subscribeNewsletter", () => {
+  it.each(["blog", "footer"] as const)("posts the %s signup to the platform's newsletter endpoint", async (source) => {
+    const fetchMock = stubFetch();
+    await expect(subscribeNewsletter(newsletter, source)).resolves.toBe(true);
+    expect(urlsOf(fetchMock)).toEqual(["https://app.selfy.photo/api/public/newsletter"]);
+    expect(fieldsOf(fetchMock)).toEqual({ email: "reader@example.com", consent: "yes", source, _gotcha: "" });
+    expect(initOf(fetchMock)?.headers).toBeUndefined();
   });
 
-  it("shows success once the platform accepts, without waiting for a slow Formspree", async () => {
-    const formspree = deferred();
-    stubFetch({ formspree: formspree.response });
-    await expect(settledSoon(submitForm(partner))).resolves.toBe(true);
-    formspree.answer(ok());
+  it("passes a filled honeypot on, so the platform can drop the signup", async () => {
+    const fetchMock = stubFetch();
+    await subscribeNewsletter(formOf({ email: "bot@example.com", _gotcha: "spam" }), "footer");
+    expect(fieldsOf(fetchMock)._gotcha).toBe("spam");
   });
 
-  it("waits for the platform when Formspree fails first, and succeeds if the platform accepts", async () => {
-    const platform = deferred();
-    stubFetch({ formspree: failed, platform: platform.response });
-    const result = submitForm(contact);
-    await expect(settledSoon(result)).resolves.toBe(WAITED);
-    platform.answer(ok());
-    await expect(result).resolves.toBe(true);
+  it("uses the configured platform's origin", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", "http://localhost:3000/api/public/enquiries");
+    const fetchMock = stubFetch();
+    await subscribeNewsletter(newsletter, "blog");
+    expect(urlsOf(fetchMock)).toEqual(["http://localhost:3000/api/public/newsletter"]);
   });
 
-  it("waits for Formspree when the platform fails first, and succeeds if Formspree accepts", async () => {
-    const formspree = deferred();
-    stubFetch({ formspree: formspree.response, platform: failed });
-    const result = submitForm(partner);
-    await expect(settledSoon(result)).resolves.toBe(WAITED);
-    formspree.answer(ok());
-    await expect(result).resolves.toBe(true);
-  });
-
-  it("fails once the second post fails too", async () => {
-    const platform = deferred();
-    stubFetch({ formspree: failed, platform: platform.response });
-    const result = submitForm(contact);
-    await expect(settledSoon(result)).resolves.toBe(WAITED);
-    platform.answer(failed());
-    await expect(result).resolves.toBe(false);
+  it("reports a failed signup", async () => {
+    stubFetch(failed);
+    await expect(subscribeNewsletter(newsletter, "blog")).resolves.toBe(false);
+    stubFetch(() => Promise.reject(new TypeError("Failed to fetch")));
+    await expect(subscribeNewsletter(newsletter, "footer")).resolves.toBe(false);
   });
 });
 
-describe("submitForm without the platform URL", () => {
-  it.each([
-    ["unset", undefined],
-    ["empty", ""],
-    ["blank", "  "],
-  ])("posts a contact form to Formspree only when the URL is %s", async (_label, value) => {
-    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", value);
-    const fetchMock = stubFetch({});
-    await expect(submitForm(contact)).resolves.toBe(true);
-    expect(urlsOf(fetchMock)).toEqual([FORMSPREE_ENDPOINT]);
-  });
-
-  it("reports a Formspree failure as a failure", async () => {
-    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", "");
-    stubFetch({ formspree: failed });
-    await expect(submitForm(partner)).resolves.toBe(false);
-  });
-
-  it("posts a newsletter signup to Formspree only", async () => {
-    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ENQUIRY_URL", "");
-    const fetchMock = stubFetch({});
-    await expect(submitForm(newsletter)).resolves.toBe(true);
-    expect(urlsOf(fetchMock)).toEqual([FORMSPREE_ENDPOINT]);
-  });
-});
-
-describe("templates notifications", () => {
-  it("still go to the templates Formspree form only, with the platform URL set", async () => {
+describe("templates notices", () => {
+  it("go to the platform's templates request endpoint", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => ok());
-    await expect(sendNotification({ _subject: "Template choice: 4x6-C", "Client email": "jane@example.com" }, fetchMock))
-      .resolves.toEqual({ ok: true });
-    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([TEMPLATES_FORMSPREE_ENDPOINT]);
+    const payload = { "Client email": "jane@example.com", _kind: "choice", _subject: "Template choice: 4x6-C", _replyto: "jane@example.com", _gotcha: "" };
+    await expect(sendNotification(payload, fetchMock)).resolves.toEqual({ ok: true });
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["https://app.selfy.photo/api/public/templates/request"]);
   });
 });
 
@@ -279,8 +222,19 @@ describe("Content Security Policy", () => {
     );
   };
 
-  it("lets the browser post to Formspree and to the platform", () => {
-    expect(csp().get("connect-src")).toEqual(expect.arrayContaining(["'self'", "https://formspree.io", PLATFORM_ORIGIN]));
+  it("lets the browser post to the platform", () => {
+    expect(csp().get("connect-src")).toEqual(expect.arrayContaining(["'self'", PLATFORM_ORIGIN]));
+  });
+
+  it("allows the default platform", () => {
+    expect(csp().get("connect-src")).toContain(DEFAULT_PLATFORM_BASE_URL);
+  });
+
+  it("allows no other form service", () => {
+    for (const directive of ["connect-src", "form-action"]) {
+      expect(csp().get(directive)?.filter((s) => s.includes("formspree"))).toEqual([]);
+    }
+    expect(csp().get("form-action")).toEqual(["'self'"]);
   });
 
   it("allows the origin of the platform URL given in .env.example", () => {

@@ -4,17 +4,9 @@ const PORT = 4319;
 /** Serves out-platform/: the site built with NEXT_PUBLIC_PLATFORM_ENQUIRY_URL set. */
 const PLATFORM_PORT = 4320;
 
-/** Whether a project's build sends enquiries to the platform too. Read by e2e/forms.spec.ts. */
-export interface ProjectMetadata {
-  platform: boolean;
-}
-
-const formspreeOnly: ProjectMetadata = { platform: false };
-const withPlatform: ProjectMetadata = { platform: true };
-
 /**
  * Runs against two static exports. Run `npm run build:e2e` first: it builds out-platform/
- * (with the platform URL) and out/ (without, as production is today).
+ * (with the platform URL set) and out/ (without, so the forms use the default platform).
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -28,12 +20,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", metadata: formspreeOnly, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
-    { name: "mobile", metadata: formspreeOnly, use: { ...devices["Pixel 7"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
+    { name: "mobile", use: { ...devices["Pixel 7"] } },
     {
-      // The contact and partner forms as they behave once the platform URL is set.
+      // The forms as they behave with the platform URL set at build time.
       name: "platform",
-      metadata: withPlatform,
       testMatch: /forms\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 }, baseURL: `http://localhost:${PLATFORM_PORT}` },
     },

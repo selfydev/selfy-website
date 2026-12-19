@@ -35,8 +35,8 @@ describe("Content Security Policy for the chat button", () => {
     expect(csp().get("connect-src")).toEqual(expect.arrayContaining([chat.origin, `wss://${chat.host}`]));
   });
 
-  it("keeps the platform and Formspree in connect-src, and allows no wildcard", () => {
-    expect(csp().get("connect-src")).toEqual(expect.arrayContaining(["https://formspree.io", "https://app.selfy.photo"]));
+  it("keeps the platform in connect-src, and allows no wildcard", () => {
+    expect(csp().get("connect-src")).toContain("https://app.selfy.photo");
     for (const sources of csp().values()) expect(sources.some((s) => s === "*" || s.startsWith("https://*"))).toBe(false);
   });
 });

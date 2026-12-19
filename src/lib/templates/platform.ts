@@ -1,7 +1,7 @@
 // The Selfy platform side of the template library (Task TL). A booking's emails and portal link
 // here with ?t=<token>; the library reads the booking to prefill the client, and saves the choice
 // to the booking so Selfy sees it on the admin dashboard. Never throws: when the platform is down
-// the library works as before and the Formspree email still goes.
+// the library works as before and the notice to booking@ still goes.
 
 /** https://app.selfy.photo/api/public/templates in production; unset leaves the platform out. */
 export const PLATFORM_TEMPLATES_URL = process.env.NEXT_PUBLIC_PLATFORM_TEMPLATES_URL?.trim() || null;
