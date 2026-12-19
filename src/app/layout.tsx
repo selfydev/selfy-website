@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import BookingNotice from "@/components/booking-notice/BookingNotice";
 import ChatLauncher from "@/components/ChatLauncher";
 
 const inter = Inter({
@@ -111,7 +110,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
-        <BookingNotice />
         {children}
         <ChatLauncher />
       </body>

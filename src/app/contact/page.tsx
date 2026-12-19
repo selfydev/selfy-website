@@ -4,6 +4,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import WhatsAppLink from "@/components/WhatsAppLink";
+import LiveChatCard from "@/components/contact/LiveChatCard";
+import AccountCard from "@/components/contact/AccountCard";
 import { useState, useEffect } from "react";
 import { submitForm, type FormStatus } from "@/lib/forms";
 
@@ -106,13 +108,24 @@ export default function ContactPage() {
           </Reveal>
         </section>
 
-        {/* Contact Form & Info */}
-        <section className="px-6 lg:px-24 py-24">
+        {/* Live chat first, then an account, then the form as the fallback */}
+        <section className="px-6 lg:px-24 pt-24">
           <div className="max-w-7xl mx-auto">
-            <Reveal className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <Reveal className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+              <LiveChatCard style={{ "--reveal-index": 0 } as React.CSSProperties} />
+              <AccountCard style={{ "--reveal-index": 1 } as React.CSSProperties} />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Contact Form & Info */}
+        <section className="px-6 lg:px-24 pt-8 lg:pt-16 pb-24">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
               {/* Form */}
               <div
-                className="reveal-item bg-white rounded-2xl p-8 lg:p-10"
+                id="contact-form"
+                className="reveal-item bg-white rounded-2xl p-8 lg:p-10 scroll-mt-28"
                 style={{ "--reveal-index": 0 } as React.CSSProperties}
               >
                 {status !== "success" ? (
@@ -126,27 +139,8 @@ export default function ContactPage() {
                         marginBottom: "32px",
                       }}
                     >
-                      Send us a message
+                      Prefer to write?
                     </h2>
-
-                    {/* Permanent fully-booked notice, close to the form */}
-                    <div className="mb-8 flex items-start gap-3 rounded-xl bg-[#F5F5F5] p-4">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[6px] h-2 w-2 shrink-0 rounded-full bg-[#1D1D1D]"
-                      />
-                      <p
-                        className="font-[family-name:var(--font-helvetica-now)] text-[14px] leading-relaxed"
-                        style={{ color: "rgba(29, 29, 29, 0.6)" }}
-                      >
-                        <span style={{ color: "#1D1D1D", fontWeight: 500 }}>
-                          We&apos;re fully booked.
-                        </span>{" "}
-                        We&apos;re not taking new bookings until Q3 2027, but we&apos;d
-                        still love to hear from you. Send a message and our team will
-                        help however we can.
-                      </p>
-                    </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                       <input type="hidden" name="form" value="contact" />
@@ -306,7 +300,7 @@ export default function ContactPage() {
                             color: "#DC2626",
                           }}
                         >
-                          Something went wrong — please email us at{" "}
+                          Something went wrong. Please email us at{" "}
                           <a href="mailto:hello@selfy.photo" className="underline">
                             hello@selfy.photo
                           </a>{" "}

@@ -9,11 +9,6 @@ import type { ProjectMetadata } from "../playwright.config";
 const platformOn = (): boolean => (test.info().project.metadata as ProjectMetadata).platform;
 const NEEDS_PLATFORM = "needs the build with the platform URL set; runs in the platform project";
 
-// The "fully booked" popup covers the page on a first visit; these tests are about the forms.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("selfy:booking-notice:v1", "hidden"));
-});
-
 async function fillContact(page: Page) {
   await page.goto("/contact/");
   await page.locator("#contact-name").fill("Priya Shah");

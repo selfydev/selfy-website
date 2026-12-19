@@ -174,50 +174,6 @@ h1, h2, h3, h4, h5, h6 {
   filter: blur(0);
 }
 
-/* Booking popup (transitions.dev modal): the card scales up from 0.96 on open
-   and settles back softer and quicker on close; the backdrop fades with it. */
-.t-modal-backdrop {
-  opacity: 0;
-  transition: opacity var(--motion-fast) ease-out;
-}
-.t-modal-backdrop.is-open {
-  opacity: 1;
-}
-.t-modal-backdrop.is-closing {
-  opacity: 0;
-  transition-duration: var(--motion-quick);
-}
-.t-modal {
-  opacity: 0;
-  transform: scale(0.96) translateY(8px);
-  transition:
-    opacity var(--motion-fast) var(--ease-smooth-out),
-    transform var(--motion-fast) var(--ease-smooth-out);
-  will-change: transform, opacity;
-}
-.t-modal.is-open {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-}
-.t-modal.is-closing {
-  opacity: 0;
-  transform: scale(0.96) translateY(0);
-  transition-duration: var(--motion-quick);
-}
-/* The popup's text follows the card in, a beat behind. */
-.t-modal .t-modal-item {
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity var(--motion-slow) ease-in-out,
-    transform var(--motion-slow) var(--ease-smooth-out);
-  transition-delay: calc(100ms + var(--reveal-index, 0) * var(--motion-micro));
-}
-.t-modal.is-open .t-modal-item {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* Hero video: the poster sits underneath, the video fades in once it is playing. */
 .t-video {
   opacity: 0;
@@ -440,9 +396,6 @@ h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
 
-  .t-modal,
-  .t-modal-backdrop,
-  .t-modal .t-modal-item,
   .t-video {
     transition-duration: 0ms !important;
     transition-delay: 0ms !important;
