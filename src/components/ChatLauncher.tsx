@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const CHAT_BASE_URL = "https://chat.selfy.photo";
 const SDK_URL = `${CHAT_BASE_URL}/packs/js/sdk.js`;
@@ -13,52 +13,84 @@ type ChatwootWindow = Window & {
   chatwootSettings?: { hideMessageBubble?: boolean; position?: string };
 };
 
+type Phase = "idle" | "loading" | "ready";
+
 const ChatLauncher = () => {
   const token = process.env.NEXT_PUBLIC_CHATWOOT_WEBSITE_TOKEN;
-  const started = useRef(false);
+  const phase = useRef<Phase>("idle");
+  // Set when the visitor clicked before the chat finished loading: open it once ready.
+  const openWhenReady = useRef(false);
+  const [opening, setOpening] = useState(false);
+  const readyListener = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      if (readyListener.current)
+        window.removeEventListener("chatwoot:ready", readyListener.current);
+    },
+    [],
+  );
 
   if (!token) return null;
 
+  const w = () => window as ChatwootWindow;
+
+  const onReady = () => {
+    phase.current = "ready";
+    setOpening(false);
+    if (openWhenReady.current) {
+      openWhenReady.current = false;
+      w().$chatwoot?.toggle("open");
+    }
+  };
+
+  // Loads the chat once. The widget takes a couple of seconds to start, and toggling it
+  // before it is ready shows an empty panel, so nothing toggles until "chatwoot:ready".
   const load = () => {
-    const w = window as ChatwootWindow;
+    if (phase.current !== "idle") return;
+    phase.current = "loading";
     // Must be set before the SDK loads so only our own button is shown.
-    w.chatwootSettings = {
-      ...w.chatwootSettings,
+    w().chatwootSettings = {
+      ...w().chatwootSettings,
       hideMessageBubble: true,
       position: "right",
     };
+    readyListener.current = onReady;
+    window.addEventListener("chatwoot:ready", onReady, { once: true });
     const script = document.createElement("script");
     script.src = SDK_URL;
     script.async = true;
     script.onload = () => {
-      window.addEventListener(
-        "chatwoot:ready",
-        () => w.$chatwoot?.toggle("open"),
-        { once: true },
-      );
-      w.chatwootSDK?.run({ websiteToken: token, baseUrl: CHAT_BASE_URL });
+      w().chatwootSDK?.run({ websiteToken: token, baseUrl: CHAT_BASE_URL });
     };
     script.onerror = () => {
       script.remove();
-      started.current = false;
+      window.removeEventListener("chatwoot:ready", onReady);
+      phase.current = "idle";
+      openWhenReady.current = false;
+      setOpening(false);
     };
     document.body.appendChild(script);
   };
 
   const handleClick = () => {
-    if (!started.current) {
-      started.current = true;
-      load();
+    if (phase.current === "ready") {
+      w().$chatwoot?.toggle();
       return;
     }
-    (window as ChatwootWindow).$chatwoot?.toggle();
+    openWhenReady.current = true;
+    setOpening(true);
+    load();
   };
 
   return (
     <button
       type="button"
       onClick={handleClick}
+      onPointerEnter={load}
+      onFocus={load}
       aria-label="Chat with us"
+      aria-busy={opening || undefined}
       className="fixed z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-5 transition-colors hover:bg-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D1D1D]"
       style={{
         right: "16px",
@@ -71,7 +103,7 @@ const ChatLauncher = () => {
         boxShadow: "0 4px 16px rgba(29, 29, 29, 0.18)",
       }}
     >
-      Chat with us
+      {opening ? "Opening chat…" : "Chat with us"}
     </button>
   );
 };
