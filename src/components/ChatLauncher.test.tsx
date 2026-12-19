@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import ChatLauncher from "./ChatLauncher";
 
 const chatScripts = () =>
@@ -59,12 +65,73 @@ describe("ChatLauncher", () => {
       websiteToken: "tok123",
       baseUrl: "https://chat.selfy.photo",
     });
-    window.dispatchEvent(new Event("chatwoot:ready"));
+    act(() => {
+      window.dispatchEvent(new Event("chatwoot:ready"));
+    });
     expect(w.$chatwoot!.toggle).toHaveBeenCalledWith("open");
     fireEvent.click(button);
     expect(w.chatwootSDK!.run).toHaveBeenCalledTimes(1);
     expect(w.$chatwoot!.toggle).toHaveBeenCalledTimes(2);
     expect(w.$chatwoot!.toggle).toHaveBeenLastCalledWith();
+  });
+
+  it("ignores clicks while the chat is still loading, then opens once ready", () => {
+    render(<ChatLauncher />);
+    const button = screen.getByRole("button", { name: "Chat with us" });
+    fireEvent.click(button);
+    const w = window as ChatWindow;
+    chatScripts()[0].dispatchEvent(new Event("load"));
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(w.$chatwoot!.toggle).not.toHaveBeenCalled();
+    act(() => {
+      window.dispatchEvent(new Event("chatwoot:ready"));
+    });
+    expect(w.$chatwoot!.toggle).toHaveBeenCalledTimes(1);
+    expect(w.$chatwoot!.toggle).toHaveBeenCalledWith("open");
+  });
+
+  it("says it is opening while the chat loads", () => {
+    render(<ChatLauncher />);
+    const button = screen.getByRole("button", { name: "Chat with us" });
+    fireEvent.click(button);
+    expect(button.textContent).toBe("Opening chat…");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    chatScripts()[0].dispatchEvent(new Event("load"));
+    act(() => {
+      window.dispatchEvent(new Event("chatwoot:ready"));
+    });
+    expect(button.textContent).toBe("Chat with us");
+    expect(button.getAttribute("aria-busy")).toBeNull();
+  });
+
+  it("starts loading on hover without opening, so a click opens straight away", () => {
+    render(<ChatLauncher />);
+    const button = screen.getByRole("button", { name: "Chat with us" });
+    fireEvent.pointerEnter(button);
+    expect(chatScripts()).toHaveLength(1);
+    const w = window as ChatWindow;
+    chatScripts()[0].dispatchEvent(new Event("load"));
+    act(() => {
+      window.dispatchEvent(new Event("chatwoot:ready"));
+    });
+    expect(w.$chatwoot!.toggle).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(w.$chatwoot!.toggle).toHaveBeenCalledTimes(1);
+    expect(chatScripts()).toHaveLength(1);
+  });
+
+  it("lets the visitor try again if the chat fails to load", () => {
+    render(<ChatLauncher />);
+    const button = screen.getByRole("button", { name: "Chat with us" });
+    fireEvent.click(button);
+    act(() => {
+      chatScripts()[0].dispatchEvent(new Event("error"));
+    });
+    expect(chatScripts()).toHaveLength(0);
+    expect(button.textContent).toBe("Chat with us");
+    fireEvent.click(button);
+    expect(chatScripts()).toHaveLength(1);
   });
 
   it("hides the default bubble before the script is injected", () => {
