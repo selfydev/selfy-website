@@ -7,7 +7,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import ChatLauncher from "./ChatLauncher";
+import ChatLauncher, { CHAT_WAIT_MS } from "./ChatLauncher";
 
 const chatScripts = () =>
   Array.from(document.querySelectorAll("script")).filter((s) =>
@@ -132,6 +132,42 @@ describe("ChatLauncher", () => {
     expect(button.textContent).toBe("Chat with us");
     fireEvent.click(button);
     expect(chatScripts()).toHaveLength(1);
+  });
+
+  it("stops waiting after a while and offers email and the contact form", () => {
+    vi.useFakeTimers();
+    try {
+      render(<ChatLauncher />);
+      const button = screen.getByRole("button", { name: "Chat with us" });
+      fireEvent.click(button);
+      chatScripts()[0].dispatchEvent(new Event("load"));
+      act(() => {
+        vi.advanceTimersByTime(CHAT_WAIT_MS);
+      });
+      expect(button.textContent).toBe("Chat with us");
+      expect(screen.getByRole("status").textContent).toContain(
+        "hello@selfy.photo",
+      );
+      const w = window as ChatWindow;
+      act(() => {
+        window.dispatchEvent(new Event("chatwoot:ready"));
+      });
+      expect(w.$chatwoot!.toggle).not.toHaveBeenCalled();
+      expect(screen.queryByRole("status")).toBeNull();
+      fireEvent.click(button);
+      expect(w.$chatwoot!.toggle).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows the fallback note when the chat script fails", () => {
+    render(<ChatLauncher />);
+    fireEvent.click(screen.getByRole("button", { name: "Chat with us" }));
+    act(() => {
+      chatScripts()[0].dispatchEvent(new Event("error"));
+    });
+    expect(screen.getByRole("status").textContent).toContain("contact form");
   });
 
   it("hides the default bubble before the script is injected", () => {
