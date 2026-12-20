@@ -8,6 +8,8 @@ const chip = (page: Page, group: string, name: string) =>
   page.getByRole("group", { name: group }).getByRole("button", { name, exact: true });
 const clearButton = (page: Page) => page.getByRole("button", { name: "Clear filters" }).first();
 const dialog = (page: Page) => page.getByRole("dialog");
+/** The labelled lines of a notice the page posted to the platform. */
+const lines = (post: Record<string, unknown>) => post.lines as Record<string, string>;
 
 /** Desktop shows the event panel as a sidebar; phones tuck it behind the "Details" bar. */
 async function eventPanel(page: Page) {
@@ -24,7 +26,7 @@ const TINY_PNG = Buffer.from(
 );
 
 test.describe("email gate", () => {
-  test("asks for an email, rejects a bad one, then unlocks and remembers", async ({ page, formspree }) => {
+  test("asks for an email, rejects a bad one, then unlocks and remembers", async ({ page, templates }) => {
     await page.goto("/templates/");
     await expect(page.getByRole("heading", { name: "Enter your email" })).toBeVisible();
     await expect(page.locator("#browse")).toHaveCount(0);
@@ -37,7 +39,7 @@ test.describe("email gate", () => {
     await page.getByRole("button", { name: "See my templates" }).click();
     await expect(page.locator("#browse")).toBeVisible();
     await expect(page.locator("#browse")).toBeFocused();
-    expect(formspree.posts, "unlocking must not notify Selfy").toHaveLength(0);
+    expect(templates.posts, "unlocking must not notify Selfy").toHaveLength(0);
 
     await page.reload();
     await expect(page.locator("#browse")).toBeVisible();
@@ -192,53 +194,54 @@ test.describe("layout preview", () => {
     await expect(first).not.toHaveAttribute("aria-pressed", was ?? "");
   });
 
-  test("checking artwork flags a file of the wrong size, on the device only", async ({ page, formspree }) => {
+  test("checking artwork flags a file of the wrong size, on the device only", async ({ page, templates }) => {
     await page.goto("/templates/?type=print&layout=4x6-A");
     const uploads: string[] = [];
     page.on("request", (r) => { if (r.method() === "POST") uploads.push(r.url()); });
     await dialog(page).locator("input[type=file]").setInputFiles({ name: "tiny.png", mimeType: "image/png", buffer: TINY_PNG });
     await expect(dialog(page).getByText(/Problem:|Check:/).first()).toBeAttached();
     expect(uploads).toEqual([]);
-    expect(formspree.posts).toHaveLength(0);
+    expect(templates.posts).toHaveLength(0);
   });
 });
 
 test.describe("telling Selfy", () => {
   test.beforeEach(async ({ page }) => seedClient(page));
 
-  test("choosing a print layout notifies once and is remembered", async ({ page, formspree }) => {
+  test("choosing a print layout notifies once and is remembered", async ({ page, templates }) => {
     await page.goto("/templates/?type=print&layout=2x6-B");
     await dialog(page).getByRole("button", { name: "Choose 2x6-B for my prints" }).click();
     await expect(dialog(page).getByRole("status").filter({ hasText: "2x6-B" })).toBeVisible();
-    expect(formspree.posts).toHaveLength(1);
-    expect(formspree.posts[0]["Print layout"]).toContain("2x6-B");
-    expect(formspree.posts[0]["Client email"]).toBe(CLIENT.email);
-    expect(formspree.posts[0]._gotcha).toBe("");
+    expect(templates.posts).toHaveLength(1);
+    expect(templates.posts[0]).toMatchObject({ kind: "choice", email: CLIENT.email, _gotcha: "" });
+    expect(lines(templates.posts[0])["Print layout"]).toContain("2x6-B");
+    expect(lines(templates.posts[0])["Client email"]).toBe(CLIENT.email);
 
     await page.keyboard.press("Escape");
     await expect(cards(page).filter({ hasText: "Your layout" })).toHaveCount(1);
   });
 
-  test("switching layouts tells Selfy which one it replaced", async ({ page, formspree }) => {
+  test("switching layouts tells Selfy which one it replaced", async ({ page, templates }) => {
     await page.goto("/templates/?type=print&layout=2x6-B");
     await dialog(page).getByRole("button", { name: "Choose 2x6-B for my prints" }).click();
     await expect(dialog(page).getByRole("status").filter({ hasText: "2x6-B" })).toBeVisible();
     await page.goto("/templates/?type=print&layout=4x6-C");
     await dialog(page).getByRole("button", { name: "Switch to 4x6-C" }).click();
     await expect(dialog(page).getByRole("status").filter({ hasText: "4x6-C" })).toBeVisible();
-    expect(formspree.posts).toHaveLength(2);
-    expect(formspree.posts[1]["Previous layout"]).toContain("2x6-B");
+    expect(templates.posts).toHaveLength(2);
+    expect(templates.posts[1].kind).toBe("change");
+    expect(lines(templates.posts[1])["Previous layout"]).toContain("2x6-B");
   });
 
-  test("a failed choice offers an email instead and keeps nothing", async ({ page, formspree }) => {
-    formspree.failWith(500);
+  test("a failed choice offers an email instead and keeps nothing", async ({ page, templates }) => {
+    templates.failWith(500);
     await page.goto("/templates/?type=print&layout=2x6-B");
     await dialog(page).getByRole("button", { name: "Choose 2x6-B for my prints" }).click();
     await expect(dialog(page).locator("a[href^='mailto:booking@selfy.photo']").first()).toBeVisible();
     await expect(dialog(page).getByRole("button", { name: "Choose 2x6-B for my prints" })).toBeVisible();
   });
 
-  test("Design it for me sends a brief with the layout filled in", async ({ page, formspree }) => {
+  test("Design it for me sends a brief with the layout filled in", async ({ page, templates }) => {
     await page.goto("/templates/?type=print&layout=6x4-C");
     await dialog(page).getByRole("button", { name: /Design it for me/ }).click();
     const form = page.getByRole("dialog", { name: "Design it for me" });
@@ -249,8 +252,9 @@ test.describe("telling Selfy", () => {
     await form.getByRole("button", { name: "Send request" }).click();
     await expect(form.getByText("Request received. We'll be in touch.")).toBeVisible();
 
-    expect(formspree.posts).toHaveLength(1);
-    const brief = formspree.posts[0];
+    expect(templates.posts).toHaveLength(1);
+    expect(templates.posts[0]).toMatchObject({ kind: "design-request", email: CLIENT.email, subject: "Design request: 6x4-C" });
+    const brief = lines(templates.posts[0]);
     expect(brief["Print layout"]).toContain("6x4-C");
     expect(brief["Names and wording"]).toBe("Jane & Sam, 12.06.27");
     expect(brief["Colours or theme"]).toBe("Sage and gold");
@@ -258,8 +262,8 @@ test.describe("telling Selfy", () => {
     await expect(form).toHaveCount(0);
   });
 
-  test("Design it for me falls back to email when the form service is down", async ({ page, formspree }) => {
-    formspree.failWith(503);
+  test("Design it for me falls back to email when the platform is down", async ({ page, templates }) => {
+    templates.failWith(503);
     await page.goto("/templates/");
     await eventPanel(page);
     await visibleButton(page, /Design it for me/).click();
@@ -268,7 +272,7 @@ test.describe("telling Selfy", () => {
     await expect(form.locator("a[href^='mailto:booking@selfy.photo']")).toBeVisible();
   });
 
-  test("Design it for me will not send without a valid email", async ({ page, formspree }) => {
+  test("Design it for me will not send without a valid email", async ({ page, templates }) => {
     await page.goto("/templates/");
     await eventPanel(page);
     await visibleButton(page, /Design it for me/).click();
@@ -276,7 +280,7 @@ test.describe("telling Selfy", () => {
     await form.getByLabel("Email", { exact: true }).fill("nope");
     await form.getByRole("button", { name: "Send request" }).click();
     await expect(form.getByText("Request received. We'll be in touch.")).toHaveCount(0);
-    expect(formspree.posts).toHaveLength(0);
+    expect(templates.posts).toHaveLength(0);
   });
 });
 

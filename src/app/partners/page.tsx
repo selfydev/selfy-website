@@ -305,7 +305,7 @@ export default function PartnersPage() {
               style={{ "--reveal-index": 2 } as React.CSSProperties}
             >
               <input type="hidden" name="form" value="partner-application" />
-              {/* Honeypot: people never see or fill this; Formspree and the platform drop posts that fill it. */}
+              {/* Honeypot: people never see or fill this; the platform drops posts that fill it. */}
               <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>

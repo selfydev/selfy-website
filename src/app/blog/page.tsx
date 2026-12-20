@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import { useState } from "react";
-import { submitForm, type FormStatus } from "@/lib/forms";
+import { subscribeNewsletter, type FormStatus } from "@/lib/forms";
 
 const upcomingTopics = [
   {
@@ -36,7 +36,7 @@ export default function BlogPage() {
     e.preventDefault();
     if (!email) return;
     setStatus("submitting");
-    const ok = await submitForm(e.currentTarget);
+    const ok = await subscribeNewsletter(e.currentTarget, "blog");
     if (ok) {
       setStatus("success");
       setEmail("");
@@ -111,7 +111,8 @@ export default function BlogPage() {
                     onSubmit={handleSubscribe}
                     className="flex flex-col sm:flex-row gap-3"
                   >
-                    <input type="hidden" name="form" value="newsletter" />
+                    {/* Honeypot: people never see or fill this; the platform drops signups that fill it. */}
+                    <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                     <input
                       type="email"
                       name="email"
@@ -142,6 +143,17 @@ export default function BlogPage() {
                       {status === "submitting" ? "Sending…" : "Notify me"}
                     </button>
                   </form>
+                  <p
+                    className="mt-3"
+                    style={{
+                      fontFamily: "var(--font-helvetica-now)",
+                      fontSize: "13px",
+                      fontWeight: 400,
+                      color: "rgba(255, 255, 255, 0.5)",
+                    }}
+                  >
+                    We&apos;ll email you now and then. Unsubscribe any time.
+                  </p>
                   {status === "error" && (
                     <p
                       className="mt-3"

@@ -1,87 +1,90 @@
-// Where the site's forms are sent.
+// Where the site's forms are sent. Everything goes to the Selfy platform.
 //
-// - Contact and partner enquiries: Formspree, and also the Selfy platform once
-//   NEXT_PUBLIC_PLATFORM_ENQUIRY_URL is set at build time. Both posts go out at once;
-//   the visitor sees success as soon as either accepts it.
-// - Newsletter signups (blog and footer): Formspree only.
-// - Templates page notifications: their own Formspree form (below), sent from
+// - Contact and partner enquiries: POST the form's FormData to the platform's public enquiry
+//   endpoint. The visitor sees success only once the platform accepts it.
+// - Newsletter signups (blog and footer): POST FormData (email, consent, source and the
+//   _gotcha honeypot) to the platform's newsletter endpoint.
+// - Templates page notices: JSON to the platform's templates request endpoint, sent from
 //   src/lib/templates/notify.ts.
 //
-// Formspree tells the forms apart by each form's hidden "form" field.
-export const FORMSPREE_ENDPOINT = "https://formspree.io/f/xlgqjlaw";
+// The platform's address comes from NEXT_PUBLIC_PLATFORM_ENQUIRY_URL (its origin) when that is
+// set at build time, else the production platform. FormData posts send no custom headers, so
+// they stay simple CORS requests; the platform checks the browser's Origin against its allow-list.
 
-// Enquiry forms the Selfy platform also takes in. Their field names match what the
-// platform reads (form, name, email, company, eventType, partnershipType, message and
-// the _gotcha honeypot, which Formspree uses too), so both services get the same post.
-const PLATFORM_FORMS: readonly string[] = ["contact", "partner-application"];
+/** The production platform, used when NEXT_PUBLIC_PLATFORM_ENQUIRY_URL is not set. */
+export const DEFAULT_PLATFORM_BASE_URL = "https://app.selfy.photo";
 
-/** Longest wait for the platform, which only holds the visitor up when Formspree has failed. */
+const ENQUIRY_PATH = "/api/public/enquiries";
+const NEWSLETTER_PATH = "/api/public/newsletter";
+const TEMPLATES_REQUEST_PATH = "/api/public/templates/request";
+
+/** Longest wait for the platform before the visitor is told it failed. */
 const PLATFORM_TIMEOUT_MS = 10_000;
 
 export type FormStatus = "idle" | "submitting" | "success" | "error";
 
-/** The platform's public enquiry URL, or null while it is not set (Formspree only). Inlined at build time. */
-function platformEnquiryUrl(): string | null {
+/** Where a newsletter signup came from, as the platform records it. */
+export type NewsletterSource = "blog" | "footer";
+
+/** The enquiry URL as set at build time (inlined by Next.js), or null when unset or blank. */
+function configuredEnquiryUrl(): string | null {
   const url = process.env.NEXT_PUBLIC_PLATFORM_ENQUIRY_URL?.trim();
   return url ? url : null;
 }
 
+/** The platform's origin: taken from NEXT_PUBLIC_PLATFORM_ENQUIRY_URL when set and valid, else production. */
+export function platformBaseUrl(): string {
+  const configured = configuredEnquiryUrl();
+  if (!configured) return DEFAULT_PLATFORM_BASE_URL;
+  try {
+    return new URL(configured).origin;
+  } catch {
+    return DEFAULT_PLATFORM_BASE_URL;
+  }
+}
+
+/** Contact and partner enquiries: the configured URL as given, else the platform's default path. */
+export function platformEnquiryUrl(): string {
+  return configuredEnquiryUrl() ?? `${platformBaseUrl()}${ENQUIRY_PATH}`;
+}
+
+export const newsletterUrl = (): string => `${platformBaseUrl()}${NEWSLETTER_PATH}`;
+
+export const templatesRequestUrl = (): string => `${platformBaseUrl()}${TEMPLATES_REQUEST_PATH}`;
+
 /** Aborts after `ms`, where the browser supports it (AbortSignal.timeout is missing before Safari 16). */
-function timeoutSignal(ms: number): AbortSignal | undefined {
+export function timeoutSignal(ms: number = PLATFORM_TIMEOUT_MS): AbortSignal | undefined {
   return typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(ms) : undefined;
 }
 
-/** True when the post was accepted; false on an error status or when the service cannot be reached. */
-async function post(url: string, init: () => RequestInit): Promise<boolean> {
+/**
+ * Posts FormData to the platform with no custom headers (a simple CORS request).
+ * True when accepted; false on an error status, a timeout or when the platform cannot be reached.
+ */
+async function postFormData(url: string, body: FormData): Promise<boolean> {
   try {
-    const res = await fetch(url, { method: "POST", ...init() });
+    const res = await fetch(url, { method: "POST", body, signal: timeoutSignal() });
     return res.ok;
   } catch {
     return false;
   }
 }
 
-// The platform post sends no custom headers: FormData plus the browser's own Origin
-// header makes a simple CORS request, which the platform checks against its allow-list.
-const postToPlatform = (url: string, body: FormData) =>
-  post(url, () => ({ body, signal: timeoutSignal(PLATFORM_TIMEOUT_MS) }));
-
-const postToFormspree = (body: FormData) =>
-  post(FORMSPREE_ENDPOINT, () => ({ headers: { Accept: "application/json" }, body }));
-
-/**
- * True as soon as any post succeeds, false once all have failed. The posts never reject
- * (see `post`), and the slower ones are left to finish on their own.
- */
-function firstSuccess(posts: readonly Promise<boolean>[]): Promise<boolean> {
-  return new Promise((resolve) => {
-    let failed = 0;
-    for (const sent of posts) {
-      void sent.then((ok) => {
-        if (ok) resolve(true);
-        else if (++failed === posts.length) resolve(false);
-      });
-    }
-  });
-}
-
-/**
- * Sends a site form. Contact and partner enquiries go to Formspree and, once
- * NEXT_PUBLIC_PLATFORM_ENQUIRY_URL is set, to the platform as well, both at once:
- * the visitor sees success as soon as either accepts it, while the other post carries on.
- * Every other form goes to Formspree only.
- */
+/** Sends a contact or partner enquiry form to the platform. True only when the platform accepts it. */
 export async function submitForm(form: HTMLFormElement): Promise<boolean> {
-  const body = new FormData(form);
-  const platformUrl = platformEnquiryUrl();
-  if (!platformUrl || !PLATFORM_FORMS.includes(String(body.get("form")))) {
-    return postToFormspree(body);
-  }
-  return firstSuccess([postToFormspree(body), postToPlatform(platformUrl, body)]);
+  return postFormData(platformEnquiryUrl(), new FormData(form));
 }
 
-// Second Formspree form, used only by /templates/, so template emails can't use up
-// the contact form's monthly allowance. It delivers to hello@selfy.photo (the free
-// plan allows two linked addresses). If a send fails, clients get a mailto to booking@.
-export const TEMPLATES_FORMSPREE_FORM_ID = "mjyrbawn";
-export const TEMPLATES_FORMSPREE_ENDPOINT = `https://formspree.io/f/${TEMPLATES_FORMSPREE_FORM_ID}`;
+/**
+ * Signs the email in a newsletter form up on the platform. Only the email and the honeypot are read
+ * from the form; consent is "yes" because the visitor pressed the button next to the consent wording.
+ */
+export async function subscribeNewsletter(form: HTMLFormElement, source: NewsletterSource): Promise<boolean> {
+  const fields = new FormData(form);
+  const body = new FormData();
+  body.append("email", String(fields.get("email") ?? "").trim());
+  body.append("consent", "yes");
+  body.append("source", source);
+  body.append("_gotcha", String(fields.get("_gotcha") ?? ""));
+  return postFormData(newsletterUrl(), body);
+}
